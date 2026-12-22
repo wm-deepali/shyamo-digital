@@ -1,0 +1,293 @@
+@import '../_var'
+.faq-secA
+  padding: 80px 0
+  @include media(1280)
+    padding: 74px 0
+  @include media(1024)
+    padding: 66px 0
+  @include media(991)
+    padding: 60px 0
+  @include media(768)
+    padding: 55px 0
+  @include media(540)
+    padding: 50px 0
+  background: var(--white)
+  overflow: clip
+  .heading
+    width: 100%
+    max-width: 560px
+    @include media(768)
+      max-width: 100%
+    margin: 0 auto 50px
+    @include media(1280)
+      margin-bottom: 46px
+    @include media(1024)
+      margin-bottom: 40px
+    @include media(991)
+      margin-bottom: 36px
+    @include media(768)
+      margin-bottom: 30px
+    @include media(540)
+      margin-bottom: 24px
+    text-align: center
+  .faq-grid
+    display: grid
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr)
+    align-items: start
+    gap: 50px
+    @include media(1280)
+      gap: 36px
+    @include media(1024)
+      gap: 28px
+    @include media(991)
+      grid-template-columns: minmax(0, 1fr)
+      gap: 26px
+    @include media(768)
+      gap: 22px
+    @include media(540)
+      gap: 20px
+  .tab-nav
+    display: flex
+    flex-direction: column
+    gap: 12px
+    @include media(1024)
+      gap: 10px
+    @include media(991)
+      flex-direction: row
+      gap: 10px
+    @include media(540)
+      gap: 8px
+    min-width: 0
+    margin: 0
+    padding: 0
+    @include media(991)
+      padding-bottom: 6px
+    list-style: none
+    @media (min-width: 992px)
+      position: sticky
+      top: calc(var(--headerheight) + 30px)
+    @include media(991)
+      overflow-x: auto
+      scrollbar-width: none
+      &::-webkit-scrollbar
+        display: none
+    li
+      display: flex
+      align-items: center
+      gap: 14px
+      @include media(1280)
+        gap: 12px
+      @include media(540)
+        gap: 10px
+      padding: 14px 18px 14px 14px
+      @include media(1280)
+        padding: 12px 14px 12px 12px
+      @include media(1024)
+        padding: 12px 14px 12px 12px
+      @include media(991)
+        padding: 10px 18px 10px 10px
+      @include media(768)
+        padding: 10px 16px 10px 10px
+      @include media(540)
+        padding: 8px 14px 8px 8px
+      @include media(991)
+        flex: 0 0 auto
+      background: var(--bg)
+      border: 1px solid var(--border)
+      border-radius: 18px
+      @include media(991)
+        border-radius: 14px
+      @include media(540)
+        border-radius: 12px
+      cursor: pointer
+      transition: all 0.3s ease
+      .tab-ico
+        display: grid
+        place-items: center
+        flex: 0 0 auto
+        width: 50px
+        height: 50px
+        @include media(1280)
+          width: 46px
+          height: 46px
+        @include media(1024)
+          width: 44px
+          height: 44px
+        @include media(991)
+          width: 40px
+          height: 40px
+        @include media(540)
+          width: 34px
+          height: 34px
+        background: var(--white)
+        border-radius: 50%
+        color: var(--primary-dark)
+        font-size: 18px
+        @include media(1280)
+          font-size: 17px
+        @include media(1024)
+          font-size: 16px
+        @include media(991)
+          font-size: 15px
+        @include media(540)
+          font-size: 13px
+        transition: all 0.3s ease
+      .tab-txt
+        color: var(--primary-dark)
+        font-family: $Poppins
+        font-size: 15px
+        @include media(1280)
+          font-size: 14px
+        @include media(1024)
+          font-size: 13.5px
+        @include media(991)
+          font-size: 13px
+        @include media(540)
+          font-size: 12px
+        font-weight: 500
+        line-height: 1.4
+        @include media(991)
+          white-space: nowrap
+        transition: color 0.3s ease
+      &:hover
+        border-color: var(--primary-dark)
+        transform: translateX(4px)
+        @include media(991)
+          transform: none
+      &.active
+        background: var(--primary-dark)
+        border-color: var(--primary-dark)
+        box-shadow: rgba(6, 27, 61, 0.2) 0 14px 30px
+        @include media(991)
+          box-shadow: rgba(6, 27, 61, 0.2) 0 8px 18px
+        .tab-ico
+          background: var(--secondary)
+        .tab-txt
+          color: var(--white)
+          font-weight: 600
+  .tab-nav-content
+    min-width: 0
+    .tabs
+      display: none
+      &.active
+        display: block
+        animation: faqFade 0.4s ease
+  .fq-list
+    display: flex
+    flex-direction: column
+    gap: 14px
+    @include media(768)
+      gap: 12px
+    @include media(540)
+      gap: 10px
+    min-width: 0
+  .fq-item
+    background: var(--white)
+    border: 1px solid var(--border)
+    border-radius: 22px
+    @include media(768)
+      border-radius: 20px
+    @include media(540)
+      border-radius: 18px
+    overflow: hidden
+    transition: border-color 0.3s ease, box-shadow 0.3s ease
+    &:hover
+      border-color: var(--primary)
+    &.active
+      border-color: var(--primary-dark)
+      box-shadow: rgba(6, 27, 61, 0.08) 0 14px 30px
+      .accordion-icon
+        background: var(--secondary)
+        border-color: var(--secondary)
+  .fq-head
+    display: flex
+    align-items: center
+    justify-content: space-between
+    gap: 16px
+    @include media(540)
+      gap: 12px
+    padding: 22px 26px
+    @include media(1024)
+      padding: 20px 22px
+    @include media(768)
+      padding: 18px 20px
+    @include media(540)
+      padding: 16px 14px
+    cursor: pointer
+    h4
+      flex: 1
+      min-width: 0
+      margin: 0
+      color: var(--primary-dark)
+      font-family: $Poppins
+      font-size: 18px
+      @include media(1280)
+        font-size: 17px
+      @include media(991)
+        font-size: 16px
+      @include media(768)
+        font-size: 15px
+      @include media(540)
+        font-size: 14px
+      font-weight: 600
+      line-height: 1.4
+      text-transform: none
+  .accordion-icon
+    display: flex
+    align-items: center
+    justify-content: center
+    flex: 0 0 auto
+    width: 38px
+    height: 38px
+    @include media(768)
+      width: 34px
+      height: 34px
+    @include media(540)
+      width: 30px
+      height: 30px
+    background: transparent
+    border: 1px solid var(--border)
+    border-radius: 50%
+    color: var(--primary-dark)
+    font-family: $Poppins
+    font-size: 20px
+    @include media(768)
+      font-size: 18px
+    @include media(540)
+      font-size: 17px
+    font-weight: 500
+    line-height: 1
+    transition: all 0.3s ease
+  .fq-body
+    padding: 0 26px 26px
+    @include media(1024)
+      padding: 0 22px 24px
+    @include media(768)
+      padding: 0 20px 22px
+    @include media(540)
+      padding: 0 14px 18px
+    p
+      max-width: 640px
+      margin: 0
+      color: var(--text)
+      font-family: $Poppins
+      font-size: 14.5px
+      @include media(768)
+        font-size: 14px
+      @include media(540)
+        font-size: 13px
+      line-height: 1.7
+      @include media(540)
+        line-height: 1.6
+      a
+        color: var(--primary-dark)
+        font-weight: 600
+        text-decoration: underline
+        text-underline-offset: 3px
+@keyframes faqFade
+  from
+    opacity: 0
+    transform: translateY(10px)
+  to
+    opacity: 1
+    transform: translateY(0)
