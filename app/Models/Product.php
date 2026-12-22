@@ -14,21 +14,20 @@ class Product extends Model
         'tax_class_id',
         'category_id',
         'subcategory_id',
-        'brand_id',
 
         'name',
         'slug',
-
         'sku',
 
         'short_description',
         'description',
         'inclusions',
-        'size_fit',
-        'care_instructions',
+        'size_fit',          // "What's in the Box"
+        'care_instructions', // "Warranty"
         'shipping_delivery',
         'returns_exchange',
 
+        'price_type',        // single | slab
         'mrp',
         'discount_type',
         'discount',
@@ -36,21 +35,29 @@ class Product extends Model
 
         'stock',
         'min_qty',
-
         'delivery_time',
+
+        'weight',            // grams
+        'length',            // cm
+        'width',
+        'height',
 
         'meta_title',
         'meta_description',
 
         'status',
-
     ];
 
     protected $casts = [
-
         'status' => 'boolean',
-
+        'weight' => 'integer',
     ];
+
+    /*
+    |--------------------------------------------------------------------------
+    | RELATIONS
+    |--------------------------------------------------------------------------
+    */
 
     public function category()
     {
@@ -62,28 +69,24 @@ class Product extends Model
         return $this->belongsTo(Category::class, 'subcategory_id');
     }
 
-    // brand relation (Grih Shree / Pihu Jewel)
-    public function brand()
+    public function taxClass()
     {
-        return $this->belongsTo(Brand::class);
+        return $this->belongsTo(TaxClass::class);
     }
 
-    /**
-     * Used across all grid/listing views (homepage sections, product
-     * listing pages, luxury tabs, etc). Prefers the compressed THUMB
-     * (400px) since these are always shown small — falls back to the
-     * full image for older rows created before the thumb column existed.
-     *
-     * Uses the already-loaded `images` relation (forCard() eager loads it)
-     * so a grid of 12 cards doesn't fire 1-2 extra queries per card.
-     */
-    public function getDisplayImageAttribute()
+    public function priceSlabs()
     {
-        $img = $this->images->firstWhere('is_default', 1) ?? $this->images->first();
+        return $this->hasMany(ProductPriceSlab::class)->orderBy('min_qty');
+    }
 
-        return $img
-            ? asset('storage/' . ($img->thumb ?? $img->image))
-            : asset('assets/images/home/pro2.png');
+    public function deviceBrands()
+    {
+        return $this->belongsToMany(DeviceBrand::class, 'device_brand_product');
+    }
+
+    public function deviceModels()
+    {
+        return $this->belongsToMany(DeviceModel::class, 'device_model_product');
     }
 
     public function attributeValues()
@@ -101,55 +104,29 @@ class Product extends Model
         return $this->hasMany(ProductImage::class);
     }
 
-    // product videos (Media → Video)
     public function videos()
     {
         return $this->hasMany(ProductVideo::class);
     }
 
-    // addon options (Addon Options section)
     public function addons()
     {
         return $this->hasMany(ProductAddon::class);
     }
 
-    // OCCASIONS
     public function occasions()
     {
-        return $this->belongsToMany(
-            GiftingOccasion::class,
-            'occasion_product',
-            'product_id',
-            'occasion_id'
-        );
+        return $this->belongsToMany(GiftingOccasion::class, 'occasion_product', 'product_id', 'occasion_id');
     }
 
     public function collections()
     {
-        return $this->belongsToMany(
-            Collection::class,
-            'collection_product',
-            'product_id',
-            'collection_id'
-        );
+        return $this->belongsToMany(Collection::class, 'collection_product', 'product_id', 'collection_id');
     }
 
     public function cartItems()
     {
-        return $this->hasMany(
-            CartItem::class
-        );
-    }
-
-    public function scopeVisible($query)
-    {
-        $query->where('status', 1);
-
-        if (StockSetting::current()->auto_disable_out_of_stock) {
-            $query->where('stock', '>', 0);
-        }
-
-        return $query;
+        return $this->hasMany(CartItem::class);
     }
 
     public function reviews()
@@ -167,20 +144,26 @@ class Product extends Model
         return $this->hasMany(OrderItem::class, 'product_id');
     }
 
-    // card ke liye jo relations aur rating chahiye, ek jagah
-    public function scopeForCard($query)
-    {
-        return $query->with(['images', 'brand:id,name', 'collections:id,name', 'category:id,name', 'subcategory:id,name'])
-            ->withCount(['variants as variants_count' => fn($q) => $q->where('status', true)])
-            ->withAvg('approvedReviews as avg_rating', 'rating');
-    }
+    /*
+    |--------------------------------------------------------------------------
+    | PRICING
+    |--------------------------------------------------------------------------
+    */
 
-    // recently viewed: product detail page se call hoga
-    public static function trackView(int $id, int $limit = 10): void
+    // use in cart and checkout; $qty = total quantity of this product
+    public function unitPriceFor(int $qty): float
     {
-        $ids = array_values(array_diff(session('recently_viewed', []), [$id]));
-        array_unshift($ids, $id);
-        session(['recently_viewed' => array_slice($ids, 0, $limit)]);
+        if ($this->price_type !== 'slab') {
+            return (float) $this->price;
+        }
+
+        $slab = $this->priceSlabs
+            ->whereNull('variant_id')
+            ->where('min_qty', '<=', $qty)
+            ->sortByDesc('min_qty')
+            ->first();
+
+        return (float) ($slab->price ?? $this->price);
     }
 
     public function getDiscountPercentAttribute(): int
@@ -190,7 +173,30 @@ class Product extends Model
             : 0;
     }
 
-    // inclusions textarea (one item per line) -> clean array for the detail page
+    /*
+    |--------------------------------------------------------------------------
+    | IMAGES / TEXT
+    |--------------------------------------------------------------------------
+    */
+
+    // thumb for grids, full image for older rows without a thumb
+    public function getDisplayImageAttribute()
+    {
+        $img = $this->images->firstWhere('is_default', 1) ?? $this->images->first();
+
+        return $img
+            ? asset('storage/' . ($img->thumb ?? $img->image))
+            : asset('assets/images/home/pro2.png');
+    }
+
+    public function getHoverImageAttribute(): ?string
+    {
+        $default = $this->images->firstWhere('is_default', 1) ?? $this->images->first();
+        $second = $this->images->first(fn($i) => $i->id !== $default?->id);
+
+        return $second ? asset('storage/' . ($second->thumb ?? $second->image)) : null;
+    }
+
     public function getInclusionListAttribute(): array
     {
         return array_values(array_filter(array_map(
@@ -199,9 +205,13 @@ class Product extends Model
         )));
     }
 
-    // partials.product-card ko jo array chahiye (static cards jaisa hi shape)
-    // needs forCard() so images, brand and avg_rating are loaded
-    // $badge = optional override, e.g. ['best', 'fa-crown', 'Best Seller']; default = "New" for products < 30 days old
+    /*
+    |--------------------------------------------------------------------------
+    | CARDS
+    |--------------------------------------------------------------------------
+    */
+
+    // needs forCard()
     public function toCard(?array $badge = null): array
     {
         $pct = $this->discount_percent;
@@ -213,7 +223,7 @@ class Product extends Model
             'img_hover' => $this->hover_image,
             'save_amt' => $pct ? '₹' . number_format($this->mrp - $this->price) : null,
             'url' => url('product/' . $this->slug),
-            'brand' => $this->brand?->name,
+            'brand' => $this->deviceBrands->first()?->name,
             'rate' => $this->avg_rating ? number_format($this->avg_rating, 1) : null,
             'sub' => Str::limit(strip_tags((string) $this->short_description), 70),
             'price' => '₹' . number_format($this->price),
@@ -230,50 +240,85 @@ class Product extends Model
         ];
     }
 
+    public function collectionBadge(): ?array
+    {
+        $slugs = $this->collections->map(fn($c) => Str::slug($c->name))->all();
+
+        foreach (config('product_badges', []) as $slug => $badge) {
+            if (in_array($slug, $slugs, true)) {
+                return $badge;
+            }
+        }
+
+        $first = $this->collections->first();
+
+        return $first ? ['collection', 'fa-gem', $first->name] : null;
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | SCOPES
+    |--------------------------------------------------------------------------
+    */
+
+    public function scopeVisible($query)
+    {
+        $query->where('status', 1);
+
+        if (StockSetting::current()->auto_disable_out_of_stock) {
+            $query->where('stock', '>', 0);
+        }
+
+        return $query;
+    }
+
+    public function scopeForCard($query)
+    {
+        return $query->with(['images', 'deviceBrands:device_brands.id,name', 'collections:id,name', 'category:id,name', 'subcategory:id,name'])
+            ->withCount(['variants as variants_count' => fn($q) => $q->where('is_available', true)])
+            ->withAvg('approvedReviews as avg_rating', 'rating');
+    }
+
     /**
-     * Listing page filters. Keys of $f (all optional):
-     * brand, category_ids[], price_min, price_max, in_stock, occasion[],
-     * collection[], rating, discount, attrs[attribute_id => value_ids[]]
+     * Keys of $f (all optional): q, brand (device brand id), model (device model id),
+     * category_ids[], price_min, price_max, in_stock, occasion[], collection[],
+     * rating, discount, attrs[attribute_id => value_ids[]]
      */
     public function scopeFilter($query, array $f)
     {
         return $query
             ->when(!empty($f['q']), fn($q) => $q->search($f['q']))
-            ->when(!empty($f['brand']), fn($q) => $q->where('brand_id', $f['brand']))
-
-            // category matches either the main category or the subcategory
+            ->when(!empty($f['brand']), fn($q) => $q->whereHas(
+                'deviceBrands',
+                fn($b) => $b->where('device_brands.id', $f['brand'])
+            ))
+            ->when(!empty($f['model']), fn($q) => $q->whereHas(
+                'deviceModels',
+                fn($m) => $m->where('device_models.id', $f['model'])
+            ))
             ->when(!empty($f['category_ids']), fn($q) => $q->where(function ($w) use ($f) {
                 $w->whereIn('category_id', $f['category_ids'])
                     ->orWhereIn('subcategory_id', $f['category_ids']);
             }))
-
             ->when(!empty($f['price_min']), fn($q) => $q->where('price', '>=', $f['price_min']))
             ->when(!empty($f['price_max']), fn($q) => $q->where('price', '<=', $f['price_max']))
-
             ->when(!empty($f['in_stock']), fn($q) => $q->where('stock', '>', 0))
-
             ->when(!empty($f['occasion']), fn($q) => $q->whereHas(
                 'occasions',
                 fn($o) => $o->whereIn($o->getModel()->getQualifiedKeyName(), $f['occasion'])
             ))
-
             ->when(!empty($f['collection']), fn($q) => $q->whereHas(
                 'collections',
                 fn($c) => $c->whereIn($c->getModel()->getQualifiedKeyName(), $f['collection'])
             ))
-
-            // avg of approved reviews >= selected rating
             ->when(!empty($f['rating']), fn($q) => $q->whereRaw(
                 '(select avg(rating) from product_reviews where product_reviews.product_id = products.id and product_reviews.status = ?) >= ?',
                 ['approved', $f['rating']]
             ))
-
-            // discount % = (mrp - price) / mrp * 100
             ->when(!empty($f['discount']), fn($q) => $q->whereRaw(
                 'mrp > 0 and ((mrp - price) / mrp) * 100 >= ?',
                 [$f['discount']]
             ))
-
             // OR within one attribute, AND across different attributes
             ->when(!empty($f['attrs']), function ($q) use ($f) {
                 foreach ($f['attrs'] as $valueIds) {
@@ -292,14 +337,10 @@ class Product extends Model
                 $query->orderByDesc('price');
                 break;
             case 'rating':
-                $query->orderByDesc('avg_rating'); // forCard() ka alias
+                $query->orderByDesc('avg_rating');
                 break;
             case 'sold':
-                if (method_exists($this, 'orderDetails')) {
-                    $query->withSum('orderDetails as sold_qty', 'quantity')->orderByDesc('sold_qty');
-                } else {
-                    $query->orderByDesc('created_at'); // relation nahi to crash ki jagah newest
-                }
+                $query->withSum('orderDetails as sold_qty', 'quantity')->orderByDesc('sold_qty');
                 break;
             case 'newest':
                 $query->orderByDesc('created_at');
@@ -309,54 +350,10 @@ class Product extends Model
                 break;
         }
 
-        // tie-breaker: barabar values par bhi order stable rahe
         return $query->orderByDesc('id');
     }
 
-    /**
-     * Customer ka pehla aisa order item jo is product ka hai, deliver ho chuka hai,
-     * aur jis par abhi tak review nahi diya gaya. Nahi mila to null.
-     */
-    public function reviewableOrderItemFor(int $customerId): ?OrderItem
-    {
-        $reviewed = ProductReview::where('customer_id', $customerId)
-            ->where('product_id', $this->id)
-            ->whereNotNull('order_item_id')
-            ->pluck('order_item_id');
-
-        return OrderItem::where('product_id', $this->id)
-            ->whereNotIn('id', $reviewed)
-            ->whereHas('order', function ($q) use ($customerId) {
-                $q->where('customer_id', $customerId)
-                    ->whereIn('status', ['delivered', 'completed']); // apne status values yahan rakho
-            })
-            ->orderBy('id')
-            ->first();
-    }
-
-    public function collectionBadge(): ?array
-    {
-        $slugs = $this->collections->map(fn($c) => Str::slug($c->name))->all();
-
-        foreach (config('product_badges', []) as $slug => $badge) {
-            if (in_array($slug, $slugs, true)) {
-                return $badge;
-            }
-        }
-
-        $first = $this->collections->first();
-        return $first ? ['collection', 'fa-gem', $first->name] : null;
-    }
-
-    public function taxClass()
-    {
-        return $this->belongsTo(TaxClass::class);
-    }
-
-    /**
-     * Every word must match the name, SKU, short description, category,
-     * sub category or brand name ("kundan choker" matches "Kundan Choker Necklace").
-     */
+    // every word must match name, SKU, description, category or compatible device
     public function scopeSearch($query, ?string $term)
     {
         $words = collect(preg_split('/\s+/', trim((string) $term), -1, PREG_SPLIT_NO_EMPTY))
@@ -372,20 +369,42 @@ class Product extends Model
                     ->orWhere('products.short_description', 'like', $like)
                     ->orWhereHas('category', fn($c) => $c->where('name', 'like', $like))
                     ->orWhereHas('subcategory', fn($c) => $c->where('name', 'like', $like))
-                    ->orWhereHas('brand', fn($b) => $b->where('name', 'like', $like));
+                    ->orWhereHas('deviceBrands', fn($b) => $b->where('name', 'like', $like))
+                    ->orWhereHas('deviceModels', fn($m) => $m->where('name', 'like', $like));
             });
         }
 
         return $query;
     }
 
-    public function getHoverImageAttribute(): ?string
-    {
-        $default = $this->images->firstWhere('is_default', 1) ?? $this->images->first();
-        $second = $this->images->first(fn($i) => $i->id !== $default?->id);
+    /*
+    |--------------------------------------------------------------------------
+    | HELPERS
+    |--------------------------------------------------------------------------
+    */
 
-        return $second ? asset('storage/' . ($second->thumb ?? $second->image)) : null;
+    public static function trackView(int $id, int $limit = 10): void
+    {
+        $ids = array_values(array_diff(session('recently_viewed', []), [$id]));
+        array_unshift($ids, $id);
+        session(['recently_viewed' => array_slice($ids, 0, $limit)]);
     }
 
+    // first delivered order item of this customer that has no review yet
+    public function reviewableOrderItemFor(int $customerId): ?OrderItem
+    {
+        $reviewed = ProductReview::where('customer_id', $customerId)
+            ->where('product_id', $this->id)
+            ->whereNotNull('order_item_id')
+            ->pluck('order_item_id');
 
+        return OrderItem::where('product_id', $this->id)
+            ->whereNotIn('id', $reviewed)
+            ->whereHas('order', function ($q) use ($customerId) {
+                $q->where('customer_id', $customerId)
+                    ->whereIn('status', ['delivered', 'completed']);
+            })
+            ->orderBy('id')
+            ->first();
+    }
 }

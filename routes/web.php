@@ -5,8 +5,8 @@ use App\Http\Controllers\Admin\{
     NdrController,
     SeoController,
     BlogController,
-    BrandController,
     OrderController,
+    GroupController,
     CouponController,
     LogoutController,
     RefundController,
@@ -33,6 +33,8 @@ use App\Http\Controllers\Admin\{
     HomeContentController,
     FaqCategoryController,
     StockAlertsController,
+    DeviceBrandController,
+    DeviceModelController,
     SalesReportController,
     OrderReportController,
     OrderReturnController,
@@ -50,7 +52,6 @@ use App\Http\Controllers\Admin\{
     CustomerReportController,
     ContactEnquiryController,
     StockManagementController,
-    GiftingOccasionController,
     CustomerAddressController,
     CancelledRefundController,
     CustomerWishlistController,
@@ -76,8 +77,9 @@ Route::middleware('maintenance.mode')->group(function () {
 
     Route::controller(FrontController::class)->group(function () {
         Route::get('/', 'home')->name('home');
-        Route::view('/categories', 'front-pages.categories')->name('categories');
-        Route::view('/category/{id}', 'front-pages.category')->name('category');
+        Route::get('/categories', 'categories')->name('categories');
+        Route::get('/category/{slug}',  'category')->name('category.show');
+
         Route::view('/products', 'front-pages.products')->name('products');
         Route::view('/product/{id}', 'front-pages.product-detail')->name('product.detail');
         Route::view('/dashboard', 'front-pages.dashboard')->name('dashboard');
@@ -157,21 +159,17 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('/profile-setting', ProfileSettingController::class);
         Route::post('/resetpassword', [ProfileSettingController::class, 'resetPassword'])->name('reset.password');
 
-        Route::resource('brands', BrandController::class)->except(['show']);
+        Route::resource('groups', GroupController::class)->except('show');
+
+        Route::resource('device-brands', DeviceBrandController::class)->except('show');
+        Route::resource('device-models', DeviceModelController::class)->except('show');
 
         Route::resource('categories', CategoryController::class);
-
-        // occasion routes
-        Route::get('gifting-occasions/import', [GiftingOccasionController::class, 'import'])->name('gifting-occasions.import');
-        Route::post('gifting-occasions/import', [GiftingOccasionController::class, 'importStore'])->name('gifting-occasions.import.store');
-        Route::get('gifting-occasions/import/sample', [GiftingOccasionController::class, 'downloadSample'])->name('gifting-occasions.import.sample');
-        Route::post('gifting-occasions/upload-images', [GiftingOccasionController::class, 'uploadImagesZip'])->name('gifting-occasions.images.upload');
-        Route::resource('gifting-occasions', GiftingOccasionController::class);
 
         // product routes
         Route::get('products/subcategories/{category}', [ProductController::class, 'subcategories'])->name('products.subcategories');
         Route::get('products/category-attributes/{category}', [ProductController::class, 'categoryAttributes'])->name('products.category-attributes');
-        Route::resource('products', ProductController::class)->names('products');
+        Route::resource('products', ProductController::class)->except('show')->names('products');
 
         Route::resource('customizations', CustomizationController::class);
 
@@ -188,8 +186,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('contact-enquiries/{contact_enquiry}', [ContactEnquiryController::class, 'show'])->name('contact-enquiries.show');
         Route::delete('contact-enquiries/{contact_enquiry}', [ContactEnquiryController::class, 'destroy'])->name('contact-enquiries.destroy');
 
-        Route::resource('coupon-enquiries', CouponEnquiryController::class);
         Route::delete('coupon-enquiries/bulk-delete', [CouponEnquiryController::class, 'bulkDelete'])->name('coupon-enquiries.bulk-delete');
+        Route::resource('coupon-enquiries', CouponEnquiryController::class);
         Route::get('coupon-enquiries-export', [CouponEnquiryController::class, 'export'])->name('coupon-enquiries.export');
 
         Route::get('/logout', [LogoutController::class, 'logout']);
@@ -279,9 +277,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
 
         Route::get('customers', [CustomerController::class, 'index'])->name('customers.index');
+        Route::get('customers/export', [CustomerController::class, 'export'])->name('customers.export');
         Route::get('customers/{customer}', [CustomerController::class, 'show'])->name('customers.show');
         Route::delete('customers/{customer}', [CustomerController::class, 'destroy'])->name('customers.destroy');
-        Route::get('customers/export', [CustomerController::class, 'export'])->name('customers.export');
 
         Route::get('stored-carts', [StoredCartController::class, 'index'])->name('stored-carts.index');
         Route::delete('stored-carts/{cart}', [StoredCartController::class, 'destroy'])->name('stored-carts.destroy');

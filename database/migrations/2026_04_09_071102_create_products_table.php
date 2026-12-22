@@ -22,9 +22,7 @@ return new class extends Migration {
                 ->nullable()
                 ->constrained('categories')
                 ->nullOnDelete();
-
-            $table->foreignId('brand_id')->nullable()->constrained('brands')->nullOnDelete();
-
+                
             $table->string('name');
 
             $table->string('slug')->unique();

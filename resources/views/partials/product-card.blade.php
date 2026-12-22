@@ -1,65 +1,37 @@
-{{-- Expects $c = Product::toCard() array --}}
-<div class="prod_cart" data-card="{{ $c['id'] }}">
-    <div class="prod-img">
-        <a href="{{ $c['url'] }}" class="prod-link">
-            <img src="{{ $c['img_url'] }}" alt="{{ $c['name'] }}" loading="lazy" />
-            @if (!empty($c['img_hover']))
-                <img src="{{ $c['img_hover'] }}" alt="" loading="lazy" />
+@php $card = $product->toCard(); @endphp
+<article class="prod_card">
+    <div class="pc-media">
+        @if($card['badge'])<span class="pc-badge">{{ $card['badge'][2] }}</span>@endif
+        <div class="pc-actions">
+            <button type="button" class="pc-act wish-btn" data-id="{{ $product->id }}" aria-label="Add to wishlist"><i class="fa-regular fa-heart"></i></button>
+            <button type="button" class="pc-act" data-quick-view data-id="{{ $product->id }}" aria-label="Quick view"><i class="fa-regular fa-eye"></i></button>
+        </div>
+        <a href="{{ $card['url'] }}" class="pc-link"><img src="{{ $card['img_url'] }}" alt="{{ $card['name'] }}" loading="lazy" /></a>
+    </div>
+    <div class="pc-body">
+        <div class="pc-meta">
+            <span class="pc-brand">Goolie</span>
+            @if($card['rate'])
+                <span class="pc-rate"><i class="fa-solid fa-star"></i>{{ $card['rate'] }}
+                    <small>({{ number_format($product->approved_reviews_count) }})</small></span>
             @endif
-        </a>
-
-        @if ($c['badge'])
-            <span class="prod-badge">{{ $c['badge'][2] }}</span>
-        @endif
-
-        <div class="prod-actions">
-            <button type="button" class="act-btn wish-btn js-card-wish {{ !empty($c['in_wishlist']) ? 'active' : '' }}"
-                data-product="{{ $c['id'] }}" aria-label="Wishlist">
-                <i class="{{ !empty($c['in_wishlist']) ? 'fa-solid' : 'fa-regular' }} fa-heart"></i>
+        </div>
+        <h4 class="pc-name"><a href="{{ $card['url'] }}">{{ $card['name'] }}</a></h4>
+        <div class="pc-price">
+            <strong class="price-now">{{ $card['price'] }}</strong>
+            @if($card['old'])
+                <del class="price-old">{{ $card['old'] }}</del>
+                <span class="pc-off">{{ $card['save'] }} OFF</span>
+            @endif
+        </div>
+        @if($card['save_amt'])<p class="pc-save">You save {{ $card['save_amt'] }}</p>@endif
+        <div class="pc-btns">
+            <button type="button" class="pc-cart" data-id="{{ $product->sku ?: $product->id }}" data-name="{{ $card['name'] }}"
+                data-toast-title="Added to Cart" data-toast-text="{{ $card['name'] }} has been added to your cart."
+                data-toast-type="success">
+                Add to Cart
             </button>
-            <button type="button" class="act-btn quick-btn js-quick" data-product="{{ $c['id'] }}"
-                data-model=".product-view-pop" aria-label="Quick view">
-                <i class="fa-regular fa-eye"></i>
-            </button>
+            <a href="{{ $card['url'] }}" class="pc-buy">Buy Now</a>
         </div>
     </div>
-
-    <div class="prod-info">
-        <div class="prod-meta">
-            <span class="prod-cat">{{ $c['brand'] ?? '' }}</span>
-            @if ($c['rate'])
-                <span class="prod-rate"><i class="fa-solid fa-star"></i> {{ $c['rate'] }}</span>
-            @endif
-        </div>
-
-        <h5 class="prod-name"><a href="{{ $c['url'] }}">{{ $c['name'] }}</a></h5>
-
-        <div class="prod-price">
-            <span class="price-now">{{ $c['price'] }}</span>
-            @if ($c['old'])
-                <span class="price-old">{{ $c['old'] }}</span>
-                <span class="price-off">{{ $c['save'] }} OFF</span>
-            @endif
-        </div>
-
-        @if (!empty($c['save_amt']))
-            <p class="prod-save">You save {{ $c['save_amt'] }}</p>
-        @endif
-
-        <div class="prod-btns">
-            @if (!$c['in_stock'])
-                <button type="button" class="btn btn-outline-black prod-cta" disabled>Out of Stock</button>
-            @elseif ($c['has_options'])
-                {{-- needs a colour/size choice, so open quick view --}}
-                <button type="button" class="btn btn-outline-black prod-cta js-quick" data-product="{{ $c['id'] }}"
-                    data-model=".product-view-pop">Select Options</button>
-                <a href="{{ $c['url'] }}" class="btn btn-primary prod-cta">Buy Now</a>
-            @else
-                <button type="button" class="btn btn-outline-black prod-cta js-card-cart" data-id="{{ $c['id'] }}"
-                    data-name="{{ $c['name'] }}" data-qty="{{ $c['min_qty'] }}">Add to Cart</button>
-                <button type="button" class="btn btn-primary prod-cta js-card-buy" data-id="{{ $c['id'] }}"
-                    data-name="{{ $c['name'] }}" data-qty="{{ $c['min_qty'] }}">Buy Now</button>
-            @endif
-        </div>
-    </div>
-</div>
+</article>

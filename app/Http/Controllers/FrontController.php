@@ -1,10 +1,9 @@
 <?php
 
 namespace App\Http\Controllers;
-use Str;
-use App\Models\Attribute;
+
+use App\Models\{Attribute, Category, CategoryAttribute, Collection, DeviceBrand, Product};
 use Illuminate\Http\Request;
-use App\Models\{Category, CategoryAttribute, Collection, Coupon, GiftingOccasion, Product, ShippingSetting, Wishlist};
 
 class FrontController extends Controller
 {
@@ -13,335 +12,206 @@ class FrontController extends Controller
         return view('front-pages.home');
     }
 
-    // /category/{slug}?sub=child-slug&sort=low&page=2
+    public function categories()
+    {
+        $categories = Category::active()->parents()->ordered()->get();
+        $deviceBrands = DeviceBrand::where('status', 1)->orderBy('sort_order')->orderBy('name')->get();
+
+        return view('front-pages.categories', compact('categories', 'deviceBrands'));
+    }
+
     public function category(Request $request, string $slug)
     {
         $category = Category::active()->where('slug', $slug)->firstOrFail();
+        $subCategories = $category->children()->active()->ordered()->get();
+        $activeSub = $subCategories->firstWhere('slug', $request->query('sub'));
 
-        // Tabs = active sub categories of this category
-        $tabs = $category->children()->active()->orderBy('sort_order')->get();
+        $filterAttributes = CategoryAttribute::with('attribute.values')
+            ->whereIn('category_id', $subCategories->pluck('id')->push($category->id))
+            ->where('status', 1)
+            ->orderBy('sort_order')
+            ->get()
+            ->unique('attribute_id')
+            ->filter(fn($ca) => $ca->attribute && $ca->attribute->values->isNotEmpty());
 
-        $activeSub = $request->filled('sub')
-            ? $tabs->firstWhere('slug', $request->input('sub'))
-            : null;
+        $query = $this->cards()->where(function ($q) use ($category, $activeSub) {
+            $id = $activeSub->id ?? $category->id;
+            $q->where('category_id', $id)->orWhere('subcategory_id', $id);
+        });
 
-        // Selected tab -> only that sub category, otherwise category + all its children
-        $categoryIds = $activeSub
-            ? [$activeSub->id]
-            : $tabs->pluck('id')->prepend($category->id)->all();
-
-        $sort = $request->input('sort', 'recommended');
-
-        [$min, $max] = array_pad(explode('-', (string) $request->input('price')), 2, null);
-
-        $filters = $request->only(['q', 'in_stock', 'rating', 'discount']);
-        $filters['price_min'] = $min;
-        $filters['price_max'] = $max;
-        $filters['category_ids'] = $categoryIds;
-        $filters['occasion'] = array_filter((array) $request->input('occasion'));
-        $filters['attrs'] = array_filter(array_map(fn($v) => (array) $v, (array) $request->input('attr')));
-
-        $occasions = GiftingOccasion::where('status', 1)->orderBy('title')->get();
-
-        $attributes = CategoryAttribute::with('attribute.values')
-            ->where('show_in_filter', true)->where('status', 1)
-            ->whereIn('category_id', $categoryIds)
-            ->orderBy('sort_order')->get()
-            ->pluck('attribute')->filter()->unique('id')->values();
-
-        $products = Product::visible()
-            ->forCard()
-            ->filter($filters)
-            ->orderForListing($sort)
-            ->paginate(12)
-            ->withQueryString();
-
-        // "Load More" (AJAX): send only the next batch of cards
-        if ($request->ajax()) {
-            return response()->json([
-                'html' => view('partials.product-grid', compact('products'))->render(),
-                'next' => $products->nextPageUrl(),
-            ]);
+        // compatible device
+        $devices = array_filter((array) $request->query('device'));
+        if ($devices) {
+            $query->whereHas('deviceBrands', fn($q) => $q->whereIn('slug', $devices));
         }
 
-        // Still on your mind? (set by Product::trackView() on the detail page)
-        $ids = session('recently_viewed', []);
-        $recentlyViewed = $ids
-            ? Product::visible()->forCard()->whereIn('products.id', $ids)->get()
-                ->sortBy(fn($p) => array_search($p->id, $ids))->values()
+        // price: "0-299", "1500+"; several ticked ranges are OR-ed
+        $ranges = array_filter((array) $request->query('price'));
+        if ($ranges) {
+            $query->where(function ($q) use ($ranges) {
+                foreach ($ranges as $range) {
+                    [$min, $max] = array_pad(explode('-', rtrim($range, '+')), 2, null);
+                    $q->orWhere(function ($w) use ($min, $max) {
+                        $w->where('price', '>=', (float) $min);
+                        if ($max !== null) {
+                            $w->where('price', '<=', (float) $max);
+                        }
+                    });
+                }
+            });
+        }
+
+        // attributes: OR inside one attribute, AND across attributes
+        foreach ((array) $request->query('attr') as $valueIds) {
+            $query->whereHas('attributeValues', fn($q) => $q->whereIn('attribute_value_id', (array) $valueIds));
+        }
+
+        // "Dual Port" chip
+        if ($request->query('port') === 'dual') {
+            $query->whereHas('attributeValues.value', fn($q) => $q->where('value', 'Dual Port'));
+        }
+
+        if ($request->filled('rating')) {
+            $min = (float) min((array) $request->query('rating'));
+            $query->whereRaw(
+                "(select avg(rating) from product_reviews where product_reviews.product_id = products.id and product_reviews.status = 'approved') >= ?",
+                [$min]
+            );
+        }
+
+        $offers = array_filter((array) $request->query('offer'));
+        if ($offers) {
+            $query->whereHas('collections', fn($q) => $q->whereIn($q->getModel()->getQualifiedKeyName(), $offers));
+        }
+
+        $sort = $request->query('sort', 'recommended');
+        $products = $query->orderForListing($sort)->paginate(8)->withQueryString();
+
+        $recentIds = session('recently_viewed', []);
+        $recent = $recentIds
+            ? $this->cards()->whereIn('id', $recentIds)->get()->sortBy(fn($p) => array_search($p->id, $recentIds))->values()
             : collect();
 
-        // You may also like
-        $related = Product::visible()
-            ->forCard()
-            ->filter(['category_ids' => $categoryIds])
-            ->whereNotIn('products.id', $products->pluck('id'))
+        $alsoLike = $this->cards()
+            ->where('category_id', '!=', $category->id)
             ->inRandomOrder()
             ->limit(8)
             ->get();
 
-        return view('front-pages.category', compact(
-            'category',
-            'tabs',
-            'activeSub',
-            'products',
-            'sort',
-            'recentlyViewed',
-            'related',
-            'occasions',
-            'attributes'
-        ));
+        return view('front-pages.category-listing', [
+            'category' => $category,
+            'subCategories' => $subCategories,
+            'activeSub' => $activeSub,
+            'products' => $products,
+            'recent' => $recent,
+            'alsoLike' => $alsoLike,
+            'sort' => $sort,
+            'filterAttributes' => $filterAttributes,
+            'filterCategories' => Category::active()->parents()->ordered()->get(),
+            'deviceBrands' => DeviceBrand::where('status', 1)->orderBy('sort_order')->orderBy('name')->get(),
+            'offers' => Collection::where('status', 1)->orderBy('sort_order')->get(),
+        ]);
     }
 
     public function products(Request $request)
     {
-        $ids = fn($key) => array_values(array_filter(array_map('intval', (array) $request->input($key))));
+        $categoryTree = Category::active()->parents()->ordered()
+            ->with(['children' => fn($q) => $q->active()->ordered()])->get();
 
-        $categories = Category::active()->parents()->orderBy('sort_order')
-            ->with(['children' => fn($q) => $q->active()->orderBy('sort_order')])->get();
-        $subCategories = $categories->flatMap->children;
+        $attributes = Attribute::with('values')->whereIn('name', ['Usage', 'Wattage', 'Port Type'])->get()->keyBy('name');
 
-        $selected = [
-            'category' => $ids('category'),
-            'sub' => $ids('sub'),
-            'collection' => $ids('collection'),
-            'occasion' => $ids('occasion'),
-            'attr' => array_filter(array_map(fn($v) => array_map('intval', (array) $v), (array) $request->input('attr'))),
-        ];
+        $query = $this->cards();
 
-        // A chosen sub category narrows its parent
-        $parentsOfSubs = $subCategories->whereIn('id', $selected['sub'])->pluck('parent_id')->all();
-        $parentIds = array_diff($selected['category'], $parentsOfSubs);
-        $categoryIds = collect($parentIds)
-            ->merge($subCategories->whereIn('parent_id', $parentIds)->pluck('id'))
-            ->merge($selected['sub'])->unique()->values()->all();
+        // ticked sub categories narrow their parent; other ticked parents stay whole
+        $catSlugs = (array) $request->query('category');
+        $subSlugs = (array) $request->query('sub');
 
-        // Price slider limits from real products
-        $low = (int) Product::visible()->min('price');
-        $high = (int) Product::visible()->max('price');
-        $minPrice = (int) floor($low / 500) * 500;
-        $maxPrice = max((int) ceil($high / 500) * 500, $minPrice + 500);
+        if ($catSlugs || $subSlugs) {
+            $ids = [];
 
-        // Attributes marked "show in filter"
-        $attributes = CategoryAttribute::with('attribute.values')
-            ->where('show_in_filter', true)->where('status', 1)
-            ->when($categoryIds, fn($q) => $q->whereIn('category_id', array_merge($categoryIds, $parentsOfSubs)))
-            ->orderBy('sort_order')->get()
-            ->pluck('attribute')->filter()->unique('id')->values();
+            foreach ($categoryTree as $parent) {
+                $subs = $parent->children->whereIn('slug', $subSlugs);
 
-        $sort = $request->input('sort', 'recommended');
-
-        $products = Product::visible()->forCard()
-            ->filter([
-                'q' => $request->input('q'),
-                'category_ids' => $categoryIds,
-                'collection' => $selected['collection'],
-                'occasion' => $selected['occasion'],
-                'attrs' => $selected['attr'],
-                'in_stock' => $request->boolean('in_stock'),
-                'price_min' => (int) $request->input('price_min'),
-                'price_max' => (int) $request->input('price_max'),
-                'rating' => (float) $request->input('rating'),
-                'discount' => (int) $request->input('discount'),
-            ])
-            ->orderForListing($sort)
-            ->paginate(24)
-            ->withQueryString()
-            ->fragment('listingMain');
-
-        $seen = session('recently_viewed', []);
-        $recentlyViewed = Product::visible()->forCard()->whereIn('products.id', $seen)->get()
-            ->sortBy(fn($p) => array_search($p->id, $seen))->values();
-
-        $related = Product::visible()->forCard()
-            ->whereNotIn('products.id', $products->pluck('id'))
-            ->inRandomOrder()->limit(8)->get();
-
-        return view('front-pages.products', [
-            'categories' => $categories,
-            'subCategories' => $subCategories,
-            'collections' => Collection::where('status', 1)->orderBy('sort_order')->get(),
-            'occasions' => GiftingOccasion::where('status', 1)->orderBy('title')->get(),
-            'attributes' => $attributes,
-            'selected' => $selected,
-            'minPrice' => $minPrice,
-            'maxPrice' => $maxPrice,
-            'sort' => $sort,
-            'products' => $products,
-            'recentlyViewed' => $recentlyViewed,
-            'related' => $related,
-        ]);
-    }
-
-    // Paste inside FrontController. Add to the top: use App\Models\Attribute;
-    public function productDetail(string $slug)
-    {
-        $product = Product::visible()->forCard()
-            ->with(['category', 'subcategory', 'addons', 'attributeValues', 'variants.values'])
-            ->withCount('approvedReviews')
-            ->where('slug', $slug)->firstOrFail();
-
-        $images = $product->images->sortByDesc('is_default')->values();
-
-        // Attribute settings: the sub category's row wins over the parent's
-        $settings = CategoryAttribute::with('attribute')
-            ->whereIn('category_id', array_filter([$product->category_id, $product->subcategory_id]))
-            ->where('status', 1)->get()
-            ->sortByDesc(fn($s) => $s->category_id == $product->subcategory_id)
-            ->unique('attribute_id')
-            ->sortBy('sort_order');
-
-        // Only the values saved on this product
-        $values = (new Attribute)->values()->getRelated()->newQuery()
-            ->whereIn('id', $product->attributeValues->pluck('attribute_value_id'))
-            ->get()->groupBy('attribute_id');
-
-        [$options, $facts] = $settings
-            ->filter(fn($s) => $s->attribute && $values->has($s->attribute_id))
-            ->partition(fn($s) => $s->is_selectable);
-
-        $sizeChart = $product->subcategory?->size_chart ?: $product->category?->size_chart;
-
-        // Reviews: list (latest 100) + exact star counts for the bars
-        $reviews = $product->approvedReviews()->with(['customer', 'images'])->latest()->limit(100)->get();
-        $ratingCounts = $product->approvedReviews()
-            ->selectRaw('rating, count(*) as total')->groupBy('rating')->pluck('total', 'rating');
-
-        // You may also love: same category / sub category
-        $related = Product::visible()->forCard()
-            ->where('products.id', '<>', $product->id)
-            ->where(function ($q) use ($product) {
-                $q->where('category_id', $product->category_id);
-                if ($product->subcategory_id) {
-                    $q->orWhere('subcategory_id', $product->subcategory_id);
+                if ($subs->isNotEmpty()) {
+                    $ids = array_merge($ids, $subs->pluck('id')->all());
+                } elseif (in_array($parent->slug, $catSlugs)) {
+                    $ids[] = $parent->id;
                 }
-            })
-            ->inRandomOrder()->limit(8)->get();
+            }
 
-        // Still on your mind? (everything viewed before this product)
-        $seen = array_values(array_diff(session('recently_viewed', []), [$product->id]));
-        $recentlyViewed = $seen
-            ? Product::visible()->forCard()->whereIn('products.id', $seen)->get()
-                ->sortBy(fn($p) => array_search($p->id, $seen))->take(8)->values()
+            $query->where(fn($q) => $q->whereIn('category_id', $ids)->orWhereIn('subcategory_id', $ids));
+        }
+
+        if ($devices = array_filter((array) $request->query('device'))) {
+            $query->whereHas('deviceBrands', fn($q) => $q->whereIn('slug', $devices));
+        }
+
+        if ($ranges = array_filter((array) $request->query('budget'))) {
+            $query->where(function ($q) use ($ranges) {
+                foreach ($ranges as $range) {
+                    [$min, $max] = array_pad(explode('-', rtrim($range, '+')), 2, null);
+                    $q->orWhere(fn($w) => $w->where('price', '>=', (float) $min)
+                        ->when($max !== null, fn($x) => $x->where('price', '<=', (float) $max)));
+                }
+            });
+        }
+
+        // slider: 0 and 5000 mean "no limit"
+        if ((int) $request->query('price_min') > 0) {
+            $query->where('price', '>=', (int) $request->query('price_min'));
+        }
+
+        if ($request->filled('price_max') && (int) $request->query('price_max') < 5000) {
+            $query->where('price', '<=', (int) $request->query('price_max'));
+        }
+
+        foreach ((array) $request->query('attr') as $valueIds) {
+            $query->whereHas('attributeValues', fn($q) => $q->whereIn('attribute_value_id', (array) $valueIds));
+        }
+
+        if ($offers = array_filter((array) $request->query('offer'))) {
+            $query->whereHas('collections', fn($q) => $q->whereIn($q->getModel()->getQualifiedKeyName(), $offers));
+        }
+
+        if ($request->filled('rating')) {
+            $query->whereRaw(
+                "(select avg(rating) from product_reviews where product_reviews.product_id = products.id and product_reviews.status = 'approved') >= ?",
+                [(float) $request->query('rating')]
+            );
+        }
+
+        $availability = (array) $request->query('availability');
+
+        if (in_array('in-stock', $availability)) {
+            $query->where('stock', '>', 0);
+        }
+
+        if (in_array('new', $availability)) {
+            $query->where('created_at', '>=', now()->subDays(30));
+        }
+
+        $sort = $request->query('sort', 'recommended');
+        $products = $query->orderForListing($sort)->paginate(8)->withQueryString();
+
+        $recentIds = session('recently_viewed', []);
+        $recent = $recentIds
+            ? $this->cards()->whereIn('id', $recentIds)->get()->sortBy(fn($p) => array_search($p->id, $recentIds))->values()
             : collect();
 
-        // Offers & Coupons box: only coupons that are live right now
-        $coupons = Coupon::available()->orderByDesc('discount_value')->limit(4)->get();
-
-        // Variants the page needs to pick price / stock / image / sku for the chosen options
-        $variantData = $product->variants
-            ->filter(fn($v) => $v->status && $v->is_available !== false)
-            ->map(fn($v) => [
-                'id' => $v->id,
-                'type' => $v->type,
-                'sku' => $v->sku,
-                'price' => $v->price !== null ? (float) $v->price : null,
-                'mrp' => $v->mrp !== null ? (float) $v->mrp : null,
-                'stock' => (int) $v->stock,
-                'values' => $v->values->pluck('attribute_value_id')->map(fn($i) => (int) $i)->values()->all(),
-                'images' => $v->images->map(fn($i) => [
-                    'full' => asset('storage/' . $i->image),
-                    'thumb' => asset('storage/' . ($i->thumb ?? $i->image)),
-                ])->values(),
-            ])->values();
-
-        $inWishlist = Wishlist::current()->where('product_id', $product->id)->exists();
-
-        // Review button: guest -> login, buyer -> form, everyone else -> message
-        $reviewState = 'guest';
-        if ($customer = auth('customer')->user()) {
-            $reviewState = $product->reviewableOrderItemFor($customer->id) ? 'ok' : 'no_purchase';
-        }
-
-        $freeShipping = (float) (ShippingSetting::first()?->free_delivery_threshold ?? 0);
-
-        Product::trackView($product->id);
-
-        return view('front-pages.product-detail', compact(
-            'product',
-            'images',
-            'options',
-            'facts',
-            'values',
-            'sizeChart',
-            'coupons',
-            'reviews',
-            'ratingCounts',
-            'related',
-            'recentlyViewed',
-            'variantData',
-            'inWishlist',
-            'reviewState',
-            'freeShipping'
-        ));
-    }
-
-    public function quickView(Product $product)
-    {
-        $product->load(['category', 'subcategory']);
-
-        // Reuse exactly the same code your detail() method uses to build these two
-        $variantData = /* same as detail page */ collect();
-        $options = /* same as detail page: selectable attributes */ collect();
-        $values = /* same as detail page: attribute_id => values */ collect();
-
-        $card = $product->toCard();
-        $minQty = max(1, (int) $product->min_qty);
-
-        return response()->json([
-            'id' => $product->id,
-            'name' => $product->name,
-            'url' => route('product.show', $product->slug), // your detail route name
-            'image' => $product->display_image,
-            'badge' => $card['badge'][2] ?? null,
-            'category' => $product->subcategory?->name ?? $product->category?->name,
-            'rating' => $product->approved_reviews_count ? number_format($product->avg_rating, 1) : null,
-            'description' => Str::limit(strip_tags((string) $product->short_description), 220),
-            'price' => (float) $product->price,
-            'mrp' => (float) ($product->mrp ?: $product->price),
-            'stock' => (int) $product->stock,
-            'minQty' => $minQty,
-            'hasStockVariants' => $variantData->where('type', 'stock')->isNotEmpty(),
-            'variants' => $variantData->values(),
-            'options' => $options->map(function ($o) use ($values) {
-                $attr = $o->attribute;
-                $kind = Str::lower(($attr->type ?? $attr->display_type ?? '') . ' ' . $attr->name);
-                return [
-                    'id' => $attr->id,
-                    'name' => $attr->name,
-                    'swatch' => Str::contains($kind, ['swatch', 'color', 'colour']),
-                    'values' => $values[$o->attribute_id]->values()->map(fn($v) => [
-                        'id' => $v->id,
-                        'name' => $v->value ?? $v->name,
-                        'hex' => $v->hex_code,
-                    ]),
-                ];
-            })->values(),
+        return view('front-pages.products', [
+            'categoryTree' => $categoryTree,
+            'attributes' => $attributes,
+            'products' => $products,
+            'sort' => $sort,
+            'recent' => $recent,
+            'alsoLike' => $this->cards()->inRandomOrder()->limit(8)->get(),
+            'deviceBrands' => DeviceBrand::where('status', 1)->orderBy('sort_order')->orderBy('name')->get(),
+            'offers' => Collection::where('status', 1)->orderBy('sort_order')->get(),
         ]);
     }
 
-    // Header live search: /search/suggest?q=chikan  (empty q = newest products)
-    public function searchSuggest(Request $request)
+    private function cards()
     {
-        $term = trim((string) $request->input('q'));
-
-        $query = Product::visible()->forCard();
-
-        if (mb_strlen($term) >= 2) {
-            $query->search($term);
-        } elseif ($term !== '') {
-            return response()->json(['items' => [], 'term' => $term]);
-        }
-
-        $items = $query->orderByDesc('id')->limit(6)->get()->map(fn($p) => [
-            'name' => $p->name,
-            'sub' => $p->subcategory?->name ?? $p->category?->name,
-            'url' => route('product.show', $p->slug),
-            'img' => $p->display_image,
-            'price' => '₹' . number_format($p->price),
-        ])->values();
-
-        return response()->json(['items' => $items, 'term' => $term]);
+        return Product::visible()->forCard()->withCount('approvedReviews');
     }
-
 }

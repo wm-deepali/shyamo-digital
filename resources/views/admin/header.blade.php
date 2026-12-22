@@ -44,23 +44,25 @@
 
         {{-- MASTER --}}
         <li class="{{ request()->routeIs(
-    'admin.brands.*',
+    'admin.device-brands.*',
+    'admin.device-models.*',
+    'admin.groups.*',
     'admin.categories.*',
     'admin.attributes.*',
     'admin.attribute-values.*',
     'admin.category-attributes.*',
-    'admin.gifting-occasions.*',
     'admin.collections.*',
 ) ? 'active' : '' }}">
 
             <a href="#"><i class="fa-solid fa-layer-group"></i> Master</a>
             <ul>
-                <li><a href="{{ route('admin.brands.index') }}">Brands (Menu Groups)</a></li>
+                <li><a href="{{ route('admin.device-brands.index') }}">Device Brands</a></li>
+                <li><a href="{{ route('admin.device-models.index') }}">Device Models</a></li>
+                <li><a href="{{ route('admin.groups.index') }}">Manage Groups</a></li>
                 <li><a href="{{ route('admin.categories.index') }}">Categories & Sub Categories</a></li>
                 <li><a href="{{ route('admin.attributes.index') }}">Attributes</a></li>
                 <li><a href="{{ route('admin.attribute-values.index') }}">Attribute Values</a></li>
                 <li><a href="{{ route('admin.category-attributes.index') }}">Attribute Mapping</a></li>
-                <li><a href="{{ route('admin.gifting-occasions.index') }}">Manage Gifting Occasions</a></li>
                 <li><a href="{{ route('admin.collections.index') }}">Manage Collections</a></li>
             </ul>
         </li>

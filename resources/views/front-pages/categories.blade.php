@@ -10,7 +10,7 @@
     <section class="category-banner">
         <div class="container">
             <ul class="crumb">
-                <li><a href="index.html">Home</a></li>
+                <li><a href="{{ url('/') }}">Home</a></li>
                 <li><i class="fa-solid fa-chevron-right"></i></li>
                 <li class="current">All Categories</li>
             </ul>
@@ -28,7 +28,7 @@
                     </p>
 
                     <div class="banner-btns">
-                        <a href="all-product-listing.html" class="btn btn-black">Shop Accessories</a>
+                        <a href="{{ url('products') }}" class="btn btn-black">Shop Accessories</a>
                         <a href="category-listing.html" class="btn btn-outline-black">Explore Mobile Covers</a>
                     </div>
 
@@ -41,8 +41,10 @@
 
                 <div class="banner-visual">
                     <span class="banner-panel"></span>
-                    <img src="{{ asset('assets/images/home/banner-hero.png') }}" alt="Goolie mobile accessories and covers" />
-                    <span class="banner-tag"><i class="fa-solid fa-layer-group"></i>6 Collections</span>
+                    <img src="{{ asset('assets/images/home/banner-hero.png') }}"
+                        alt="Goolie mobile accessories and covers" />
+                    <span class="banner-tag"><i class="fa-solid fa-layer-group"></i>{{ $categories->count() }}
+                        {{ Str::plural('Collection', $categories->count()) }}</span>
                 </div>
             </div>
         </div>
@@ -60,101 +62,21 @@
             </div>
 
             <div class="ca-grid">
-                <a href="category-listing.html" class="ca-card">
-                    <span class="ca-pic">
-                        <img src="{{ asset('assets/images/home/cat2.jpg') }}" alt="Earbuds & Earphones" loading="lazy" />
-                        <i class="ca-go fa-solid fa-arrow-right"></i>
-                    </span>
-                    <span class="ca-body">
-                        <h4>Earbuds &amp; Earphones</h4>
-                        <p>Wireless audio and everyday listening.</p>
-                        <span class="ca-link">Explore Category</span>
-                    </span>
-                </a>
-
-                <a href="category-listing.html" class="ca-card">
-                    <span class="ca-pic">
-                        <img src="{{ asset('assets/images/home/cat1.jpg') }}" alt="Chargers & Adapters" loading="lazy" />
-                        <i class="ca-go fa-solid fa-arrow-right"></i>
-                    </span>
-                    <span class="ca-body">
-                        <h4>Chargers &amp; Adapters</h4>
-                        <p>Charging solutions for your devices.</p>
-                        <span class="ca-link">Explore Category</span>
-                    </span>
-                </a>
-
-                <a href="category-listing.html" class="ca-card">
-                    <span class="ca-pic">
-                        <img src="{{ asset('assets/images/home/cat4.jpg') }}" alt="Charging Cables" loading="lazy" />
-                        <i class="ca-go fa-solid fa-arrow-right"></i>
-                    </span>
-                    <span class="ca-body">
-                        <h4>Charging Cables</h4>
-                        <p>Everyday charging and connectivity.</p>
-                        <span class="ca-link">Explore Category</span>
-                    </span>
-                </a>
-
-                <a href="category-listing.html" class="ca-card">
-                    <span class="ca-pic">
-                        <img src="{{ asset('assets/images/home/cat6.jpg') }}" alt="Mobile Covers" loading="lazy" />
-                        <i class="ca-go fa-solid fa-arrow-right"></i>
-                    </span>
-                    <span class="ca-body">
-                        <h4>Mobile Covers</h4>
-                        <p>Protection with a personal style.</p>
-                        <span class="ca-link">Explore Category</span>
-                    </span>
-                </a>
-
-                <a href="category-listing.html" class="ca-card">
-                    <span class="ca-pic">
-                        <img src="{{ asset('assets/images/home/cat3.jpg') }}" alt="Power Banks" loading="lazy" />
-                        <i class="ca-go fa-solid fa-arrow-right"></i>
-                    </span>
-                    <span class="ca-body">
-                        <h4>Power Banks</h4>
-                        <p>Portable charging for everyday use.</p>
-                        <span class="ca-link">Explore Category</span>
-                    </span>
-                </a>
-
-                <a href="category-listing.html" class="ca-card">
-                    <span class="ca-pic">
-                        <img src="{{ asset('assets/images/home/cat2.jpg') }}" alt="Mobile Holders & Stands" loading="lazy" />
-                        <i class="ca-go fa-solid fa-arrow-right"></i>
-                    </span>
-                    <span class="ca-body">
-                        <h4>Mobile Holders &amp; Stands</h4>
-                        <p>Convenient hands-free usage.</p>
-                        <span class="ca-link">Explore Category</span>
-                    </span>
-                </a>
-
-                <a href="category-listing.html" class="ca-card">
-                    <span class="ca-pic">
-                        <img src="{{ asset('assets/images/home/cat6.jpg') }}" alt="Screen Protectors" loading="lazy" />
-                        <i class="ca-go fa-solid fa-arrow-right"></i>
-                    </span>
-                    <span class="ca-body">
-                        <h4>Screen Protectors</h4>
-                        <p>Clear, scratch-resistant screen care.</p>
-                        <span class="ca-link">Explore Category</span>
-                    </span>
-                </a>
-
-                <a href="category-listing.html" class="ca-card">
-                    <span class="ca-pic">
-                        <img src="{{ asset('assets/images/home/cat1.jpg') }}" alt="Car Accessories" loading="lazy" />
-                        <i class="ca-go fa-solid fa-arrow-right"></i>
-                    </span>
-                    <span class="ca-body">
-                        <h4>Car Accessories</h4>
-                        <p>Chargers and mounts for the road.</p>
-                        <span class="ca-link">Explore Category</span>
-                    </span>
-                </a>
+                @forelse ($categories as $category)
+                    <a href="{{ route('category', $category->slug) }}" class="ca-card">
+                        <span class="ca-pic">
+                            <img src="{{ $category->image_url }}" alt="{{ $category->name }}" loading="lazy" />
+                            <i class="ca-go fa-solid fa-arrow-right"></i>
+                        </span>
+                        <span class="ca-body">
+                            <h4>{{ $category->name }}</h4>
+                            <p>{{ $category->sub_title }}</p>
+                            <span class="ca-link">Explore Category</span>
+                        </span>
+                    </a>
+                @empty
+                    <p>No categories available right now.</p>
+                @endforelse
             </div>
 
             <div class="ca-cta">
@@ -164,7 +86,7 @@
                     <p>Browse every product in one place, or find accessories made for your phone.</p>
                 </div>
                 <div class="ca-cta-btns">
-                    <a href="all-product-listing.html" class="btn btn-black">Shop All Products</a>
+                    <a href="{{ url('products') }}" class="btn btn-black">Shop All Products</a>
                     <a href="javascript:void(0)" data-model=".filter-pop" class="btn btn-outline-black">Find Your Device</a>
                 </div>
             </div>
@@ -183,83 +105,20 @@
             <div class="swiper-wrap">
                 <div class="swiper commanSlider" data-mob="2.3" data-sm="3.3" data-lg="4.5" data-xl="6">
                     <div class="swiper-wrapper">
-                        <div class="swiper-slide">
-                            <a href="all-product-listing.html?brand=apple" class="cb-card">
-                                <span class="cb-logo">
-                                    <img src="{{ asset('assets/icon/mobile.svg') }}" alt="" />
-                                    <strong>Apple</strong>
-                                </span>
-                                <span class="cb-foot">
-                                    <span class="cb-link">View Models</span>
-                                    <i class="cb-go fa-solid fa-arrow-right"></i>
-                                </span>
-                            </a>
-                        </div>
-
-                        <div class="swiper-slide">
-                            <a href="all-product-listing.html?brand=samsung" class="cb-card">
-                                <span class="cb-logo">
-                                    <img src="{{ asset('assets/icon/mobile.svg') }}" alt="" />
-                                    <strong>Samsung</strong>
-                                </span>
-                                <span class="cb-foot">
-                                    <span class="cb-link">View Models</span>
-                                    <i class="cb-go fa-solid fa-arrow-right"></i>
-                                </span>
-                            </a>
-                        </div>
-
-                        <div class="swiper-slide">
-                            <a href="all-product-listing.html?brand=oneplus" class="cb-card">
-                                <span class="cb-logo">
-                                    <img src="{{ asset('assets/icon/mobile.svg') }}" alt="" />
-                                    <strong>OnePlus</strong>
-                                </span>
-                                <span class="cb-foot">
-                                    <span class="cb-link">View Models</span>
-                                    <i class="cb-go fa-solid fa-arrow-right"></i>
-                                </span>
-                            </a>
-                        </div>
-
-                        <div class="swiper-slide">
-                            <a href="all-product-listing.html?brand=xiaomi" class="cb-card">
-                                <span class="cb-logo">
-                                    <img src="{{ asset('assets/icon/mobile.svg') }}" alt="" />
-                                    <strong>Xiaomi</strong>
-                                </span>
-                                <span class="cb-foot">
-                                    <span class="cb-link">View Models</span>
-                                    <i class="cb-go fa-solid fa-arrow-right"></i>
-                                </span>
-                            </a>
-                        </div>
-
-                        <div class="swiper-slide">
-                            <a href="all-product-listing.html?brand=vivo" class="cb-card">
-                                <span class="cb-logo">
-                                    <img src="{{ asset('assets/icon/mobile.svg') }}" alt="" />
-                                    <strong>Vivo</strong>
-                                </span>
-                                <span class="cb-foot">
-                                    <span class="cb-link">View Models</span>
-                                    <i class="cb-go fa-solid fa-arrow-right"></i>
-                                </span>
-                            </a>
-                        </div>
-
-                        <div class="swiper-slide">
-                            <a href="all-product-listing.html?brand=oppo" class="cb-card">
-                                <span class="cb-logo">
-                                    <img src="{{ asset('assets/icon/mobile.svg') }}" alt="" />
-                                    <strong>OPPO</strong>
-                                </span>
-                                <span class="cb-foot">
-                                    <span class="cb-link">View Models</span>
-                                    <i class="cb-go fa-solid fa-arrow-right"></i>
-                                </span>
-                            </a>
-                        </div>
+                        @foreach ($deviceBrands as $brand)
+                            <div class="swiper-slide">
+                                <a href="{{ url('products') }}?brand={{ $brand->slug }}" class="cb-card">
+                                    <span class="cb-logo">
+                                        <img src="{{ $brand->logo_url }}" alt="{{ $brand->name }}" />
+                                        <strong>{{ $brand->name }}</strong>
+                                    </span>
+                                    <span class="cb-foot">
+                                        <span class="cb-link">View Models</span>
+                                        <i class="cb-go fa-solid fa-arrow-right"></i>
+                                    </span>
+                                </a>
+                            </div>
+                        @endforeach
                     </div>
                 </div>
 
@@ -274,7 +133,7 @@
             </div>
 
             <div class="cb-foot-btn">
-                <a href="all-product-listing.html" class="btn btn-black">View All Devices</a>
+                <a href="{{ url('products') }}" class="btn btn-black">View All Devices</a>
             </div>
         </div>
     </section>
@@ -295,7 +154,7 @@
                         <i class="fa-solid fa-headset" aria-hidden="true"></i>
                         Contact Our Team
                     </a>
-                    <a href="shop.html" class="btn btn-outline-white">
+                    <a href="{{ url('products') }}" class="btn btn-outline-white">
                         <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
                         Explore Collection
                     </a>
@@ -328,30 +187,10 @@
                 <details class="f-group" open>
                     <summary>Category <i class="fa-solid fa-chevron-down"></i></summary>
                     <ul class="f-list">
-                        <li>
-                            <label><input type="checkbox" name="Category" value="chargers" />
-                                Chargers &amp; Adapters</label>
-                        </li>
-                        <li>
-                            <label><input type="checkbox" name="Category" value="earbuds" />
-                                Wireless Earbuds</label>
-                        </li>
-                        <li>
-                            <label><input type="checkbox" name="Category" value="earphones" />
-                                Earphones</label>
-                        </li>
-                        <li>
-                            <label><input type="checkbox" name="Category" value="cables" />
-                                Charging Cables</label>
-                        </li>
-                        <li>
-                            <label><input type="checkbox" name="Category" value="power-banks" />
-                                Power Banks</label>
-                        </li>
-                        <li>
-                            <label><input type="checkbox" name="Category" value="covers" />
-                                Mobile Covers</label>
-                        </li>
+                        @foreach ($categories as $category)
+                            <li><label><input type="checkbox" name="Category" value="{{ $category->slug }}" />
+                                    {{ $category->name }}</label></li>
+                        @endforeach
                     </ul>
                 </details>
 
@@ -360,42 +199,10 @@
                         Compatible Device <i class="fa-solid fa-chevron-down"></i>
                     </summary>
                     <ul class="f-list">
-                        <li>
-                            <label><input type="checkbox" name="Device" value="apple" />
-                                Apple</label>
-                        </li>
-                        <li>
-                            <label><input type="checkbox" name="Device" value="samsung" />
-                                Samsung</label>
-                        </li>
-                        <li>
-                            <label><input type="checkbox" name="Device" value="oneplus" />
-                                OnePlus</label>
-                        </li>
-                        <li>
-                            <label><input type="checkbox" name="Device" value="xiaomi" />
-                                Xiaomi</label>
-                        </li>
-                        <li>
-                            <label><input type="checkbox" name="Device" value="redmi" />
-                                Redmi</label>
-                        </li>
-                        <li>
-                            <label><input type="checkbox" name="Device" value="vivo" />
-                                Vivo</label>
-                        </li>
-                        <li>
-                            <label><input type="checkbox" name="Device" value="oppo" />
-                                OPPO</label>
-                        </li>
-                        <li>
-                            <label><input type="checkbox" name="Device" value="realme" />
-                                Realme</label>
-                        </li>
-                        <li>
-                            <label><input type="checkbox" name="Device" value="motorola" />
-                                Motorola</label>
-                        </li>
+                        @foreach ($deviceBrands as $brand)
+                            <li><label><input type="checkbox" name="Device" value="{{ $brand->slug }}" />
+                                    {{ $brand->name }}</label></li>
+                        @endforeach
                     </ul>
                 </details>
 

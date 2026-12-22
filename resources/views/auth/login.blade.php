@@ -170,7 +170,7 @@
 
     @php
         $loginLogo = $general?->admin_login_logo;
-        $siteName = $general?->site_name ?? 'Orizaa in Style
+        $siteName = $general?->site_name ?? 'Orizaa in Style';
         $tagline = $general?->tagline ?? 'Premium Sarees · Designer Lehengas · Bridal Wear';
     @endphp
 
@@ -181,11 +181,6 @@
             <div class="login-left">
 
                 <div class="logo-box">
-                    <!--  @if($loginLogo)
-                <img src="{{ asset('storage/' . $loginLogo) }}" alt="{{ $siteName }}">
-            @else
-
-            @endif -->
                     <img src="{{ asset('assets/images/logo.png') }}" alt="{{ $siteName }}">
                 </div>
 

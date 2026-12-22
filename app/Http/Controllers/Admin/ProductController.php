@@ -2,1142 +2,480 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Models\Brand;
-use App\Models\Product;
-use App\Models\Category;
-use App\Models\Collection;
-use Illuminate\Support\Str;
-use App\Models\ProductAddon;
-use App\Models\ProductImage;
-use App\Models\ProductVideo;
-use Illuminate\Http\Request;
-use App\Models\ProductVariant;
-use Intervention\Image\Format;
-use App\Models\GiftingOccasion;
-use Illuminate\Http\UploadedFile;
-use App\Models\CategoryAttribute;
-use Illuminate\Support\Facades\DB;
-use App\Models\ProductVariantValue;
-use App\Models\ProductVariantImage;
-use Intervention\Image\ImageManager;
 use App\Http\Controllers\Controller;
+use App\Models\Category;
+use App\Models\CategoryAttribute;
+use App\Models\Collection;
+use App\Models\DeviceBrand;
+use App\Models\Product;
+use App\Models\ProductAddon;
 use App\Models\ProductAttributeValue;
+use App\Models\ProductImage;
+use App\Models\ProductVariant;
+use App\Models\ProductVariantImage;
+use App\Models\ProductVariantValue;
+use App\Models\ProductVideo;
+use App\Models\TaxClass;
+use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Intervention\Image\Drivers\Gd\Driver;
+use Intervention\Image\Format;
+use Intervention\Image\ImageManager;
 
 class ProductController extends Controller
 {
-    /**
-     * The four independent variant "types". Each is generated from a
-     * different subset of category attributes (whichever attributes have
-     * the matching *_dependent flag turned on), and stored as its own
-     * set of ProductVariant rows tagged with this type.
-     */
     protected const VARIANT_TYPES = ['price', 'image', 'stock', 'sku'];
-
-    /**
-     * ✅ Compress & store an uploaded image as WebP — generates BOTH a
-     * full-size version (for detail/gallery views) and a thumb version
-     * (for grid cards / listing pages), so listing pages don't have to
-     * download the full 1200px image just to shrink it via CSS.
-     *
-     * Returns ['full' => path, 'thumb' => path] — both already stored
-     * on the public disk.
-     *
-     * The largest real-world display is the product detail gallery
-     * (main image column), so 1200px covers that with a retina buffer.
-     * The thumb (400px) covers grid cards / listing thumbnails.
-     */
-    private function compressAndStore(
-        UploadedFile $file,
-        string $folder,
-        int $maxWidth = 1200,
-        int $thumbWidth = 400,
-        int $quality = 80
-    ): array {
-        $manager = ImageManager::usingDriver(Driver::class);
-
-        $uuid = Str::uuid();
-        $folder = trim($folder, '/');
-
-        // ---- Full size ----
-        $image = $manager->decode($file);
-
-        if ($image->width() > $maxWidth) {
-            $image->scale(width: $maxWidth);
-        }
-
-        $encodedFull = $image->encodeUsingFormat(Format::WEBP, quality: $quality);
-
-        $fullFilename = $uuid . '.webp';
-        $fullPath = $folder . '/' . $fullFilename;
-
-        Storage::disk('public')->put($fullPath, (string) $encodedFull);
-
-        // ---- Thumb size (decode fresh so we don't compound scaling on
-        // the already-downscaled $image instance) ----
-        $thumbImage = $manager->decode($file);
-
-        if ($thumbImage->width() > $thumbWidth) {
-            $thumbImage->scale(width: $thumbWidth);
-        }
-
-        $encodedThumb = $thumbImage->encodeUsingFormat(Format::WEBP, quality: $quality);
-
-        $thumbFilename = $uuid . '_thumb.webp';
-        $thumbPath = $folder . '/' . $thumbFilename;
-
-        Storage::disk('public')->put($thumbPath, (string) $encodedThumb);
-
-        return [
-            'full' => $fullPath,
-            'thumb' => $thumbPath,
-        ];
-    }
 
     public function index(Request $request)
     {
-        $query = Product::with('images');
+        $categories = Category::whereNull('parent_id')->orderBy('name')->get();
+        $subCategories = $request->filled('category_id')
+            ? Category::where('parent_id', $request->category_id)->orderBy('name')->get()
+            : collect();
 
-        // Categories dropdown
-        $categories = Category::whereNull('parent_id')
-            ->orderBy('name')
-            ->get();
-
-        // Subcategories dropdown
-        $subCategories = collect();
-
-        if ($request->filled('category_id')) {
-            $subCategories = Category::where('parent_id', $request->category_id)
-                ->orderBy('name')
-                ->get();
-        }
-
-        // Search
-        if ($request->filled('search')) {
-            $query->where('name', 'like', '%' . $request->search . '%');
-        }
-
-        // Category Filter
-        if ($request->filled('category_id')) {
-            $query->where('category_id', $request->category_id);
-        }
-
-        // Sub Category Filter
-        if ($request->filled('subcategory_id')) {
-            $query->where('subcategory_id', $request->subcategory_id);
-        }
-
-        // Sorting
         $sortBy = $request->get('sort_by', 'id');
-        $sortOrder = $request->get('sort_order', 'desc');
+        $sortOrder = $request->get('sort_order') === 'asc' ? 'asc' : 'desc';
 
-        $allowedSorts = [
-            'id',
-            'name',
-            'price',
-            'status'
-        ];
-
-        if (in_array($sortBy, $allowedSorts)) {
-            $query->orderBy($sortBy, $sortOrder);
-        }
-
-        $products = $query
+        $products = Product::with('images')
+            ->when($request->filled('search'), fn($q) => $q->where('name', 'like', '%' . $request->search . '%'))
+            ->when($request->filled('category_id'), fn($q) => $q->where('category_id', $request->category_id))
+            ->when($request->filled('subcategory_id'), fn($q) => $q->where('subcategory_id', $request->subcategory_id))
+            ->orderBy(in_array($sortBy, ['id', 'name', 'price', 'status']) ? $sortBy : 'id', $sortOrder)
             ->paginate(10)
             ->appends($request->all());
 
-        return view('admin.products.index', compact(
-            'products',
-            'categories',
-            'subCategories'
-        ));
+        return view('admin.products.index', compact('products', 'categories', 'subCategories'));
     }
 
     public function create()
     {
-        $categories = Category::whereNull('parent_id')
-            ->where('status', 1)
-            ->orderBy('name')
-            ->get();
-
-        $occasions = GiftingOccasion::where('status', 1)->get();
-
-        $collections = Collection::where('status', 1)
-            ->orderBy('sort_order')
-            ->get();
-
-        // ✅ Brand dropdown (Inventory card)
-        $brands = Brand::orderBy('name')->get();
-
-        $taxClasses = \App\Models\TaxClass::where('status', 1)->orderBy('rate')->get();
-
-        return view('admin.products.create', compact(
-            'categories',
-            'occasions',
-            'collections',
-            'brands',
-            'taxClasses'
-        ));
-
+        return view('admin.products.create', $this->formData());
     }
 
     public function subcategories(Category $category)
     {
         return response()->json(
-
-            Category::where('parent_id', $category->id)
-                ->where('status', 1)
-                ->orderBy('name')
-                ->get([
-                    'id',
-                    'name'
-                ])
-
+            Category::where('parent_id', $category->id)->where('status', 1)->orderBy('name')->get(['id', 'name'])
         );
     }
 
-    public function categoryAttributes(Category $category)
+    // parent attributes plus the selected sub category's; the sub category wins on duplicates
+    public function categoryAttributes(Request $request, Category $category)
     {
-        $attributes = CategoryAttribute::with([
-            'attribute.values'
-        ])
-            ->where('category_id', $category->id)
-            ->where('status', 1)
-            ->orderBy('sort_order')
-            ->get();
+        $subId = Category::where('id', $request->query('sub'))->where('parent_id', $category->id)->value('id');
 
-        return response()->json($attributes);
+        return response()->json($this->attributesFor($category->id, $subId));
     }
-
 
     public function store(Request $request)
     {
-        $request->validate([
-            'category_id' => 'required|exists:categories,id',
-            'brand_id' => 'nullable|exists:brands,id',
-            'name' => 'required|string|max:255',
-            'mrp' => 'nullable|numeric|min:0',
-            'discount' => 'nullable|numeric|min:0',
-            'discount_type' => 'nullable|in:amount,percentage',
-            'price' => 'nullable|numeric|min:0',
-            'stock' => 'nullable|integer|min:0',
-            'min_qty' => 'nullable|integer|min:1',
-            'sku' => 'nullable|string|max:255',
-            'images.*' => 'nullable|image|max:2048',
-
-            // ✅ videos + addon options
-            'videos.*' => 'nullable|mimes:mp4,webm,mov,avi|max:20480',
-            'addons.*.detail' => 'nullable|string|max:255',
-            'addons.*.description' => 'nullable|string|max:1000',
-            'addons.*.price' => 'nullable|numeric|min:0',
-
-            // ✅ multiple images per image-type variant
-            'variants_image.*.images.*' => 'nullable|image|max:2048',
-            'tax_class_id' => 'nullable|exists:tax_classes,id',
-        ]);
-
-
-        DB::beginTransaction();
+        $this->validateProduct($request);
 
         try {
+            DB::transaction(function () use ($request) {
+                $data = $this->payload($request);
+                $data['slug'] = $this->uniqueSlug($request->slug ?: $request->name);
 
-            $product = Product::create([
-                'tax_class_id' => $request->tax_class_id,
-                'category_id' => $request->category_id,
-                'subcategory_id' => $request->subcategory_id,
-                'brand_id' => $request->brand_id ?: null,
-                'name' => $request->name,
-                'slug' => $request->slug
-                    ? $this->generateUniqueSlug($request->slug)
-                    : $this->generateUniqueSlug($request->name),
+                $product = Product::create($data);
 
-                'short_description' => $request->short_description,
-                'description' => $request->description,
-                'size_fit' => $request->size_fit,
-                'care_instructions' => $request->care_instructions,
-                'shipping_delivery' => $request->shipping_delivery,
-                'returns_exchange' => $request->returns_exchange,
-
-                // ✅ blank MRP/Discount/Price never get inserted as '' into decimal columns
-                'mrp' => $request->mrp !== null && $request->mrp !== '' ? $request->mrp : 0,
-                'discount_type' => $request->discount_type ?: 'amount',
-                'discount' => $request->discount !== null && $request->discount !== '' ? $request->discount : 0,
-                'price' => $request->price !== null && $request->price !== '' ? $request->price : ($request->mrp ?: 0),
-
-                'sku' => $request->sku,
-                'stock' => $request->stock !== null && $request->stock !== '' ? $request->stock : 0,
-                'min_qty' => $request->min_qty !== null && $request->min_qty !== '' ? $request->min_qty : 1,
-                'delivery_time' => $request->delivery_time,
-
-                'meta_title' => $request->meta_title,
-                'meta_description' => $request->meta_description,
-
-                'status' => $request->status,
-            ]);
-
-            /*
-            |--------------------------------------------------------------------------
-            | Product Images
-            |--------------------------------------------------------------------------
-            */
-
-            if ($request->hasFile('images')) {
-
-                foreach ($request->file('images') as $index => $image) {
-
-                    $paths = $this->compressAndStore(
-                        $image,
-                        'products'
-                    );
-
-                    ProductImage::create([
-                        'product_id' => $product->id,
-                        'image' => $paths['full'],
-                        'thumb' => $paths['thumb'],
-                        'is_default' => $request->default_image == $index ? 1 : 0,
-                    ]);
+                foreach ($request->file('images', []) as $index => $image) {
+                    $this->storeImage($product, $image, $request->default_image == $index);
                 }
-            }
 
-            /*
-            |--------------------------------------------------------------------------
-            | Product Videos
-            |--------------------------------------------------------------------------
-            */
-
-            if ($request->hasFile('videos')) {
-
-                foreach ($request->file('videos') as $video) {
-
-                    $path = $video->store(
-                        'product-videos',
-                        'public'
-                    );
-
-                    ProductVideo::create([
-                        'product_id' => $product->id,
-                        'video' => $path,
-                    ]);
-                }
-            }
-
-            /*
-            |--------------------------------------------------------------------------
-            | Addon Options
-            |--------------------------------------------------------------------------
-            */
-
-            if ($request->filled('addons')) {
-
-                foreach ($request->addons as $addon) {
-
-                    if (empty($addon['detail'])) {
-                        continue;
-                    }
-
-                    ProductAddon::create([
-                        'product_id' => $product->id,
-                        'detail' => $addon['detail'],
-                        'description' => $addon['description'] ?? null,
-                        'price' => isset($addon['price']) && $addon['price'] !== '' ? $addon['price'] : 0,
-                    ]);
-                }
-            }
-
-            /*
-            |--------------------------------------------------------------------------
-            | Product Attributes
-            |--------------------------------------------------------------------------
-            */
-
-            if ($request->filled('attribute_values')) {
-
-                foreach ($request->attribute_values as $attributeId => $values) {
-
-                    foreach ($values as $valueId) {
-
-                        ProductAttributeValue::create([
-                            'product_id' => $product->id,
-                            'attribute_id' => $attributeId,
-                            'attribute_value_id' => $valueId,
-                        ]);
-                    }
-                }
-            }
-
-            /*
-            |--------------------------------------------------------------------------
-            | Variants — one independent combination set per type
-            |--------------------------------------------------------------------------
-            | The form submits up to 4 separate arrays: variants_price,
-            | variants_image, variants_stock, variants_sku. Each is a plain
-            | numeric array of combinations for that type only (built in the
-            | browser from whichever attributes carry that *_dependent flag).
-            */
-
-            foreach (self::VARIANT_TYPES as $type) {
-                $this->createVariantsForType($request, $product, $type);
-            }
-
-            /*
-            |--------------------------------------------------------------------------
-            | Occasions
-            |--------------------------------------------------------------------------
-            */
-
-            if ($request->filled('occasions')) {
-
-                $product->occasions()->sync(
-                    $request->occasions
-                );
-            }
-
-            if ($request->filled('collections')) {
-
-                $product->collections()->sync(
-                    $request->collections
-                );
-
-            }
-
-            DB::commit();
-
-            return redirect()
-                ->route('admin.products.index')
-                ->with(
-                    'success',
-                    'Product created successfully.'
-                );
-
+                $this->saveRelations($request, $product);
+            });
         } catch (\Exception $e) {
+            report($e);
 
-            DB::rollBack();
-
-            dd(
-                $e->getMessage(),
-                $e->getFile(),
-                $e->getLine()
-            );
+            return back()->withInput()->with('error', 'Product could not be saved. Please try again.')
+                ->withErrors(['save' => 'Product could not be saved. Please try again.']);
         }
+
+        return redirect()->route('admin.products.index')->with('success', 'Product created successfully.');
     }
 
     public function edit(Product $product)
     {
-        $product->load([
+        $product->load(['images', 'videos', 'addons', 'attributeValues', 'variants.values.attributeValue',
+            'variants.images', 'collections', 'priceSlabs', 'deviceBrands', 'deviceModels']);
 
-            'images',
-            'videos',
-            'addons',
+        $subcategories = Category::where('parent_id', $product->category_id)->where('status', 1)->orderBy('name')->get();
+        $attributes = $this->attributesFor($product->category_id, $product->subcategory_id);
+        $selectedAttributeValues = $product->attributeValues->pluck('attribute_value_id')->toArray();
 
-            'attributeValues.attribute',
-            'attributeValues.value',
-
-            'variants.values.attributeValue',
-            'variants.images',
-
-            'occasions',
-
-        ]);
-
-        $categories = Category::whereNull('parent_id')
-            ->where('status', 1)
-            ->orderBy('name')
-            ->get();
-
-        $subcategories = Category::where(
-            'parent_id',
-            $product->category_id
-        )
-            ->where('status', 1)
-            ->orderBy('name')
-            ->get();
-
-        $occasions = GiftingOccasion::where('status', 1)->get();
-        $attributes = CategoryAttribute::with([
-            'attribute.values'
-        ])
-            ->where('category_id', $product->category_id)
-            ->where('status', 1)
-            ->orderBy('sort_order')
-            ->get();
-
-        $selectedAttributeValues = $product
-            ->attributeValues
-            ->pluck('attribute_value_id')
-            ->toArray();
-
-        $selectedOccasions = $product
-            ->occasions
-            ->pluck('id')
-            ->toArray();
-
-        // ✅ Existing variants grouped by type, so the edit form can
-        // rebuild each of the (up to) 4 independent tables separately.
         $existingVariantsByType = [];
 
         foreach (self::VARIANT_TYPES as $type) {
-
-            $existingVariantsByType[$type] = $product->variants
-                ->where('type', $type)
-                ->map(function ($variant) {
-
-                    return [
-
-                        'id' => $variant->id,
-
-                        'sku' => $variant->sku,
-
-                        'mrp' => $variant->mrp,
-
-                        'discount_type' => $variant->discount_type,
-
-                        'discount' => $variant->discount,
-
-                        'price' => $variant->price,
-
-                        'stock' => $variant->stock,
-
-                        'image' => $variant->image,
-
-                        // ✅ so the edit form can pre-check "Not offered" and grey out
-                        // the row on initial render, not just after a manual toggle
-                        'is_available' => (bool) $variant->is_available,
-
-                        'images' => $variant->images->map(function ($img) {
-                            return [
-                                'id' => $img->id,
-                                'image' => $img->image,
-                                'thumb' => $img->thumb,
-                                'is_default' => $img->is_default,
-                            ];
-                        })->values(),
-
-                        'variant_name' => $variant->values
-                            ->map(function ($v) {
-                                return $v->attributeValue->value;
-                            })
-                            ->implode(' / '),
-
-                        'attribute_value_ids' => $variant->values
-                            ->pluck('attribute_value_id')
-                            ->toArray(),
-
-                    ];
-
-                })
-                ->values();
+            $existingVariantsByType[$type] = $product->variants->where('type', $type)->map(fn($v) => [
+                'id' => $v->id,
+                'sku' => $v->sku,
+                'mrp' => $v->mrp,
+                'discount_type' => $v->discount_type,
+                'discount' => $v->discount,
+                'price' => $v->price,
+                'stock' => $v->stock,
+                'image' => $v->image,
+                'is_available' => (bool) $v->is_available,
+                'images' => $v->images->map(fn($i) => $i->only(['id', 'image', 'thumb', 'is_default']))->values(),
+                'variant_name' => $v->values->map(fn($x) => $x->attributeValue->value)->implode(' / '),
+                'attribute_value_ids' => $v->values->pluck('attribute_value_id')->toArray(),
+            ])->values();
         }
 
-        $collections = Collection::where('status', 1)
-            ->orderBy('sort_order')
-            ->get();
-
-        // ✅ Brand dropdown (Inventory card)
-        $brands = Brand::orderBy('name')->get();
-
-        $taxClasses = \App\Models\TaxClass::where('status', 1)
-            ->orWhere('id', $product->tax_class_id)->orderBy('rate')->get();
-
-        return view(
-            'admin.products.edit',
-            compact(
-                'product',
-                'categories',
-                'subcategories',
-                'attributes',
-                'selectedAttributeValues',
-                'selectedOccasions',
-                'occasions',
-                'existingVariantsByType',
-                'collections',
-                'brands',
-                'taxClasses'
-            )
-        );
+        return view('admin.products.edit', $this->formData($product->tax_class_id) + compact(
+            'product', 'subcategories', 'attributes', 'selectedAttributeValues', 'existingVariantsByType'
+        ));
     }
 
     public function update(Request $request, Product $product)
     {
-
-        $request->validate([
-            'category_id' => 'required|exists:categories,id',
-            'brand_id' => 'nullable|exists:brands,id',
-            'name' => 'required|string|max:255',
-            'mrp' => 'nullable|numeric|min:0',
-            'discount' => 'nullable|numeric|min:0',
-            'discount_type' => 'nullable|in:amount,percentage',
-            'price' => 'nullable|numeric|min:0',
-            'stock' => 'nullable|integer|min:0',
-            'min_qty' => 'nullable|integer|min:1',
-            'sku' => 'nullable|string|max:255',
-            'images.*' => 'nullable|image|max:2048',
-
-            // ✅ videos + addon options
-            'videos.*' => 'nullable|mimes:mp4,webm,mov,avi|max:20480',
-            'addons.*.detail' => 'nullable|string|max:255',
-            'addons.*.description' => 'nullable|string|max:1000',
-            'addons.*.price' => 'nullable|numeric|min:0',
-
-            // ✅ multiple images per image-type variant + per-image delete
-            'variants_image.*.images.*' => 'nullable|image|max:2048',
-            'delete_variant_images.*' => 'nullable|integer',
-            'tax_class_id' => 'nullable|exists:tax_classes,id',
-        ]);
-        DB::beginTransaction();
+        $this->validateProduct($request);
 
         try {
+            DB::transaction(function () use ($request, $product) {
+                $data = $this->payload($request);
+                $source = $request->slug ?: $request->name;
+                $data['slug'] = Str::slug($source) === $product->slug ? $product->slug : $this->uniqueSlug($source, $product->id);
 
-            $product->update([
-                'tax_class_id' => $request->tax_class_id,
-                'category_id' => $request->category_id,
-                'subcategory_id' => $request->subcategory_id,
-                'brand_id' => $request->brand_id ?: null,
+                $product->update($data);
 
-                'name' => $request->name,
-                'slug' => $this->resolveSlugOnUpdate($product, $request->slug, $request->name),
-
-                'short_description' => $request->short_description,
-                'description' => $request->description,
-                'size_fit' => $request->size_fit,
-                'care_instructions' => $request->care_instructions,
-                'shipping_delivery' => $request->shipping_delivery,
-                'returns_exchange' => $request->returns_exchange,
-
-                // ✅ blank MRP/Discount/Price never get written as '' into decimal columns
-                'mrp' => $request->mrp !== null && $request->mrp !== '' ? $request->mrp : 0,
-                'discount_type' => $request->discount_type ?: 'amount',
-                'discount' => $request->discount !== null && $request->discount !== '' ? $request->discount : 0,
-                'price' => $request->price !== null && $request->price !== '' ? $request->price : ($request->mrp ?: 0),
-
-                'sku' => $request->sku,
-                'stock' => $request->stock !== null && $request->stock !== '' ? $request->stock : 0,
-                'min_qty' => $request->min_qty !== null && $request->min_qty !== '' ? $request->min_qty : 1,
-                'delivery_time' => $request->delivery_time,
-
-                'meta_title' => $request->meta_title,
-                'meta_description' => $request->meta_description,
-
-                'status' => $request->status,
-            ]);
-
-
-            // ✅ ADD NEW IMAGES (OLD DELETE NAHI KAR RAHE - SAFE APPROACH)
-            $defaultType = $request->default_type;
-
-            // RESET ALL DEFAULTS
-            $product->images()->update(['is_default' => 0]);
-
-            // ✅ EXISTING DEFAULT
-            if ($defaultType && str_starts_with($defaultType, 'old_')) {
-
-                $id = str_replace('old_', '', $defaultType);
-
-                ProductImage::where('id', $id)
-                    ->where('product_id', $product->id)
-                    ->update(['is_default' => 1]);
-            }
-
-            if ($request->hasFile('images')) {
-                foreach ($request->file('images') as $index => $img) {
-
-                    $paths = $this->compressAndStore(
-                        $img,
-                        'products'
-                    );
-
-                    $isDefault = 0;
-
-                    if ($defaultType === "new_" . $index) {
-                        $isDefault = 1;
-                    }
-
-                    ProductImage::create([
-                        'product_id' => $product->id,
-                        'image' => $paths['full'],
-                        'thumb' => $paths['thumb'],
-                        'is_default' => $isDefault
-                    ]);
+                // images: deletes are limited to this product's own rows
+                foreach ($product->images()->whereIn('id', $request->input('delete_images', []))->get() as $img) {
+                    Storage::disk('public')->delete(array_filter([$img->image, $img->thumb]));
+                    $img->delete();
                 }
-            }
 
-            // DELETE SELECTED IMAGES
-            if ($request->delete_images) {
-                foreach ($request->delete_images as $imgId) {
+                $default = (string) $request->default_type;
 
-                    $img = ProductImage::find($imgId);
+                if ($default !== '') {
+                    $product->images()->update(['is_default' => 0]);
 
-                    if ($img) {
-                        if (Storage::disk('public')->exists($img->image)) {
-                            Storage::disk('public')->delete($img->image);
-                        }
-                        if ($img->thumb && Storage::disk('public')->exists($img->thumb)) {
-                            Storage::disk('public')->delete($img->thumb);
-                        }
-                        $img->delete();
+                    if (str_starts_with($default, 'old_')) {
+                        $product->images()->where('id', substr($default, 4))->update(['is_default' => 1]);
                     }
                 }
-            }
 
-            /*
-            |--------------------------------------------------------------------------
-            | Product Videos (ADD NEW, KEEP OLD — same safe approach as images)
-            |--------------------------------------------------------------------------
-            */
-
-            if ($request->hasFile('videos')) {
-                foreach ($request->file('videos') as $video) {
-
-                    $path = $video->store('product-videos', 'public');
-
-                    ProductVideo::create([
-                        'product_id' => $product->id,
-                        'video' => $path,
-                    ]);
+                foreach ($request->file('images', []) as $index => $image) {
+                    $this->storeImage($product, $image, $default === 'new_' . $index);
                 }
-            }
 
-            // DELETE SELECTED VIDEOS
-            if ($request->delete_videos) {
-                foreach ($request->delete_videos as $videoId) {
-
-                    $vid = ProductVideo::find($videoId);
-
-                    if ($vid) {
-                        if (Storage::disk('public')->exists($vid->video)) {
-                            Storage::disk('public')->delete($vid->video);
-                        }
-                        $vid->delete();
-                    }
+                foreach ($product->videos()->whereIn('id', $request->input('delete_videos', []))->get() as $video) {
+                    Storage::disk('public')->delete($video->video);
+                    $video->delete();
                 }
-            }
 
-            /*
-            |--------------------------------------------------------------------------
-            | Delete individually-removed variant images
-            |--------------------------------------------------------------------------
-            | Distinct from full variant deletion (handled in syncVariantsForType) —
-            | this is for when the admin removes ONE image from a variant that
-            | still keeps its other images / stays selected.
-            */
+                $variantImages = ProductVariantImage::whereIn('id', $request->input('delete_variant_images', []))
+                    ->whereIn('variant_id', $product->variants()->pluck('id'))
+                    ->get();
 
-            if ($request->filled('delete_variant_images')) {
-                foreach ($request->delete_variant_images as $imgId) {
-
-                    $img = ProductVariantImage::find($imgId);
-
-                    if ($img) {
-                        if (Storage::disk('public')->exists($img->image)) {
-                            Storage::disk('public')->delete($img->image);
-                        }
-                        if ($img->thumb && Storage::disk('public')->exists($img->thumb)) {
-                            Storage::disk('public')->delete($img->thumb);
-                        }
-                        $img->delete();
-                    }
+                foreach ($variantImages as $img) {
+                    Storage::disk('public')->delete(array_filter([$img->image, $img->thumb]));
+                    $img->delete();
                 }
-            }
 
-            /*
-            |--------------------------------------------------------------------------
-            | Addon Options (SYNC — replace the full set each save, since rows
-            | have no stable identity of their own beyond detail/description/price)
-            |--------------------------------------------------------------------------
-            */
-
-            $product->addons()->delete();
-
-            if ($request->filled('addons')) {
-
-                foreach ($request->addons as $addon) {
-
-                    if (empty($addon['detail'])) {
-                        continue;
-                    }
-
-                    ProductAddon::create([
-                        'product_id' => $product->id,
-                        'detail' => $addon['detail'],
-                        'description' => $addon['description'] ?? null,
-                        'price' => isset($addon['price']) && $addon['price'] !== '' ? $addon['price'] : 0,
-                    ]);
-                }
-            }
-
-            /*
-            |--------------------------------------------------------------------------
-            | Product Attributes (SYNC)
-            |--------------------------------------------------------------------------
-            */
-
-            $currentAttributes = ProductAttributeValue::where(
-                'product_id',
-                $product->id
-            )->get();
-
-            $currentKeys = $currentAttributes
-                ->map(function ($row) {
-                    return $row->attribute_id . '-' . $row->attribute_value_id;
-                })
-                ->toArray();
-
-            $newKeys = [];
-
-            foreach ($request->attribute_values ?? [] as $attributeId => $values) {
-
-                foreach ($values as $valueId) {
-
-                    $newKeys[] = $attributeId . '-' . $valueId;
-
-                    ProductAttributeValue::firstOrCreate([
-                        'product_id' => $product->id,
-                        'attribute_id' => $attributeId,
-                        'attribute_value_id' => $valueId,
-                    ]);
-                }
-            }
-
-            foreach ($currentAttributes as $row) {
-
-                $key = $row->attribute_id . '-' . $row->attribute_value_id;
-
-                if (!in_array($key, $newKeys)) {
-
-                    $row->delete();
-                }
-            }
-
-            /*
-            |--------------------------------------------------------------------------
-            | Variants — sync each type independently
-            |--------------------------------------------------------------------------
-            */
-
-            foreach (self::VARIANT_TYPES as $type) {
-                $this->syncVariantsForType($request, $product, $type);
-            }
-
-            /*
-            |--------------------------------------------------------------------------
-            | Occasions
-            |--------------------------------------------------------------------------
-            */
-
-            $product->occasions()->sync(
-                $request->occasions ?? []
-            );
-
-            $product->collections()->sync(
-                $request->collections ?? []
-            );
-
-            DB::commit();
-
-            return redirect()
-                ->route('admin.products.index')
-                ->with(
-                    'success',
-                    'Product updated successfully.'
-                );
-
+                $this->saveRelations($request, $product);
+            });
         } catch (\Exception $e) {
+            report($e);
 
-
-            DB::rollBack();
-
-            dd(
-                $e->getMessage(),
-                $e->getFile(),
-                $e->getLine()
-            );
+            return back()->withInput()->withErrors(['save' => 'Product could not be updated. Please try again.']);
         }
+
+        return redirect()->route('admin.products.index')->with('success', 'Product updated successfully.');
     }
 
     public function destroy($id)
     {
-        $product = Product::findOrFail($id);
+        Product::findOrFail($id)->delete(); // soft delete, files are kept
 
-        if ($product->image && Storage::disk('public')->exists($product->image)) {
-            Storage::disk('public')->delete($product->image);
-        }
+        return response()->json(['message' => 'Product Deleted Successfully']);
+    }
 
-        $product->delete();
+    private function formData(?int $taxId = null): array
+    {
+        return [
+            'categories'    => Category::whereNull('parent_id')->where('status', 1)->orderBy('name')->get(),
+            'collections'   => Collection::where('status', 1)->orderBy('sort_order')->get(),
+            'taxClasses'    => TaxClass::where('status', 1)->orWhere('id', $taxId)->orderBy('rate')->get(),
+            'deviceBrands'  => DeviceBrand::where('status', 1)->with(['models' => fn($q) => $q->where('status', 1)->orderBy('name')])->orderBy('name')->get(),
+            'shippingTypes' => Category::pluck('shipping_type', 'id'),
+            'gstMap'        => Category::pluck('tax_class_id', 'id'),
+        ];
+    }
 
-        return response()->json([
-            'message' => 'Product Deleted Successfully'
+    private function attributesFor($categoryId, $subId = null)
+    {
+        return CategoryAttribute::with('attribute.values')
+            ->whereIn('category_id', array_filter([$categoryId, $subId]))
+            ->where('status', 1)
+            ->orderBy('sort_order')
+            ->get()
+            ->sortBy(fn($a) => $a->category_id == $subId ? 0 : 1)
+            ->unique('attribute_id')
+            ->sortBy('sort_order')
+            ->values();
+    }
+
+    private function validateProduct(Request $request): void
+    {
+        $category = Category::find($request->subcategory_id ?: $request->category_id);
+        $shipping = $category?->shipping_type;
+        $slab = $request->price_type === 'slab';
+
+        $request->validate([
+            'category_id'    => 'required|exists:categories,id',
+            'subcategory_id' => ['nullable', Rule::exists('categories', 'id')->where('parent_id', $request->category_id)],
+            'name'           => 'required|string|max:255',
+            'price_type'     => 'required|in:single,slab',
+            'mrp'            => 'nullable|numeric|min:0',
+            'discount'       => 'nullable|numeric|min:0',
+            'discount_type'  => 'nullable|in:amount,percentage',
+            'price'          => 'nullable|numeric|min:0',
+            'slabs'          => [$slab ? 'required' : 'nullable', 'array'],
+            'slabs.*.min_qty' => [$slab ? 'required' : 'nullable', 'integer', 'min:1'],
+            'slabs.*.max_qty' => 'nullable|integer|min:1',
+            'slabs.*.price'   => [$slab ? 'required' : 'nullable', 'numeric', 'min:0'],
+            'weight'         => [$shipping === 'weight' ? 'required' : 'nullable', 'integer', 'min:1'],
+            'length'         => [$shipping === 'dimension' ? 'required' : 'nullable', 'numeric', 'gt:0'],
+            'width'          => [$shipping === 'dimension' ? 'required' : 'nullable', 'numeric', 'gt:0'],
+            'height'         => [$shipping === 'dimension' ? 'required' : 'nullable', 'numeric', 'gt:0'],
+            'device_brands.*' => 'exists:device_brands,id',
+            'device_models.*' => 'exists:device_models,id',
+            'stock'          => 'nullable|integer|min:0',
+            'min_qty'        => 'nullable|integer|min:1',
+            'sku'            => 'nullable|string|max:255',
+            'images.*'       => 'nullable|image|max:2048',
+            'videos.*'       => 'nullable|mimes:mp4,webm,mov,avi|max:20480',
+            'addons.*.detail' => 'nullable|string|max:255',
+            'addons.*.description' => 'nullable|string|max:1000',
+            'addons.*.price' => 'nullable|numeric|min:0',
+            'variants_image.*.images.*' => 'nullable|image|max:2048',
+            'tax_class_id'   => 'nullable|exists:tax_classes,id',
         ]);
-    }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Variant helpers (type-aware)
-    |--------------------------------------------------------------------------
-    | The request carries up to 4 arrays: variants_price, variants_image,
-    | variants_stock, variants_sku — each a plain (non-associative) list of
-    | combinations belonging ONLY to that dependency type. Every combination
-    | entry looks like:
-    |   [ 'id' => (existing variant id, edit only), 'values' => [attrValueId, ...], ...type-specific fields ]
-    */
+        if (!$slab) {
+            return;
+        }
 
-    protected function inputKeyForType(string $type): string
-    {
-        return 'variants_' . $type;
-    }
+        $previousMax = 0;
 
-    protected function fillVariantFieldsForType(ProductVariant $variant, string $type, array $data, Request $request, int $index): void
-    {
-        // ✅ applies to every type — checked "Not offered" in the form means
-        // is_available = false; unchecked (or absent) means true. This is what
-        // the storefront's stock-matching query filters on.
-        $variant->is_available = !isset($data['excluded']);
+        foreach (collect($request->slabs)->sortBy('min_qty')->values() as $row) {
+            $max = $row['max_qty'] ?? null;
 
-        switch ($type) {
+            // previousMax is null after an open-ended range, so nothing may follow it
+            if ($previousMax === null || $row['min_qty'] <= $previousMax || ($max && $max < $row['min_qty'])) {
+                throw ValidationException::withMessages(['slabs' => 'Quantity ranges must not overlap, and only the last range can have an empty Max.']);
+            }
 
-            case ProductVariant::TYPE_PRICE:
-                $variant->fill([
-                    'mrp' => $data['mrp'] ?? 0,
-                    'discount_type' => $data['discount_type'] ?? 'amount',
-                    'discount' => $data['discount'] ?? 0,
-                    'price' => $data['price'] ?? 0,
-                ]);
-                break;
-
-            case ProductVariant::TYPE_STOCK:
-                $variant->fill([
-                    'stock' => $data['stock'] ?? 0,
-                ]);
-                break;
-
-            case ProductVariant::TYPE_SKU:
-                $variant->fill([
-                    'sku' => $data['sku'] ?? null,
-                ]);
-                break;
-
-            case ProductVariant::TYPE_IMAGE:
-                // Multiple images per variant are handled AFTER save() in
-                // createVariantsForType() / syncVariantsForType(), since
-                // ProductVariantImage rows need a real variant_id to attach to.
-                break;
+            $previousMax = $max ? (int) $max : null;
         }
     }
 
-    /**
-     * Stores newly-uploaded images for an image-type variant. Existing
-     * ProductVariantImage rows are left untouched (same "add new, keep old"
-     * pattern used for product-level images/videos) unless the admin
-     * explicitly marks one for deletion via delete_variant_images[].
-     */
-    protected function storeVariantImages(Request $request, ProductVariant $variant, int $index): void
+    private function payload(Request $request): array
     {
-        $files = $request->file("variants_image.$index.images") ?? [];
+        $data = $request->only([
+            'category_id', 'subcategory_id', 'tax_class_id', 'name', 'short_description', 'description',
+            'size_fit', 'care_instructions', 'shipping_delivery', 'returns_exchange', 'sku', 'delivery_time',
+            'meta_title', 'meta_description', 'price_type', 'weight', 'length', 'width', 'height',
+        ]);
 
-        if (!is_array($files)) {
-            $files = [$files];
+        $data['subcategory_id'] = $request->subcategory_id ?: null;
+        $data['mrp'] = $request->mrp ?: 0;
+        $data['discount_type'] = $request->discount_type ?: 'amount';
+        $data['discount'] = $request->discount ?: 0;
+        $data['price'] = $request->price ?: ($request->mrp ?: 0);
+        $data['stock'] = $request->stock ?: 0;
+        $data['min_qty'] = $request->min_qty ?: 1;
+        $data['status'] = $request->status ?? 1;
+
+        // range pricing: listing shows the first range's price
+        if ($request->price_type === 'slab') {
+            $first = collect($request->slabs)->sortBy('min_qty')->first();
+            $data['price'] = $first['price'];
+            $data['discount'] = 0;
+            $data['min_qty'] = max((int) $data['min_qty'], (int) $first['min_qty']);
         }
 
-        $hasExisting = $variant->images()->exists();
+        return $data;
+    }
 
-        foreach ($files as $i => $file) {
+    // everything shared by store and update
+    private function saveRelations(Request $request, Product $product): void
+    {
+        $product->priceSlabs()->whereNull('variant_id')->delete();
 
-            if (!$file instanceof UploadedFile) {
+        if ($request->price_type === 'slab') {
+            foreach ($request->slabs as $row) {
+                $product->priceSlabs()->create([
+                    'min_qty' => $row['min_qty'],
+                    'max_qty' => $row['max_qty'] ?: null,
+                    'price' => $row['price'],
+                ]);
+            }
+        }
+
+        $product->deviceBrands()->sync($request->input('device_brands', []));
+        $product->deviceModels()->sync($request->input('device_models', []));
+        $product->collections()->sync($request->input('collections', []));
+
+        foreach ($request->file('videos', []) as $video) {
+            ProductVideo::create(['product_id' => $product->id, 'video' => $video->store('product-videos', 'public')]);
+        }
+
+        $product->addons()->delete();
+
+        foreach ($request->input('addons', []) as $addon) {
+            if (!empty($addon['detail'])) {
+                ProductAddon::create([
+                    'product_id' => $product->id,
+                    'detail' => $addon['detail'],
+                    'description' => $addon['description'] ?? null,
+                    'price' => $addon['price'] ?: 0,
+                ]);
+            }
+        }
+
+        $keep = [];
+
+        foreach ($request->input('attribute_values', []) as $attributeId => $values) {
+            foreach ($values as $valueId) {
+                $keep[] = ProductAttributeValue::firstOrCreate([
+                    'product_id' => $product->id,
+                    'attribute_id' => $attributeId,
+                    'attribute_value_id' => $valueId,
+                ])->id;
+            }
+        }
+
+        ProductAttributeValue::where('product_id', $product->id)->whereNotIn('id', $keep)->delete();
+
+        foreach (self::VARIANT_TYPES as $type) {
+            $this->syncVariants($request, $product, $type);
+        }
+    }
+
+    private function syncVariants(Request $request, Product $product, string $type): void
+    {
+        $keep = [];
+
+        foreach ($request->input('variants_' . $type, []) as $index => $data) {
+            $variant = !empty($data['id'])
+                ? ProductVariant::where('product_id', $product->id)->where('type', $type)->find($data['id'])
+                : new ProductVariant();
+
+            if (!$variant) {
                 continue;
             }
 
-            $paths = $this->compressAndStore(
-                $file,
-                'product-variants'
-            );
+            $variant->product_id = $product->id;
+            $variant->type = $type;
+            $variant->is_available = !isset($data['excluded']);
+
+            $variant->fill(match ($type) {
+                ProductVariant::TYPE_PRICE => [
+                    'mrp' => $data['mrp'] ?: 0,
+                    'discount_type' => $data['discount_type'] ?? 'amount',
+                    'discount' => $data['discount'] ?: 0,
+                    'price' => $data['price'] ?: 0,
+                ],
+                ProductVariant::TYPE_STOCK => ['stock' => $data['stock'] ?: 0],
+                ProductVariant::TYPE_SKU => ['sku' => $data['sku'] ?? null],
+                default => [],
+            });
+
+            $variant->save();
+            $keep[] = $variant->id;
+
+            ProductVariantValue::where('variant_id', $variant->id)->delete();
+
+            foreach ($data['values'] ?? [] as $valueId) {
+                ProductVariantValue::create(['variant_id' => $variant->id, 'attribute_value_id' => $valueId]);
+            }
+
+            if ($type === ProductVariant::TYPE_IMAGE) {
+                $this->storeVariantImages($request, $variant, $index);
+            }
+        }
+
+        $removed = ProductVariant::where('product_id', $product->id)->where('type', $type)->whereNotIn('id', $keep)->get();
+
+        foreach ($removed as $variant) {
+            foreach ($variant->images as $img) {
+                Storage::disk('public')->delete(array_filter([$img->image, $img->thumb]));
+                $img->delete();
+            }
+
+            ProductVariantValue::where('variant_id', $variant->id)->delete();
+            $variant->delete();
+        }
+    }
+
+    private function storeImage(Product $product, UploadedFile $file, bool $isDefault): void
+    {
+        $paths = $this->compressAndStore($file, 'products');
+
+        ProductImage::create([
+            'product_id' => $product->id,
+            'image' => $paths['full'],
+            'thumb' => $paths['thumb'],
+            'is_default' => $isDefault ? 1 : 0,
+        ]);
+    }
+
+    private function storeVariantImages(Request $request, ProductVariant $variant, int $index): void
+    {
+        $hasExisting = $variant->images()->exists();
+
+        foreach ($request->file("variants_image.$index.images", []) as $i => $file) {
+            $paths = $this->compressAndStore($file, 'product-variants');
 
             ProductVariantImage::create([
                 'variant_id' => $variant->id,
                 'image' => $paths['full'],
                 'thumb' => $paths['thumb'],
-                // First image becomes default only if this variant had none before.
                 'is_default' => (!$hasExisting && $i === 0) ? 1 : 0,
             ]);
         }
 
-        // Keep the legacy single `image` column in sync as "the default
-        // image for this variant" — some older frontend code may still
-        // read $variant->image directly.
-        $default = $variant->images()->where('is_default', 1)->first()
-            ?? $variant->images()->first();
-
-        if ($default) {
-            $variant->image = $default->image;
-            $variant->save();
-        }
+        $default = $variant->images()->where('is_default', 1)->first() ?? $variant->images()->first();
+        $variant->image = $default?->image;
+        $variant->save();
     }
 
-    /**
-     * Create-only path (used by store()) — no existing rows to reconcile.
-     */
-    protected function createVariantsForType(Request $request, Product $product, string $type): void
+    private function compressAndStore(UploadedFile $file, string $folder): array
     {
-        $inputKey = $this->inputKeyForType($type);
+        $manager = ImageManager::usingDriver(Driver::class);
+        $uuid = Str::uuid();
+        $paths = [];
 
-        if (!$request->filled($inputKey)) {
-            return;
-        }
+        foreach (['full' => [1200, ''], 'thumb' => [400, '_thumb']] as $key => [$width, $suffix]) {
+            $image = $manager->decode($file);
 
-        foreach ($request->$inputKey as $index => $data) {
-
-            $variant = new ProductVariant();
-            $variant->product_id = $product->id;
-            $variant->type = $type;
-
-            $this->fillVariantFieldsForType($variant, $type, $data, $request, $index);
-
-            $variant->save();
-
-            foreach ($data['values'] ?? [] as $valueId) {
-                ProductVariantValue::create([
-                    'variant_id' => $variant->id,
-                    'attribute_value_id' => $valueId,
-                ]);
+            if ($image->width() > $width) {
+                $image->scale(width: $width);
             }
 
-            if ($type === ProductVariant::TYPE_IMAGE) {
-                $this->storeVariantImages($request, $variant, $index);
-            }
+            $paths[$key] = "{$folder}/{$uuid}{$suffix}.webp";
+            Storage::disk('public')->put($paths[$key], (string) $image->encodeUsingFormat(Format::WEBP, quality: 80));
         }
+
+        return $paths;
     }
 
-    /**
-     * Create/update/delete path (used by update()) — reconciles submitted
-     * combinations for this type against what already exists in the DB,
-     * scoped to this type only so other types are left untouched.
-     */
-    protected function syncVariantsForType(Request $request, Product $product, string $type): void
+    private function uniqueSlug(string $source, ?int $ignoreId = null): string
     {
-        $inputKey = $this->inputKeyForType($type);
-
-        $existingIds = [];
-
-        foreach ($request->$inputKey ?? [] as $index => $data) {
-
-            if (!empty($data['id'])) {
-
-                $variant = ProductVariant::where('product_id', $product->id)
-                    ->where('type', $type)
-                    ->where('id', $data['id'])
-                    ->first();
-
-                if (!$variant) {
-                    continue;
-                }
-
-                $existingIds[] = $variant->id;
-
-            } else {
-
-                $variant = new ProductVariant();
-                $variant->product_id = $product->id;
-                $variant->type = $type;
-            }
-
-            $this->fillVariantFieldsForType($variant, $type, $data, $request, $index);
-
-            $variant->save();
-
-            if ($type === ProductVariant::TYPE_IMAGE) {
-                $this->storeVariantImages($request, $variant, $index);
-            }
-
-            if (empty($data['id'])) {
-
-                $existingIds[] = $variant->id;
-
-                foreach ($data['values'] ?? [] as $valueId) {
-                    ProductVariantValue::create([
-                        'variant_id' => $variant->id,
-                        'attribute_value_id' => $valueId,
-                    ]);
-                }
-
-            } else {
-
-                // Re-sync value pivots for existing combinations in case
-                // the admin regenerated the table with different values.
-                ProductVariantValue::where('variant_id', $variant->id)->delete();
-
-                foreach ($data['values'] ?? [] as $valueId) {
-                    ProductVariantValue::create([
-                        'variant_id' => $variant->id,
-                        'attribute_value_id' => $valueId,
-                    ]);
-                }
-            }
-        }
-
-        // Delete variants of this type that were removed on the form.
-        $toDelete = ProductVariant::where('product_id', $product->id)
-            ->where('type', $type);
-
-        if (!empty($existingIds)) {
-            $toDelete->whereNotIn('id', $existingIds);
-        }
-
-        $toDelete = $toDelete->get();
-
-        foreach ($toDelete as $variant) {
-
-            if ($variant->image) {
-                Storage::disk('public')->delete($variant->image);
-            }
-
-            // ✅ delete all of this variant's images too
-            foreach ($variant->images as $img) {
-                if (Storage::disk('public')->exists($img->image)) {
-                    Storage::disk('public')->delete($img->image);
-                }
-                if ($img->thumb && Storage::disk('public')->exists($img->thumb)) {
-                    Storage::disk('public')->delete($img->thumb);
-                }
-                $img->delete();
-            }
-
-            ProductVariantValue::where('variant_id', $variant->id)->delete();
-
-            $variant->delete();
-        }
-    }
-
-
-    private function generateUniqueSlug(string $name, ?int $ignoreId = null): string
-    {
-        $slug = Str::slug($name);
-        $originalSlug = $slug;
-
+        $base = $slug = Str::slug($source);
         $count = 1;
 
-        while (
-            Product::where('slug', $slug)
-                ->when($ignoreId, function ($q) use ($ignoreId) {
-                    $q->where('id', '!=', $ignoreId);
-                })
-                ->exists()
-        ) {
-            $slug = $originalSlug . '-' . $count;
-            $count++;
+        while (Product::withTrashed()->where('slug', $slug)->when($ignoreId, fn($q) => $q->where('id', '!=', $ignoreId))->exists()) {
+            $slug = $base . '-' . $count++;
         }
 
         return $slug;
     }
-
-    private function resolveSlugOnUpdate(Product $product, ?string $requestedSlug, string $name): string
-    {
-        $source = $requestedSlug ?: $name;
-        $candidateSlug = Str::slug($source);
-
-        // If the slug would be the same as what's already saved, don't touch it.
-        if ($candidateSlug === $product->slug) {
-            return $product->slug;
-        }
-
-        // Only regenerate + check uniqueness if it actually changed.
-        return $this->generateUniqueSlug($source, $product->id);
-    }
-
 }

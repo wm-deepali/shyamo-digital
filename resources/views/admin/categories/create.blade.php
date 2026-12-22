@@ -4,385 +4,90 @@
     @include('admin.header')
 
     <style>
-        /* ── Design Tokens ──────────────────────────────────────── */
         :root {
-            --bg: #f1f2f4;
-            --surface: #ffffff;
-            --border: #e3e5e8;
-            --text-primary: #202223;
-            --text-secondary: #6d7175;
-            --text-hint: #8c9196;
-            --accent: #303d89;
-            --accent-light: #f0f1fc;
-            --green: #007a5e;
-            --green-bg: #e3f1ec;
-            --red: #b22222;
-            --radius-sm: 8px;
-            --radius-md: 12px;
-            --shadow-card: 0 1px 3px rgba(0, 0, 0, .08), 0 0 0 1px var(--border);
+            --bg: #f1f2f4; --surface: #ffffff; --border: #e3e5e8;
+            --text-primary: #202223; --text-secondary: #6d7175; --text-hint: #8c9196;
+            --accent: #303d89; --accent-light: #f0f1fc; --green: #007a5e; --green-bg: #e3f1ec;
+            --red: #b22222; --red-bg: #fce8e8; --radius-sm: 8px; --radius-md: 12px;
+            --shadow-card: 0 1px 3px rgba(0,0,0,.08), 0 0 0 1px var(--border);
             --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
         }
 
-        .create-page {
-            background: var(--bg);
-            padding: 24px 28px;
-            min-height: 100vh;
-            font-family: var(--font);
-            color: var(--text-primary);
-        }
+        .form-page { background: var(--bg); padding: 24px 28px; min-height: 100vh; font-family: var(--font); color: var(--text-primary); }
+        .form-page * { box-sizing: border-box; }
+        .form-page-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+        .form-page-header h1 { font-size: 20px; font-weight: 650; color: var(--text-primary); margin: 0; }
+        .crumb { font-size: 12.5px; color: var(--text-hint); margin-top: 3px; }
+        .crumb a { color: var(--accent); text-decoration: none; }
+        .crumb a:hover { text-decoration: underline; }
+        .crumb span { margin: 0 5px; }
 
-        .create-page * {
-            box-sizing: border-box;
-        }
+        .btn-primary-dash, .btn-secondary-dash { display: inline-flex; align-items: center; gap: 6px; border-radius: var(--radius-sm); padding: 8px 18px; font-size: 13px; cursor: pointer; text-decoration: none !important; font-family: var(--font); transition: background .15s, box-shadow .15s; }
+        .btn-primary-dash { background: var(--accent); color: #fff !important; border: none; font-weight: 600; box-shadow: 0 1px 3px rgba(48,61,137,.25); }
+        .btn-primary-dash:hover:not(:disabled) { background: #252f70; }
+        .btn-primary-dash:disabled { opacity: .65; cursor: not-allowed; }
+        .btn-secondary-dash { background: var(--surface); color: var(--text-primary) !important; border: 1px solid var(--border); font-weight: 500; }
+        .btn-secondary-dash:hover { background: var(--bg); }
 
-        /* ── Page header ────────────────────────────────────────── */
-        .create-page-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin-bottom: 20px;
-        }
+        .form-layout { display: grid; grid-template-columns: 1fr 320px; gap: 20px; align-items: start; }
+        @media(max-width:900px) { .form-layout { grid-template-columns: 1fr; } }
+        @media(max-width:768px) { .form-page { padding: 16px; } }
 
-        .create-page-header h1 {
-            font-size: 20px;
-            font-weight: 650;
-            color: var(--text-primary);
-            margin: 0;
-        }
+        .section-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-card); overflow: hidden; margin-bottom: 16px; }
+        .section-card:last-child { margin-bottom: 0; }
+        .section-card-header { padding: 14px 20px; border-bottom: 1px solid var(--border); background: #fafafa; }
+        .section-card-header h5 { font-size: 13px; font-weight: 650; color: var(--text-primary); margin: 0; letter-spacing: .01em; }
+        .section-card-body { padding: 20px; }
 
-        .crumb {
-            font-size: 12.5px;
-            color: var(--text-hint);
-            margin-top: 3px;
-        }
+        .field-group { margin-bottom: 16px; }
+        .field-group:last-child { margin-bottom: 0; }
+        .field-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); letter-spacing: .03em; text-transform: uppercase; margin-bottom: 6px; }
+        .field-label .req { color: var(--red); margin-left: 2px; }
+        .field-input, .field-select, .field-textarea { width: 100%; height: 38px; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0 12px; font-size: 13.5px; color: var(--text-primary); background: var(--surface); outline: none; transition: border-color .15s, box-shadow .15s; font-family: var(--font); }
+        .field-input:focus, .field-select:focus, .field-textarea:focus, .field-select-sm:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(48,61,137,.12); }
+        .field-textarea { height: auto; padding: 10px 12px; resize: vertical; min-height: 80px; }
+        .field-hint { font-size: 11.5px; color: var(--text-hint); margin-top: 4px; }
+        .field-error { font-size: 11.5px; color: var(--red); margin-top: 4px; }
 
-        .crumb a {
-            color: var(--accent);
-            text-decoration: none;
-        }
+        .slug-wrap { position: relative; }
+        .slug-prefix { position: absolute; left: 0; top: 0; bottom: 0; display: flex; align-items: center; padding: 0 10px; background: var(--bg); border: 1px solid var(--border); border-right: none; border-radius: var(--radius-sm) 0 0 var(--radius-sm); font-size: 12px; color: var(--text-hint); white-space: nowrap; pointer-events: none; }
+        .slug-input { padding-left: 76px !important; }
 
-        .crumb a:hover {
-            text-decoration: underline;
-        }
+        .current-image-wrap { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; background: var(--bg); margin-bottom: 14px; display: flex; align-items: center; gap: 12px; }
+        .current-image-wrap img { width: 64px; height: 64px; border-radius: var(--radius-sm); object-fit: cover; border: 1px solid var(--border); }
+        .current-image-info { font-size: 12px; color: var(--text-secondary); }
+        .current-image-info strong { display: block; font-size: 13px; color: var(--text-primary); margin-bottom: 2px; }
 
-        .crumb span {
-            margin: 0 5px;
-        }
+        .file-upload-area { border: 2px dashed var(--border); border-radius: var(--radius-md); padding: 26px 20px; text-align: center; cursor: pointer; transition: border-color .15s, background .15s; position: relative; }
+        .file-upload-area:hover { border-color: var(--accent); background: var(--accent-light); }
+        .file-upload-area input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+        .file-upload-area .upload-icon { font-size: 24px; color: var(--text-hint); margin-bottom: 6px; }
+        .file-upload-area p { font-size: 13px; color: var(--text-secondary); margin: 0; }
+        .file-upload-area small { font-size: 11.5px; color: var(--text-hint); }
 
-        /* ── Buttons ────────────────────────────────────────────── */
-        .btn-primary-dash {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: var(--accent);
-            color: #fff !important;
-            border: none;
-            border-radius: var(--radius-sm);
-            padding: 8px 18px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            text-decoration: none !important;
-            font-family: var(--font);
-            transition: background .15s, box-shadow .15s;
-            box-shadow: 0 1px 3px rgba(48, 61, 137, .25);
-        }
+        #imagePreview { display: none; margin-top: 12px; text-align: center; }
+        #imagePreview img { max-width: 100%; border-radius: var(--radius-sm); border: 1px solid var(--border); }
+        #imagePreview button { font-size: 12px; color: var(--red); background: none; border: none; cursor: pointer; padding: 0; margin-top: 6px; }
 
-        .btn-primary-dash:hover {
-            background: #252f70;
-        }
+        .note-editor.note-frame { border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: none; }
+        .note-editor .note-toolbar { background: #fafafa; border-bottom: 1px solid var(--border); }
 
-        .btn-secondary-dash {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: var(--surface);
-            color: var(--text-primary) !important;
-            border: 1px solid var(--border);
-            border-radius: var(--radius-sm);
-            padding: 8px 18px;
-            font-size: 13px;
-            font-weight: 500;
-            cursor: pointer;
-            text-decoration: none !important;
-            font-family: var(--font);
-            transition: background .15s;
-        }
+        .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--bg); }
+        .toggle-row:first-child { padding-top: 0; }
+        .toggle-row:last-child { border-bottom: none; padding-bottom: 0; }
+        .toggle-label { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+        .toggle-sub { font-size: 11.5px; color: var(--text-hint); margin-top: 2px; }
+        .field-select-sm { height: 32px; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0 28px 0 10px; font-size: 12.5px; color: var(--text-primary); background: var(--surface); outline: none; font-family: var(--font); min-width: 90px; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238c9196'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 9px center; }
 
-        .btn-secondary-dash:hover {
-            background: var(--bg);
-        }
-
-        /* ── Two-column layout ──────────────────────────────────── */
-        .create-layout {
-            display: grid;
-            grid-template-columns: 1fr 320px;
-            gap: 20px;
-            align-items: start;
-        }
-
-        @media(max-width:900px) {
-            .create-layout {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        /* ── Section card ───────────────────────────────────────── */
-        .section-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-md);
-            box-shadow: var(--shadow-card);
-            overflow: hidden;
-            margin-bottom: 16px;
-        }
-
-        .section-card:last-child {
-            margin-bottom: 0;
-        }
-
-        .section-card-header {
-            padding: 14px 20px;
-            border-bottom: 1px solid var(--border);
-            background: #fafafa;
-        }
-
-        .section-card-header h5 {
-            font-size: 13px;
-            font-weight: 650;
-            color: var(--text-primary);
-            margin: 0;
-            letter-spacing: .01em;
-        }
-
-        .section-card-body {
-            padding: 20px;
-        }
-
-        /* ── Form fields ────────────────────────────────────────── */
-        .field-group {
-            margin-bottom: 16px;
-        }
-
-        .field-group:last-child {
-            margin-bottom: 0;
-        }
-
-        .field-label {
-            display: block;
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--text-secondary);
-            letter-spacing: .03em;
-            text-transform: uppercase;
-            margin-bottom: 6px;
-        }
-
-        .field-label .req {
-            color: var(--red);
-            margin-left: 2px;
-        }
-
-        .field-input,
-        .field-select,
-        .field-textarea {
-            width: 100%;
-            height: 38px;
-            border: 1px solid var(--border);
-            border-radius: var(--radius-sm);
-            padding: 0 12px;
-            font-size: 13.5px;
-            color: var(--text-primary);
-            background: var(--surface);
-            outline: none;
-            transition: border-color .15s, box-shadow .15s;
-            font-family: var(--font);
-        }
-
-        .field-input:focus,
-        .field-select:focus,
-        .field-textarea:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(48, 61, 137, .12);
-        }
-
-        .field-textarea {
-            height: auto;
-            padding: 10px 12px;
-            resize: vertical;
-            min-height: 80px;
-        }
-
-        .field-hint {
-            font-size: 11.5px;
-            color: var(--text-hint);
-            margin-top: 4px;
-        }
-
-        /* ── Slug field ─────────────────────────────────────────── */
-        .slug-wrap {
-            position: relative;
-        }
-
-        .slug-prefix {
-            position: absolute;
-            left: 0;
-            top: 0;
-            bottom: 0;
-            display: flex;
-            align-items: center;
-            padding: 0 10px;
-            background: var(--bg);
-            border: 1px solid var(--border);
-            border-right: none;
-            border-radius: var(--radius-sm) 0 0 var(--radius-sm);
-            font-size: 12px;
-            color: var(--text-hint);
-            white-space: nowrap;
-            pointer-events: none;
-        }
-
-        .slug-input {
-            padding-left: 76px !important;
-        }
-
-        /* ── File upload ────────────────────────────────────────── */
-        .file-upload-area {
-            border: 2px dashed var(--border);
-            border-radius: var(--radius-md);
-            padding: 28px 20px;
-            text-align: center;
-            cursor: pointer;
-            transition: border-color .15s, background .15s;
-            position: relative;
-        }
-
-        .file-upload-area:hover {
-            border-color: var(--accent);
-            background: var(--accent-light);
-        }
-
-        .file-upload-area input[type=file] {
-            position: absolute;
-            inset: 0;
-            opacity: 0;
-            cursor: pointer;
-            width: 100%;
-            height: 100%;
-        }
-
-        .file-upload-area .upload-icon {
-            font-size: 26px;
-            color: var(--text-hint);
-            margin-bottom: 8px;
-        }
-
-        .file-upload-area p {
-            font-size: 13px;
-            color: var(--text-secondary);
-            margin: 0;
-        }
-
-        .file-upload-area small {
-            font-size: 11.5px;
-            color: var(--text-hint);
-        }
-
-        /* ── Toggle / select rows ───────────────────────────────── */
-        .toggle-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 12px 0;
-            border-bottom: 1px solid var(--bg);
-        }
-
-        .toggle-row:last-child {
-            border-bottom: none;
-            padding-bottom: 0;
-        }
-
-        .toggle-row:first-child {
-            padding-top: 0;
-        }
-
-        .toggle-label {
-            font-size: 13px;
-            font-weight: 500;
-            color: var(--text-primary);
-        }
-
-        .toggle-sub {
-            font-size: 11.5px;
-            color: var(--text-hint);
-            margin-top: 2px;
-        }
-
-        .field-select-sm {
-            height: 32px;
-            border: 1px solid var(--border);
-            border-radius: var(--radius-sm);
-            padding: 0 28px 0 10px;
-            font-size: 12.5px;
-            color: var(--text-primary);
-            background: var(--surface);
-            outline: none;
-            font-family: var(--font);
-            transition: border-color .15s, box-shadow .15s;
-            min-width: 90px;
-            appearance: none;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238c9196'/%3E%3C/svg%3E");
-            background-repeat: no-repeat;
-            background-position: right 9px center;
-        }
-
-        .field-select-sm:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(48, 61, 137, .12);
-        }
-
-        /* ── Rich text editor (size chart) ──────────────────────── */
-        .note-editor.note-frame {
-            border: 1px solid var(--border);
-            border-radius: var(--radius-sm);
-            box-shadow: none;
-        }
-
-        .note-editor .note-toolbar {
-            background: #fafafa;
-            border-bottom: 1px solid var(--border);
-        }
-
-        /* ── Action bar (sticky bottom) ─────────────────────────── */
-        .action-bar {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-md);
-            box-shadow: var(--shadow-card);
-            padding: 14px 20px;
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 10px;
-            margin-top: 20px;
-        }
-
-        @media(max-width:768px) {
-            .create-page {
-                padding: 16px;
-            }
-        }
+        .action-bar { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-card); padding: 14px 20px; display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 20px; }
     </style>
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/summernote/0.8.20/summernote-lite.min.css">
 
     <div class="app-content content container-fluid">
-        <div class="create-page">
+        <div class="form-page">
 
-            <!-- Page header -->
-            <div class="create-page-header">
+            <div class="form-page-header">
                 <div>
                     <h1>Add Category</h1>
                     <div class="crumb">
@@ -395,25 +100,22 @@
                 </div>
             </div>
 
-            <form method="POST" action="{{ route('admin.categories.store') }}" enctype="multipart/form-data">
+            <form method="POST" action="{{ route('admin.categories.store') }}" enctype="multipart/form-data" id="categoryForm">
                 @csrf
 
-                <div class="create-layout">
+                <div class="form-layout">
 
-                    <!-- ── LEFT column ──────────────────────────────── -->
+                    <!-- LEFT column -->
                     <div>
-
-                        <!-- Basic Info -->
                         <div class="section-card">
-                            <div class="section-card-header">
-                                <h5>Basic Information</h5>
-                            </div>
+                            <div class="section-card-header"><h5>Basic Information</h5></div>
                             <div class="section-card-body">
 
                                 <div class="field-group">
                                     <label class="field-label">Name <span class="req">*</span></label>
                                     <input type="text" name="name" id="name" class="field-input" required
-                                        placeholder="e.g. Sarres">
+                                        value="{{ old('name') }}" placeholder="e.g. Charging Cables">
+                                    @error('name')<div class="field-error">{{ $message }}</div>@enderror
                                 </div>
 
                                 <div class="field-group">
@@ -421,141 +123,124 @@
                                     <div class="slug-wrap">
                                         <span class="slug-prefix">/cat/</span>
                                         <input type="text" name="slug" id="slug" class="field-input slug-input"
-                                            placeholder="auto-generated">
+                                            value="{{ old('slug') }}" placeholder="auto-generated">
                                     </div>
+                                    @error('slug')<div class="field-error">{{ $message }}</div>@enderror
                                     <div class="field-hint">Auto-filled from name. Edit to customise the URL.</div>
                                 </div>
 
                                 <div class="field-group">
                                     <label class="field-label">Sub Title</label>
                                     <input type="text" name="sub_title" class="field-input"
-                                        placeholder="Short description shown below the title">
+                                        value="{{ old('sub_title') }}" placeholder="Short description shown on the category card">
                                 </div>
 
-                               <div class="field-group">
-    <label class="field-label">Brand / Group <span class="req">*</span></label>
-    <select name="brand_id" id="brandSelect" class="field-select">
-        <option value="">— Select brand —</option>
-        @foreach($brands as $brand)
-            <option value="{{ $brand->id }}" {{ old('brand_id') == $brand->id ? 'selected' : '' }}>
-                {{ $brand->menu_title ?: $brand->name }}
-            </option>
-        @endforeach
-    </select>
-    @error('brand_id')<div class="field-hint" style="color:var(--red)">{{ $message }}</div>@enderror
-    <div class="field-hint" id="brandHint">The menu group this category appears under on the storefront.</div>
-</div>
-
-<div class="field-group">
-    <label class="field-label">Parent Category</label>
-    <select name="parent_id" id="parentSelect" class="field-select">
-        <option value="">— None (top-level) —</option>
-        @foreach($parents as $parent)
-            <option value="{{ $parent->id }}" data-brand="{{ $parent->brand_id }}"
-                {{ old('parent_id') == $parent->id ? 'selected' : '' }}>{{ $parent->name }}</option>
-        @endforeach
-    </select>
-    @error('parent_id')<div class="field-hint" style="color:var(--red)">{{ $message }}</div>@enderror
-    <div class="field-hint">Leave blank for a top-level category (a column title in the menu). Pick a parent to make it a sub category (an item in that column).</div>
-</div>
+                                <div class="field-group">
+                                    <label class="field-label">Group</label>
+                                    <select name="group_id" id="groupSelect" class="field-select">
+                                        <option value="">— No group (e.g. LED TV) —</option>
+                                        @foreach($groups as $group)
+                                            <option value="{{ $group->id }}" {{ old('group_id') == $group->id ? 'selected' : '' }}>{{ $group->name }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error('group_id')<div class="field-error">{{ $message }}</div>@enderror
+                                    <div class="field-hint" id="groupHint">The menu group this category appears under.</div>
+                                </div>
 
                                 <div class="field-group">
-                                    <label class="field-label">Tax Class</label>
+                                    <label class="field-label">Parent Category</label>
+                                    <select name="parent_id" id="parentSelect" class="field-select">
+                                        <option value="">— None (top-level) —</option>
+                                        @foreach($parents as $parent)
+                                            <option value="{{ $parent->id }}" data-group="{{ $parent->group_id }}"
+                                                {{ old('parent_id') == $parent->id ? 'selected' : '' }}>{{ $parent->name }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error('parent_id')<div class="field-error">{{ $message }}</div>@enderror
+                                    <div class="field-hint">Leave blank for a top-level category. Pick a parent to make it a sub category.</div>
+                                </div>
+
+                                <div class="field-group">
+                                    <label class="field-label">Shipping Type <span class="req">*</span></label>
+                                    <select name="shipping_type" class="field-select" required>
+                                        <option value="weight" {{ old('shipping_type', 'weight') === 'weight' ? 'selected' : '' }}>By Weight</option>
+                                        <option value="dimension" {{ old('shipping_type', 'weight') === 'dimension' ? 'selected' : '' }}>By Dimension</option>
+                                        <option value="pcs" {{ old('shipping_type', 'weight') === 'pcs' ? 'selected' : '' }}>By Number of Pcs</option>
+                                    </select>
+                                    @error('shipping_type')<div class="field-error">{{ $message }}</div>@enderror
+                                </div>
+
+                                <div class="field-group">
+                                    <label class="field-label">Default GST</label>
                                     <select name="tax_class_id" class="field-select">
                                         <option value="">— Use default class —</option>
                                         @foreach($taxClasses as $tc)
                                             <option value="{{ $tc->id }}" {{ old('tax_class_id') == $tc->id ? 'selected' : '' }}>
-                                                {{ $tc->name }}
-                                                ({{ rtrim(rtrim(number_format($tc->rate, 2), '0'), '.') }}%){{ $tc->is_default ? ' · Default' : '' }}
+                                                {{ $tc->name }} ({{ rtrim(rtrim(number_format($tc->rate, 2), '0'), '.') }}%){{ $tc->is_default ? ' · Default' : '' }}
                                             </option>
                                         @endforeach
                                     </select>
-                                    <div class="field-hint">Applies to every product in this category unless the product
-                                        has its own class.</div>
+                                    <div class="field-hint">Applies to every product in this category unless the product has its own class.</div>
                                 </div>
 
                                 <div class="field-group">
                                     <label class="field-label">Sort Order</label>
                                     <input type="number" name="sort_order" class="field-input" placeholder="0"
-                                        style="max-width:120px">
+                                        value="{{ old('sort_order') }}" style="max-width:120px">
                                     <div class="field-hint">Lower numbers appear first.</div>
                                 </div>
-
                             </div>
                         </div>
 
-                        <!-- Size Chart -->
                         <div class="section-card">
-                            <div class="section-card-header">
-                                <h5>Size Chart</h5>
-                            </div>
+                            <div class="section-card-header"><h5>Size Chart</h5></div>
                             <div class="section-card-body">
                                 <div class="field-group">
-                                    <textarea name="size_chart" id="size_chart" class="field-textarea"></textarea>
-                                    <div class="field-hint">Add a table or text with measurements. Shown to customers on
-                                        products in this category.</div>
+                                    <textarea name="size_chart" id="size_chart" class="field-textarea">{{ old('size_chart') }}</textarea>
+                                    <div class="field-hint">Add a table or text with measurements. Shown to customers on products in this category.</div>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- SEO -->
                         <div class="section-card">
-                            <div class="section-card-header">
-                                <h5>SEO</h5>
-                            </div>
+                            <div class="section-card-header"><h5>SEO</h5></div>
                             <div class="section-card-body">
-
                                 <div class="field-group">
                                     <label class="field-label">Meta Title</label>
                                     <input type="text" name="meta_title" class="field-input"
-                                        placeholder="Page title for search engines">
+                                        value="{{ old('meta_title') }}" placeholder="Page title for search engines">
                                 </div>
-
                                 <div class="field-group">
                                     <label class="field-label">Meta Description</label>
                                     <textarea name="meta_description" class="field-textarea"
-                                        placeholder="Brief description shown in search results (150–160 chars recommended)"></textarea>
+                                        placeholder="Brief description shown in search results (150–160 chars recommended)">{{ old('meta_description') }}</textarea>
                                 </div>
-
                             </div>
                         </div>
-
                     </div>
 
-                    <!-- ── RIGHT column ─────────────────────────────── -->
+                    <!-- RIGHT column -->
                     <div>
-
-                        <!-- Media -->
                         <div class="section-card">
-                            <div class="section-card-header">
-                                <h5>Image</h5>
-                            </div>
+                            <div class="section-card-header"><h5>Image</h5></div>
                             <div class="section-card-body">
+
                                 <div class="file-upload-area" id="uploadArea">
                                     <input type="file" name="image" accept="image/*" id="imageInput">
                                     <div class="upload-icon"><i class="fa fa-cloud-upload"></i></div>
                                     <p>Click or drag an image here</p>
                                     <small>PNG, JPG, WEBP — max 2 MB</small>
                                 </div>
-                                <!-- Preview -->
-                                <div id="imagePreview" style="display:none;margin-top:12px;text-align:center">
-                                    <img id="previewImg" src="" alt="Preview"
-                                        style="max-width:100%;border-radius:var(--radius-sm);border:1px solid var(--border);">
-                                    <div style="margin-top:8px">
-                                        <button type="button" onclick="clearImage()"
-                                            style="font-size:12px;color:var(--red);background:none;border:none;cursor:pointer;padding:0">
-                                            <i class="fa fa-times"></i> Remove
-                                        </button>
-                                    </div>
+                                <div id="imagePreview">
+                                    <img id="previewImg" src="" alt="Preview">
+                                    <div><button type="button" onclick="clearImage()"><i class="fa fa-times"></i> Remove</button></div>
                                 </div>
+                                @error('image')<div class="field-error">{{ $message }}</div>@enderror
                             </div>
                         </div>
 
-                        <!-- Settings -->
                         <div class="section-card">
-                            <div class="section-card-header">
-                                <h5>Settings</h5>
-                            </div>
+                            <div class="section-card-header"><h5>Settings</h5></div>
                             <div class="section-card-body" style="padding:16px 20px">
 
                                 <div class="toggle-row">
@@ -564,8 +249,8 @@
                                         <div class="toggle-sub">Visible to customers</div>
                                     </div>
                                     <select name="status" class="field-select-sm">
-                                        <option value="1">Active</option>
-                                        <option value="0">Inactive</option>
+                                        <option value="1" {{ (string) (int) old('status', 1) === '1' ? 'selected' : '' }}>Active</option>
+                                        <option value="0" {{ (string) (int) old('status', 1) === '0' ? 'selected' : '' }}>Inactive</option>
                                     </select>
                                 </div>
 
@@ -575,8 +260,8 @@
                                         <div class="toggle-sub">Show in popular list</div>
                                     </div>
                                     <select name="is_popular" class="field-select-sm">
-                                        <option value="0">No</option>
-                                        <option value="1">Yes</option>
+                                        <option value="0" {{ (string) (int) old('is_popular', 0) === '0' ? 'selected' : '' }}>No</option>
+                                        <option value="1" {{ (string) (int) old('is_popular', 0) === '1' ? 'selected' : '' }}>Yes</option>
                                     </select>
                                 </div>
 
@@ -586,40 +271,33 @@
                                         <div class="toggle-sub">Highlight on homepage</div>
                                     </div>
                                     <select name="is_featured" class="field-select-sm">
-                                        <option value="0">No</option>
-                                        <option value="1">Yes</option>
+                                        <option value="0" {{ (string) (int) old('is_featured', 0) === '0' ? 'selected' : '' }}>No</option>
+                                        <option value="1" {{ (string) (int) old('is_featured', 0) === '1' ? 'selected' : '' }}>Yes</option>
                                     </select>
                                 </div>
 
                                 <div class="toggle-row">
                                     <div>
                                         <div class="toggle-label">Show In Navbar</div>
-                                        <div class="toggle-sub">Display in top navigation</div>
+                                        <div class="toggle-sub">Display in main menu</div>
                                     </div>
                                     <select name="show_in_navbar" class="field-select-sm">
-                                        <option value="0">No</option>
-                                        <option value="1">Yes</option>
+                                        <option value="0" {{ (string) (int) old('show_in_navbar', 0) === '0' ? 'selected' : '' }}>No</option>
+                                        <option value="1" {{ (string) (int) old('show_in_navbar', 0) === '1' ? 'selected' : '' }}>Yes</option>
                                     </select>
                                 </div>
-
                             </div>
                         </div>
-
                     </div>
                 </div>
 
-                <!-- Action bar -->
                 <div class="action-bar">
-                    <a href="{{ route('admin.categories.index') }}" class="btn-secondary-dash">
-                        Cancel
-                    </a>
-                    <button type="submit" class="btn-primary-dash">
+                    <a href="{{ route('admin.categories.index') }}" class="btn-secondary-dash">Cancel</a>
+                    <button type="submit" id="saveBtn" class="btn-primary-dash">
                         <i class="fa fa-save"></i> Save Category
                     </button>
                 </div>
-
             </form>
-
         </div>
     </div>
 </div>
@@ -628,83 +306,85 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/summernote/0.8.20/summernote-lite.min.js"></script>
 <script>
-    // Size chart rich text editor
-    $('#size_chart').summernote({
-        height: 280,
-        placeholder: 'Add size chart table or measurements…',
-        toolbar: [
-            ['style', ['style']],
-            ['font', ['bold', 'italic', 'underline', 'clear']],
-            ['para', ['ul', 'ol', 'paragraph']],
-            ['table', ['table']],
-            ['insert', ['link']],
-            ['view', ['codeview']]
-        ]
-    });
+$('#size_chart').summernote({
+    height: 280,
+    placeholder: 'Add size chart table or measurements…',
+    toolbar: [
+        ['style', ['style']],
+        ['font', ['bold', 'italic', 'underline', 'clear']],
+        ['para', ['ul', 'ol', 'paragraph']],
+        ['table', ['table']],
+        ['insert', ['link']],
+        ['view', ['codeview']]
+    ]
+});
 
-    // Auto-generate slug from name
-    let manualSlug = false;
-
-    $('#slug').on('keyup', function () { manualSlug = true; });
-
-    $('#name').on('keyup', function () {
-        if (!manualSlug) {
-            let slug = $(this).val()
-                .toLowerCase()
-                .replace(/ /g, '-')
-                .replace(/[^\w-]+/g, '');
-            $('#slug').val(slug);
-        }
-    });
-
-    // Image preview
-    document.getElementById('imageInput').addEventListener('change', function () {
-        const file = this.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = e => {
-            document.getElementById('previewImg').src = e.target.result;
-            document.getElementById('imagePreview').style.display = 'block';
-            document.getElementById('uploadArea').style.display = 'none';
-        };
-        reader.readAsDataURL(file);
-    });
-
-    function clearImage() {
-        document.getElementById('imageInput').value = '';
-        document.getElementById('imagePreview').style.display = 'none';
-        document.getElementById('uploadArea').style.display = 'block';
+// Auto-generate slug (an existing slug is not overwritten)
+let manualSlug = $('#slug').val() !== '';
+$('#slug').on('input', function () { manualSlug = true; });
+$('#name').on('input', function () {
+    if (!manualSlug) {
+        $('#slug').val($(this).val().toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, ''));
     }
+});
 
-    // Brand <-> Parent behaviour
+document.getElementById('categoryForm').addEventListener('submit', function () {
+    const btn = document.getElementById('saveBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Saving…';
+});
+
+document.getElementById('imageInput').addEventListener('change', function () {
+    const file = this.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+        document.getElementById('previewImg').src = e.target.result;
+        document.getElementById('imagePreview').style.display = 'block';
+        document.getElementById('uploadArea').style.display = 'none';
+        const cur = document.getElementById('currentImageWrap');
+        if (cur) cur.style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+});
+
+function clearImage() {
+    document.getElementById('imageInput').value = '';
+    document.getElementById('imagePreview').style.display = 'none';
+    document.getElementById('uploadArea').style.display = 'block';
+    const cur = document.getElementById('currentImageWrap');
+    if (cur) cur.style.display = 'flex';
+}
+
+// Group <-> Parent behaviour
 (function () {
-    const brand = document.getElementById('brandSelect');
+    const group = document.getElementById('groupSelect');
     const parent = document.getElementById('parentSelect');
-    const hint = document.getElementById('brandHint');
+    const hint = document.getElementById('groupHint');
     const defaultHint = hint.textContent;
 
     function filterParents() {
         Array.from(parent.options).forEach(o => {
             if (!o.value) return;
-            const ok = !brand.value || o.dataset.brand === brand.value;
+            const ok = !group.value || o.dataset.group === group.value;
             o.hidden = !ok;
             o.disabled = !ok;
         });
-        if (parent.selectedOptions[0] && parent.selectedOptions[0].disabled) parent.value = '';
+        if (parent.value && parent.selectedOptions[0].disabled) parent.value = '';
     }
 
     function syncFromParent() {
         if (parent.value) {
-            brand.value = parent.selectedOptions[0].dataset.brand || '';
-            brand.disabled = true;               // sub category inherits the brand
+            group.value = parent.selectedOptions[0].dataset.group || '';
+            group.disabled = true; // sub category inherits the group
             hint.textContent = 'Inherited from the parent category.';
         } else {
-            brand.disabled = false;
+            group.disabled = false;
             hint.textContent = defaultHint;
         }
     }
 
-    brand.addEventListener('change', filterParents);
+    group.addEventListener('change', filterParents);
     parent.addEventListener('change', () => { syncFromParent(); filterParents(); });
 
     syncFromParent();
