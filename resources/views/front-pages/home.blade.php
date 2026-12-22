@@ -36,7 +36,7 @@
 
         <div class="hb-image">
           <span class="hb-panel"></span>
-          <img src="assets/images/home/banner-hero.png" alt="Goolie chargers, earbuds and mobile covers" />
+          <img src="{{ asset('assets/images/home/banner-hero.png')}}" alt="Goolie chargers, earbuds and mobile covers" />
         </div>
       </div>
     </div>
@@ -58,7 +58,7 @@
           <div class="swiper-wrapper">
             <div class="swiper-slide">
               <a href="category-listing.html" class="cat-card">
-                <span class="cat-img"><img src="assets/images/home/cat1.jpg" alt="Chargers & Adapters"
+                <span class="cat-img"><img src="{{ asset('assets/images/home/cat1.jpg')}}" alt="Chargers & Adapters"
                     loading="lazy" /></span>
                 <span class="cat-foot">
                   <span class="cat-info">
@@ -72,7 +72,7 @@
 
             <div class="swiper-slide">
               <a href="category-listing.html" class="cat-card">
-                <span class="cat-img"><img src="assets/images/home/cat2.jpg" alt="Wireless Earbuds"
+                <span class="cat-img"><img src="{{ asset('assets/images/home/cat2.jpg')}}" alt="Wireless Earbuds"
                     loading="lazy" /></span>
                 <span class="cat-foot">
                   <span class="cat-info">
@@ -86,7 +86,7 @@
 
             <div class="swiper-slide">
               <a href="category-listing.html" class="cat-card">
-                <span class="cat-img"><img src="assets/images/home/cat3.jpg" alt="Earphones" loading="lazy" /></span>
+                <span class="cat-img"><img src="{{ asset('assets/images/home/cat3.jpg')}}" alt="Earphones" loading="lazy" /></span>
                 <span class="cat-foot">
                   <span class="cat-info">
                     <h4>Earphones</h4>
@@ -99,7 +99,7 @@
 
             <div class="swiper-slide">
               <a href="category-listing.html" class="cat-card">
-                <span class="cat-img"><img src="assets/images/home/cat4.jpg" alt="Charging Cables"
+                <span class="cat-img"><img src="{{ asset('assets/images/home/cat4.jpg')}}" alt="Charging Cables"
                     loading="lazy" /></span>
                 <span class="cat-foot">
                   <span class="cat-info">
@@ -113,7 +113,7 @@
 
             <div class="swiper-slide">
               <a href="category-listing.html" class="cat-card">
-                <span class="cat-img"><img src="assets/images/home/cat5.jpg" alt="Power Banks" loading="lazy" /></span>
+                <span class="cat-img"><img src="{{ asset('assets/images/home/cat5.jpg')}}" alt="Power Banks" loading="lazy" /></span>
                 <span class="cat-foot">
                   <span class="cat-info">
                     <h4>Power Banks</h4>
@@ -126,7 +126,7 @@
 
             <div class="swiper-slide">
               <a href="category-listing.html" class="cat-card">
-                <span class="cat-img"><img src="assets/images/home/cat6.jpg" alt="Mobile Covers" loading="lazy" /></span>
+                <span class="cat-img"><img src="{{ asset('assets/images/home/cat6.jpg')}}" alt="Mobile Covers" loading="lazy" /></span>
                 <span class="cat-foot">
                   <span class="cat-info">
                     <h4>Mobile Covers</h4>
@@ -168,31 +168,31 @@
 
       <ul class="tab-nav dv-nav">
         <li data-tab="1" class="active">
-          <img src="assets/icon/mobile.svg" alt="" />Apple
+          <img src="{{ asset('assets/icon/mobile.svg')}}" alt="" />Apple
         </li>
         <li data-tab="2">
-          <img src="assets/icon/mobile.svg" alt="" />Samsung
+          <img src="{{ asset('assets/icon/mobile.svg')}}" alt="" />Samsung
         </li>
         <li data-tab="3">
-          <img src="assets/icon/mobile.svg" alt="" />OnePlus
+          <img src="{{ asset('assets/icon/mobile.svg')}}" alt="" />OnePlus
         </li>
         <li data-tab="4">
-          <img src="assets/icon/mobile.svg" alt="" />Xiaomi
+          <img src="{{ asset('assets/icon/mobile.svg')}}" alt="" />Xiaomi
         </li>
         <li data-tab="5">
-          <img src="assets/icon/mobile.svg" alt="" />Redmi
+          <img src="{{ asset('assets/icon/mobile.svg')}}" alt="" />Redmi
         </li>
         <li data-tab="6">
-          <img src="assets/icon/mobile.svg" alt="" />Vivo
+          <img src="{{ asset('assets/icon/mobile.svg')}}" alt="" />Vivo
         </li>
         <li data-tab="7">
-          <img src="assets/icon/mobile.svg" alt="" />OPPO
+          <img src="{{ asset('assets/icon/mobile.svg')}}" alt="" />OPPO
         </li>
         <li data-tab="8">
-          <img src="assets/icon/mobile.svg" alt="" />Realme
+          <img src="{{ asset('assets/icon/mobile.svg')}}" alt="" />Realme
         </li>
         <li data-tab="9">
-          <img src="assets/icon/mobile.svg" alt="" />Motorola
+          <img src="{{ asset('assets/icon/mobile.svg')}}" alt="" />Motorola
         </li>
       </ul>
 
@@ -205,49 +205,49 @@
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">16 Series</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/iphone1.png" alt="iPhone 16 Pro Max" loading="lazy" /></span><span
+                        src="{{ asset('assets/images/home/iphone1.png')}}" alt="iPhone 16 Pro Max" loading="lazy" /></span><span
                       class="dv-info"><strong>iPhone 16 Pro Max</strong><small>View compatible covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">16 Series</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/iphone2.png" alt="iPhone 16 Pro" loading="lazy" /></span><span
+                        src="{{ asset('assets/images/home/iphone2.png')}}" alt="iPhone 16 Pro" loading="lazy" /></span><span
                       class="dv-info"><strong>iPhone 16 Pro</strong><small>View compatible covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">16 Series</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/iphone3.png" alt="iPhone 16 Plus" loading="lazy" /></span><span
+                        src="{{ asset('assets/images/home/iphone3.png')}}" alt="iPhone 16 Plus" loading="lazy" /></span><span
                       class="dv-info"><strong>iPhone 16 Plus</strong><small>View compatible covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">16 Series</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/iphone4.png" alt="iPhone 16" loading="lazy" /></span><span
+                        src="{{ asset('assets/images/home/iphone4.png')}}" alt="iPhone 16" loading="lazy" /></span><span
                       class="dv-info"><strong>iPhone 16</strong><small>View compatible covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">15 Series</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/iphone5.png" alt="iPhone 15 Pro Max" loading="lazy" /></span><span
+                        src="{{ asset('assets/images/home/iphone5.png')}}" alt="iPhone 15 Pro Max" loading="lazy" /></span><span
                       class="dv-info"><strong>iPhone 15 Pro Max</strong><small>View compatible covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">15 Series</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/iphone6.png" alt="iPhone 15 Pro" loading="lazy" /></span><span
+                        src="{{ asset('assets/images/home/iphone6.png')}}" alt="iPhone 15 Pro" loading="lazy" /></span><span
                       class="dv-info"><strong>iPhone 15 Pro</strong><small>View compatible covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">15 Series</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/iphone7.png" alt="iPhone 15 Plus" loading="lazy" /></span><span
+                        src="{{ asset('assets/images/home/iphone7.png')}}" alt="iPhone 15 Plus" loading="lazy" /></span><span
                       class="dv-info"><strong>iPhone 15 Plus</strong><small>View compatible covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">15 Series</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/iphone8.png" alt="iPhone 15" loading="lazy" /></span><span
+                        src="{{ asset('assets/images/home/iphone8.png')}}" alt="iPhone 15" loading="lazy" /></span><span
                       class="dv-info"><strong>iPhone 15</strong><small>View compatible covers</small></span></a>
                 </div>
               </div>
@@ -271,49 +271,49 @@
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">S Series</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/samsung/galaxy-s24-ultra.png" alt="Galaxy S24 Ultra"
+                        src="{{ asset('assets/images/home/devices/samsung/galaxy-s24-ultra.png')}}" alt="Galaxy S24 Ultra"
                         loading="lazy" /></span><span class="dv-info"><strong>Galaxy S24 Ultra</strong><small>View
                         compatible covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">S Series</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/samsung/galaxy-s24-plus.png" alt="Galaxy S24+"
+                        src="{{ asset('assets/images/home/devices/samsung/galaxy-s24-plus.png')}}" alt="Galaxy S24+"
                         loading="lazy" /></span><span class="dv-info"><strong>Galaxy S24+</strong><small>View compatible
                         covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">S Series</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/samsung/galaxy-s24.png" alt="Galaxy S24"
+                        src="{{ asset('assets/images/home/devices/samsung/galaxy-s24.png')}}" alt="Galaxy S24"
                         loading="lazy" /></span><span class="dv-info"><strong>Galaxy S24</strong><small>View compatible
                         covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">S Series</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/samsung/galaxy-s23.png" alt="Galaxy S23"
+                        src="{{ asset('assets/images/home/devices/samsung/galaxy-s23.png')}}" alt="Galaxy S23"
                         loading="lazy" /></span><span class="dv-info"><strong>Galaxy S23</strong><small>View compatible
                         covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">A Series</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/samsung/galaxy-a55.png" alt="Galaxy A55"
+                        src="{{ asset('assets/images/home/devices/samsung/galaxy-a55.png')}}" alt="Galaxy A55"
                         loading="lazy" /></span><span class="dv-info"><strong>Galaxy A55</strong><small>View compatible
                         covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">A Series</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/samsung/galaxy-a35.png" alt="Galaxy A35"
+                        src="{{ asset('assets/images/home/devices/samsung/galaxy-a35.png')}}" alt="Galaxy A35"
                         loading="lazy" /></span><span class="dv-info"><strong>Galaxy A35</strong><small>View compatible
                         covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">A Series</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/samsung/galaxy-a15.png" alt="Galaxy A15"
+                        src="{{ asset('assets/images/home/devices/samsung/galaxy-a15.png')}}" alt="Galaxy A15"
                         loading="lazy" /></span><span class="dv-info"><strong>Galaxy A15</strong><small>View compatible
                         covers</small></span></a>
                 </div>
@@ -338,40 +338,40 @@
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">Flagship</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/oneplus/oneplus-12.png" alt="OnePlus 12"
+                        src="{{ asset('assets/images/home/devices/oneplus/oneplus-12.png')}}" alt="OnePlus 12"
                         loading="lazy" /></span><span class="dv-info"><strong>OnePlus 12</strong><small>View compatible
                         covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">Flagship</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/oneplus/oneplus-12r.png" alt="OnePlus 12R"
+                        src="{{ asset('assets/images/home/devices/oneplus/oneplus-12r.png')}}" alt="OnePlus 12R"
                         loading="lazy" /></span><span class="dv-info"><strong>OnePlus 12R</strong><small>View compatible
                         covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">Flagship</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/oneplus/oneplus-11.png" alt="OnePlus 11"
+                        src="{{ asset('assets/images/home/devices/oneplus/oneplus-11.png')}}" alt="OnePlus 11"
                         loading="lazy" /></span><span class="dv-info"><strong>OnePlus 11</strong><small>View compatible
                         covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">Nord</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/oneplus/nord-4.png" alt="Nord 4" loading="lazy" /></span><span
+                        src="{{ asset('assets/images/home/devices/oneplus/nord-4.png')}}" alt="Nord 4" loading="lazy" /></span><span
                       class="dv-info"><strong>Nord 4</strong><small>View compatible covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">Nord</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/oneplus/nord-ce4.png" alt="Nord CE4" loading="lazy" /></span><span
+                        src="{{ asset('assets/images/home/devices/oneplus/nord-ce4.png')}}" alt="Nord CE4" loading="lazy" /></span><span
                       class="dv-info"><strong>Nord CE4</strong><small>View compatible covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">Nord</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/oneplus/nord-ce3.png" alt="Nord CE3" loading="lazy" /></span><span
+                        src="{{ asset('assets/images/home/devices/oneplus/nord-ce3.png')}}" alt="Nord CE3" loading="lazy" /></span><span
                       class="dv-info"><strong>Nord CE3</strong><small>View compatible covers</small></span></a>
                 </div>
               </div>
@@ -395,41 +395,41 @@
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">Xiaomi</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/xiaomi/xiaomi-14.png" alt="Xiaomi 14"
+                        src="{{ asset('assets/images/home/devices/xiaomi/xiaomi-14.png')}}" alt="Xiaomi 14"
                         loading="lazy" /></span><span class="dv-info"><strong>Xiaomi 14</strong><small>View compatible
                         covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">Xiaomi</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/xiaomi/xiaomi-13t.png" alt="Xiaomi 13T"
+                        src="{{ asset('assets/images/home/devices/xiaomi/xiaomi-13t.png')}}" alt="Xiaomi 13T"
                         loading="lazy" /></span><span class="dv-info"><strong>Xiaomi 13T</strong><small>View compatible
                         covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">Xiaomi</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/xiaomi/xiaomi-13.png" alt="Xiaomi 13"
+                        src="{{ asset('assets/images/home/devices/xiaomi/xiaomi-13.png')}}" alt="Xiaomi 13"
                         loading="lazy" /></span><span class="dv-info"><strong>Xiaomi 13</strong><small>View compatible
                         covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">Poco</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/xiaomi/poco-x6-pro.png" alt="Poco X6 Pro"
+                        src="{{ asset('assets/images/home/devices/xiaomi/poco-x6-pro.png')}}" alt="Poco X6 Pro"
                         loading="lazy" /></span><span class="dv-info"><strong>Poco X6 Pro</strong><small>View compatible
                         covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">Poco</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/xiaomi/poco-f6.png" alt="Poco F6" loading="lazy" /></span><span
+                        src="{{ asset('assets/images/home/devices/xiaomi/poco-f6.png')}}" alt="Poco F6" loading="lazy" /></span><span
                       class="dv-info"><strong>Poco F6</strong><small>View compatible covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">Poco</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/xiaomi/poco-m6.png" alt="Poco M6" loading="lazy" /></span><span
+                        src="{{ asset('assets/images/home/devices/xiaomi/poco-m6.png')}}" alt="Poco M6" loading="lazy" /></span><span
                       class="dv-info"><strong>Poco M6</strong><small>View compatible covers</small></span></a>
                 </div>
               </div>
@@ -453,40 +453,40 @@
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">Note</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/redmi/redmi-note-13-pro-plus.png" alt="Redmi Note 13 Pro+"
+                        src="{{ asset('assets/images/home/devices/redmi/redmi-note-13-pro-plus.png')}}" alt="Redmi Note 13 Pro+"
                         loading="lazy" /></span><span class="dv-info"><strong>Redmi Note 13 Pro+</strong><small>View
                         compatible covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">Note</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/redmi/redmi-note-13-pro.png" alt="Redmi Note 13 Pro"
+                        src="{{ asset('assets/images/home/devices/redmi/redmi-note-13-pro.png')}}" alt="Redmi Note 13 Pro"
                         loading="lazy" /></span><span class="dv-info"><strong>Redmi Note 13 Pro</strong><small>View
                         compatible covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">Note</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/redmi/redmi-note-13.png" alt="Redmi Note 13"
+                        src="{{ asset('assets/images/home/devices/redmi/redmi-note-13.png')}}" alt="Redmi Note 13"
                         loading="lazy" /></span><span class="dv-info"><strong>Redmi Note 13</strong><small>View compatible
                         covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">Number</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/redmi/redmi-13c.png" alt="Redmi 13C" loading="lazy" /></span><span
+                        src="{{ asset('assets/images/home/devices/redmi/redmi-13c.png')}}" alt="Redmi 13C" loading="lazy" /></span><span
                       class="dv-info"><strong>Redmi 13C</strong><small>View compatible covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">Number</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/redmi/redmi-12.png" alt="Redmi 12" loading="lazy" /></span><span
+                        src="{{ asset('assets/images/home/devices/redmi/redmi-12.png')}}" alt="Redmi 12" loading="lazy" /></span><span
                       class="dv-info"><strong>Redmi 12</strong><small>View compatible covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">Number</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/redmi/redmi-a3.png" alt="Redmi A3" loading="lazy" /></span><span
+                        src="{{ asset('assets/images/home/devices/redmi/redmi-a3.png')}}" alt="Redmi A3" loading="lazy" /></span><span
                       class="dv-info"><strong>Redmi A3</strong><small>View compatible covers</small></span></a>
                 </div>
               </div>
@@ -510,37 +510,37 @@
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">V Series</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/vivo/vivo-v40.png" alt="Vivo V40" loading="lazy" /></span><span
+                        src="{{ asset('assets/images/home/devices/vivo/vivo-v40.png')}}" alt="Vivo V40" loading="lazy" /></span><span
                       class="dv-info"><strong>Vivo V40</strong><small>View compatible covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">V Series</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/vivo/vivo-v30.png" alt="Vivo V30" loading="lazy" /></span><span
+                        src="{{ asset('assets/images/home/devices/vivo/vivo-v30.png')}}" alt="Vivo V30" loading="lazy" /></span><span
                       class="dv-info"><strong>Vivo V30</strong><small>View compatible covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">V Series</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/vivo/vivo-v29.png" alt="Vivo V29" loading="lazy" /></span><span
+                        src="{{ asset('assets/images/home/devices/vivo/vivo-v29.png')}}" alt="Vivo V29" loading="lazy" /></span><span
                       class="dv-info"><strong>Vivo V29</strong><small>View compatible covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">Y Series</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/vivo/vivo-y200.png" alt="Vivo Y200" loading="lazy" /></span><span
+                        src="{{ asset('assets/images/home/devices/vivo/vivo-y200.png')}}" alt="Vivo Y200" loading="lazy" /></span><span
                       class="dv-info"><strong>Vivo Y200</strong><small>View compatible covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">Y Series</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/vivo/vivo-y100.png" alt="Vivo Y100" loading="lazy" /></span><span
+                        src="{{ asset('assets/images/home/devices/vivo/vivo-y100.png')}}" alt="Vivo Y100" loading="lazy" /></span><span
                       class="dv-info"><strong>Vivo Y100</strong><small>View compatible covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">Y Series</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/vivo/vivo-y28.png" alt="Vivo Y28" loading="lazy" /></span><span
+                        src="{{ asset('assets/images/home/devices/vivo/vivo-y28.png')}}" alt="Vivo Y28" loading="lazy" /></span><span
                       class="dv-info"><strong>Vivo Y28</strong><small>View compatible covers</small></span></a>
                 </div>
               </div>
@@ -564,39 +564,39 @@
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">Reno</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/oppo/reno-12-pro.png" alt="Reno 12 Pro"
+                        src="{{ asset('assets/images/home/devices/oppo/reno-12-pro.png')}}" alt="Reno 12 Pro"
                         loading="lazy" /></span><span class="dv-info"><strong>Reno 12 Pro</strong><small>View compatible
                         covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">Reno</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/oppo/reno-12.png" alt="Reno 12" loading="lazy" /></span><span
+                        src="{{ asset('assets/images/home/devices/oppo/reno-12.png')}}" alt="Reno 12" loading="lazy" /></span><span
                       class="dv-info"><strong>Reno 12</strong><small>View compatible covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">Reno</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/oppo/reno-11.png" alt="Reno 11" loading="lazy" /></span><span
+                        src="{{ asset('assets/images/home/devices/oppo/reno-11.png')}}" alt="Reno 11" loading="lazy" /></span><span
                       class="dv-info"><strong>Reno 11</strong><small>View compatible covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">F Series</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/oppo/oppo-f25-pro.png" alt="OPPO F25 Pro"
+                        src="{{ asset('assets/images/home/devices/oppo/oppo-f25-pro.png')}}" alt="OPPO F25 Pro"
                         loading="lazy" /></span><span class="dv-info"><strong>OPPO F25 Pro</strong><small>View compatible
                         covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">A Series</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/oppo/oppo-a79.png" alt="OPPO A79" loading="lazy" /></span><span
+                        src="{{ asset('assets/images/home/devices/oppo/oppo-a79.png')}}" alt="OPPO A79" loading="lazy" /></span><span
                       class="dv-info"><strong>OPPO A79</strong><small>View compatible covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">A Series</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/oppo/oppo-a59.png" alt="OPPO A59" loading="lazy" /></span><span
+                        src="{{ asset('assets/images/home/devices/oppo/oppo-a59.png')}}" alt="OPPO A59" loading="lazy" /></span><span
                       class="dv-info"><strong>OPPO A59</strong><small>View compatible covers</small></span></a>
                 </div>
               </div>
@@ -620,42 +620,42 @@
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">Number</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/realme/realme-13-pro-plus.png" alt="Realme 13 Pro+"
+                        src="{{ asset('assets/images/home/devices/realme/realme-13-pro-plus.png')}}" alt="Realme 13 Pro+"
                         loading="lazy" /></span><span class="dv-info"><strong>Realme 13 Pro+</strong><small>View
                         compatible covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">Number</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/realme/realme-12-pro.png" alt="Realme 12 Pro"
+                        src="{{ asset('assets/images/home/devices/realme/realme-12-pro.png')}}" alt="Realme 12 Pro"
                         loading="lazy" /></span><span class="dv-info"><strong>Realme 12 Pro</strong><small>View compatible
                         covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">Number</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/realme/realme-12.png" alt="Realme 12"
+                        src="{{ asset('assets/images/home/devices/realme/realme-12.png')}}" alt="Realme 12"
                         loading="lazy" /></span><span class="dv-info"><strong>Realme 12</strong><small>View compatible
                         covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">Narzo</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/realme/narzo-70-pro.png" alt="Narzo 70 Pro"
+                        src="{{ asset('assets/images/home/devices/realme/narzo-70-pro.png')}}" alt="Narzo 70 Pro"
                         loading="lazy" /></span><span class="dv-info"><strong>Narzo 70 Pro</strong><small>View compatible
                         covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">Narzo</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/realme/narzo-70x.png" alt="Narzo 70x"
+                        src="{{ asset('assets/images/home/devices/realme/narzo-70x.png')}}" alt="Narzo 70x"
                         loading="lazy" /></span><span class="dv-info"><strong>Narzo 70x</strong><small>View compatible
                         covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">Narzo</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/realme/narzo-n65.png" alt="Narzo N65"
+                        src="{{ asset('assets/images/home/devices/realme/narzo-n65.png')}}" alt="Narzo N65"
                         loading="lazy" /></span><span class="dv-info"><strong>Narzo N65</strong><small>View compatible
                         covers</small></span></a>
                 </div>
@@ -680,41 +680,41 @@
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">Edge</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/motorola/edge-50-pro.png" alt="Edge 50 Pro"
+                        src="{{ asset('assets/images/home/devices/motorola/edge-50-pro.png')}}" alt="Edge 50 Pro"
                         loading="lazy" /></span><span class="dv-info"><strong>Edge 50 Pro</strong><small>View compatible
                         covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">Edge</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/motorola/edge-50-fusion.png" alt="Edge 50 Fusion"
+                        src="{{ asset('assets/images/home/devices/motorola/edge-50-fusion.png')}}" alt="Edge 50 Fusion"
                         loading="lazy" /></span><span class="dv-info"><strong>Edge 50 Fusion</strong><small>View
                         compatible covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">Edge</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/motorola/edge-40.png" alt="Edge 40" loading="lazy" /></span><span
+                        src="{{ asset('assets/images/home/devices/motorola/edge-40.png')}}" alt="Edge 40" loading="lazy" /></span><span
                       class="dv-info"><strong>Edge 40</strong><small>View compatible covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">Moto G</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/motorola/moto-g84.png" alt="Moto G84"
+                        src="{{ asset('assets/images/home/devices/motorola/moto-g84.png')}}" alt="Moto G84"
                         loading="lazy" /></span><span class="dv-info"><strong>Moto G84</strong><small>View compatible
                         covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">Moto G</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/motorola/moto-g64.png" alt="Moto G64"
+                        src="{{ asset('assets/images/home/devices/motorola/moto-g64.png')}}" alt="Moto G64"
                         loading="lazy" /></span><span class="dv-info"><strong>Moto G64</strong><small>View compatible
                         covers</small></span></a>
                 </div>
                 <div class="swiper-slide">
                   <a href="all-product-listing.html" class="dv-card"><span class="dv-tag">Moto G</span><i
                       class="dv-go fa-solid fa-arrow-up-right"></i><span class="dv-pic"><img
-                        src="assets/images/home/devices/motorola/moto-g54.png" alt="Moto G54"
+                        src="{{ asset('assets/images/home/devices/motorola/moto-g54.png')}}" alt="Moto G54"
                         loading="lazy" /></span><span class="dv-info"><strong>Moto G54</strong><small>View compatible
                         covers</small></span></a>
                 </div>
@@ -763,7 +763,7 @@
                       <i class="fa-regular fa-eye"></i>
                     </button>
                   </div>
-                  <a href="product-detail.html" class="pc-link"><img src="assets/images/home/cat1.jpg"
+                  <a href="product-detail.html" class="pc-link"><img src="{{ asset('assets/images/home/cat1.jpg')}}"
                       alt="Goolie 20W Fast Charger" loading="lazy" /></a>
                 </div>
                 <div class="pc-body">
@@ -806,7 +806,7 @@
                       <i class="fa-regular fa-eye"></i>
                     </button>
                   </div>
-                  <a href="product-detail.html" class="pc-link"><img src="assets/images/home/cat2.jpg"
+                  <a href="product-detail.html" class="pc-link"><img src="{{ asset('assets/images/home/cat2.jpg')}}"
                       alt="Goolie Wireless Earbuds" loading="lazy" /></a>
                 </div>
                 <div class="pc-body">
@@ -849,7 +849,7 @@
                       <i class="fa-regular fa-eye"></i>
                     </button>
                   </div>
-                  <a href="product-detail.html" class="pc-link"><img src="assets/images/home/cat3.jpg"
+                  <a href="product-detail.html" class="pc-link"><img src="{{ asset('assets/images/home/cat3.jpg')}}"
                       alt="Goolie Wired Earphones" loading="lazy" /></a>
                 </div>
                 <div class="pc-body">
@@ -892,7 +892,7 @@
                       <i class="fa-regular fa-eye"></i>
                     </button>
                   </div>
-                  <a href="product-detail.html" class="pc-link"><img src="assets/images/home/cat4.jpg"
+                  <a href="product-detail.html" class="pc-link"><img src="{{ asset('assets/images/home/cat4.jpg')}}"
                       alt="Goolie USB-C Fast Charging Cable" loading="lazy" /></a>
                 </div>
                 <div class="pc-body">
@@ -935,7 +935,7 @@
                       <i class="fa-regular fa-eye"></i>
                     </button>
                   </div>
-                  <a href="product-detail.html" class="pc-link"><img src="assets/images/home/cat5.jpg"
+                  <a href="product-detail.html" class="pc-link"><img src="{{ asset('assets/images/home/cat5.jpg')}}"
                       alt="Goolie 10000mAh Power Bank" loading="lazy" /></a>
                 </div>
                 <div class="pc-body">
@@ -978,7 +978,7 @@
                       <i class="fa-regular fa-eye"></i>
                     </button>
                   </div>
-                  <a href="product-detail.html" class="pc-link"><img src="assets/images/home/cat6.jpg"
+                  <a href="product-detail.html" class="pc-link"><img src="{{ asset('assets/images/home/cat6.jpg')}}"
                       alt="Goolie Shockproof Back Cover" loading="lazy" /></a>
                 </div>
                 <div class="pc-body">
@@ -1043,9 +1043,9 @@
         <div class="swiper-wrapper">
           <div class="swiper-slide">
             <article class="br-panel">
-              <img class="br-img" src="assets/images/home/banner3.jpg" alt="Goolie mobile accessories and covers"
+              <img class="br-img" src="{{ asset('assets/images/home/banner3.jpg')}}" alt="Goolie mobile accessories and covers"
                 loading="lazy" />
-              <span class="br-logo"><img src="assets/images/logo.png" alt="Goolie" loading="lazy" /></span>
+              <span class="br-logo"><img src="{{ asset('assets/images/logo.png')}}" alt="Goolie" loading="lazy" /></span>
               <div class="br-content">
                 <span class="br-label">Our Brand</span>
                 <h4 class="br-title">Power Your Everyday</h4>
@@ -1066,9 +1066,9 @@
 
           <div class="swiper-slide">
             <article class="br-panel">
-              <img class="br-img" src="assets/images/home/comman1.png" alt="Shyamo Digital, the company behind Goolie"
+              <img class="br-img" src="{{ asset('assets/images/home/comman1.png')}}" alt="Shyamo Digital, the company behind Goolie"
                 loading="lazy" />
-              <span class="br-logo"><img src="assets/images/logo2.png" alt="Shyamo Digital" loading="lazy" /></span>
+              <span class="br-logo"><img src="{{ asset('assets/images/logo2.png')}}" alt="Shyamo Digital" loading="lazy" /></span>
               <div class="br-content">
                 <span class="br-label">Our Company</span>
                 <h4 class="br-title">The Company Behind Goolie</h4>
@@ -1116,7 +1116,7 @@
                       <i class="fa-regular fa-eye"></i>
                     </button>
                   </div>
-                  <a href="product-detail.html" class="pc-link"><img src="assets/images/home/cat1.jpg"
+                  <a href="product-detail.html" class="pc-link"><img src="{{ asset('assets/images/home/cat1.jpg')}}"
                       alt="Goolie 20W Fast Charger" loading="lazy" /></a>
                 </div>
                 <div class="pc-body">
@@ -1159,7 +1159,7 @@
                       <i class="fa-regular fa-eye"></i>
                     </button>
                   </div>
-                  <a href="product-detail.html" class="pc-link"><img src="assets/images/home/cat2.jpg"
+                  <a href="product-detail.html" class="pc-link"><img src="{{ asset('assets/images/home/cat2.jpg')}}"
                       alt="Goolie Wireless Earbuds" loading="lazy" /></a>
                 </div>
                 <div class="pc-body">
@@ -1203,7 +1203,7 @@
                       <i class="fa-regular fa-eye"></i>
                     </button>
                   </div>
-                  <a href="product-detail.html" class="pc-link"><img src="assets/images/home/cat3.jpg"
+                  <a href="product-detail.html" class="pc-link"><img src="{{ asset('assets/images/home/cat3.jpg')}}"
                       alt="Goolie Wired Earphones" loading="lazy" /></a>
                 </div>
                 <div class="pc-body">
@@ -1246,7 +1246,7 @@
                       <i class="fa-regular fa-eye"></i>
                     </button>
                   </div>
-                  <a href="product-detail.html" class="pc-link"><img src="assets/images/home/cat4.jpg"
+                  <a href="product-detail.html" class="pc-link"><img src="{{ asset('assets/images/home/cat4.jpg')}}"
                       alt="Goolie USB-C Fast Charging Cable" loading="lazy" /></a>
                 </div>
                 <div class="pc-body">
@@ -1289,7 +1289,7 @@
                       <i class="fa-regular fa-eye"></i>
                     </button>
                   </div>
-                  <a href="product-detail.html" class="pc-link"><img src="assets/images/home/cat5.jpg"
+                  <a href="product-detail.html" class="pc-link"><img src="{{ asset('assets/images/home/cat5.jpg')}}"
                       alt="Goolie 10000mAh Power Bank" loading="lazy" /></a>
                 </div>
                 <div class="pc-body">
@@ -1332,7 +1332,7 @@
                       <i class="fa-regular fa-eye"></i>
                     </button>
                   </div>
-                  <a href="product-detail.html" class="pc-link"><img src="assets/images/home/cat6.jpg"
+                  <a href="product-detail.html" class="pc-link"><img src="{{ asset('assets/images/home/cat6.jpg')}}"
                       alt="Goolie Shockproof Back Cover" loading="lazy" /></a>
                 </div>
                 <div class="pc-body">
@@ -1401,7 +1401,7 @@
                     <strong>₹299</strong>
                   </span>
                   <span class="bt-pic">
-                    <img src="assets/images/home/cat1.jpg" alt="Charging Cables" loading="lazy" />
+                    <img src="{{ asset('assets/images/home/cat1.jpg')}}" alt="Charging Cables" loading="lazy" />
                     <span class="bt-go"><i class="fa-solid fa-arrow-right"></i></span>
                   </span>
                 </span>
@@ -1417,7 +1417,7 @@
                     <strong>₹499</strong>
                   </span>
                   <span class="bt-pic">
-                    <img src="assets/images/home/cat4.jpg" alt="Earphones" loading="lazy" />
+                    <img src="{{ asset('assets/images/home/cat4.jpg')}}" alt="Earphones" loading="lazy" />
                     <span class="bt-go"><i class="fa-solid fa-arrow-right"></i></span>
                   </span>
                 </span>
@@ -1433,7 +1433,7 @@
                     <strong>₹999</strong>
                   </span>
                   <span class="bt-pic">
-                    <img src="assets/images/home/cat3.jpg" alt="Chargers &amp; Adapters" loading="lazy" />
+                    <img src="{{ asset('assets/images/home/cat3.jpg')}}" alt="Chargers &amp; Adapters" loading="lazy" />
                     <span class="bt-go"><i class="fa-solid fa-arrow-right"></i></span>
                   </span>
                 </span>
@@ -1449,7 +1449,7 @@
                     <strong>₹1,499</strong>
                   </span>
                   <span class="bt-pic">
-                    <img src="assets/images/home/cat1.jpg" alt="Power Banks" loading="lazy" />
+                    <img src="{{ asset('assets/images/home/cat1.jpg')}}" alt="Power Banks" loading="lazy" />
                     <span class="bt-go"><i class="fa-solid fa-arrow-right"></i></span>
                   </span>
                 </span>
@@ -1465,7 +1465,7 @@
                     <strong>₹1,499</strong>
                   </span>
                   <span class="bt-pic">
-                    <img src="assets/images/home/cat2.jpg" alt="Wireless Earbuds" loading="lazy" />
+                    <img src="{{ asset('assets/images/home/cat2.jpg')}}" alt="Wireless Earbuds" loading="lazy" />
                     <span class="bt-go"><i class="fa-solid fa-arrow-right"></i></span>
                   </span>
                 </span>
@@ -1501,7 +1501,7 @@
         <div class="tabs active" data-tab="covers">
           <div class="mc-grid">
             <div class="mc-banner">
-              <img src="assets/images/home/comman3.png" alt="Mobile Covers" loading="lazy" />
+              <img src="{{ asset('assets/images/home/comman3.png')}}" alt="Mobile Covers" loading="lazy" />
               <div class="mc-content">
                 <h4>Mobile Covers</h4>
                 <p>
@@ -1527,7 +1527,7 @@
                   <div class="swiper-wrapper">
                     <div class="swiper-slide">
                       <div class="mc-card">
-                        <a href="all-product-listing.html" class="mc-pic"><img src="assets/images/home/cat6.jpg"
+                        <a href="all-product-listing.html" class="mc-pic"><img src="{{ asset('assets/images/home/cat6.jpg')}}"
                             alt="Transparent Covers" loading="lazy" /></a>
                         <div class="mc-info">
                           <div class="mc-text">
@@ -1541,7 +1541,7 @@
 
                     <div class="swiper-slide">
                       <div class="mc-card">
-                        <a href="all-product-listing.html" class="mc-pic"><img src="assets/images/home/cat4.jpg"
+                        <a href="all-product-listing.html" class="mc-pic"><img src="{{ asset('assets/images/home/cat4.jpg')}}"
                             alt="Minimal Covers" loading="lazy" /></a>
                         <div class="mc-info">
                           <div class="mc-text">
@@ -1555,7 +1555,7 @@
 
                     <div class="swiper-slide">
                       <div class="mc-card">
-                        <a href="all-product-listing.html" class="mc-pic"><img src="assets/images/home/cat1.jpg"
+                        <a href="all-product-listing.html" class="mc-pic"><img src="{{ asset('assets/images/home/cat1.jpg')}}"
                             alt="Printed Covers" loading="lazy" /></a>
                         <div class="mc-info">
                           <div class="mc-text">
@@ -1569,7 +1569,7 @@
 
                     <div class="swiper-slide">
                       <div class="mc-card">
-                        <a href="all-product-listing.html" class="mc-pic"><img src="assets/images/home/cat2.jpg"
+                        <a href="all-product-listing.html" class="mc-pic"><img src="{{ asset('assets/images/home/cat2.jpg')}}"
                             alt="Premium Covers" loading="lazy" /></a>
                         <div class="mc-info">
                           <div class="mc-text">
@@ -1583,7 +1583,7 @@
 
                     <div class="swiper-slide">
                       <div class="mc-card">
-                        <a href="all-product-listing.html" class="mc-pic"><img src="assets/images/home/cat3.jpg"
+                        <a href="all-product-listing.html" class="mc-pic"><img src="{{ asset('assets/images/home/cat3.jpg')}}"
                             alt="Protective Cases" loading="lazy" /></a>
                         <div class="mc-info">
                           <div class="mc-text">
@@ -1614,7 +1614,7 @@
         <div class="tabs" data-tab="accessories">
           <div class="mc-grid mc-flip">
             <div class="mc-banner">
-              <img src="assets/images/home/mobile2.png" alt="Mobile Accessories" loading="lazy" />
+              <img src="{{ asset('assets/images/home/mobile2.png')}}" alt="Mobile Accessories" loading="lazy" />
               <div class="mc-content">
                 <h4>Mobile Accessories</h4>
                 <p>
@@ -1764,7 +1764,7 @@
         <div class="ds-pic">
           <span class="ds-panel"></span>
           <span class="ds-off"><small>Save up to</small><strong>₹1,500</strong></span>
-          <img src="assets/images/home/banner-hero.png" alt="Goolie deals on mobile accessories" loading="lazy" />
+          <img src="{{ asset('assets/images/home/banner-hero.png')}}" alt="Goolie deals on mobile accessories" loading="lazy" />
         </div>
       </div>
 
@@ -1783,7 +1783,7 @@
                       <i class="fa-regular fa-eye"></i>
                     </button>
                   </div>
-                  <a href="product-detail.html" class="pc-link"><img src="assets/images/home/cat2.jpg"
+                  <a href="product-detail.html" class="pc-link"><img src="{{ asset('assets/images/home/cat2.jpg')}}"
                       alt="Goolie Wireless Earbuds" loading="lazy" /></a>
                 </div>
                 <div class="pc-body">
@@ -1827,7 +1827,7 @@
                       <i class="fa-regular fa-eye"></i>
                     </button>
                   </div>
-                  <a href="product-detail.html" class="pc-link"><img src="assets/images/home/cat4.jpg"
+                  <a href="product-detail.html" class="pc-link"><img src="{{ asset('assets/images/home/cat4.jpg')}}"
                       alt="Goolie USB-C Fast Charging Cable" loading="lazy" /></a>
                 </div>
                 <div class="pc-body">
@@ -1870,7 +1870,7 @@
                       <i class="fa-regular fa-eye"></i>
                     </button>
                   </div>
-                  <a href="product-detail.html" class="pc-link"><img src="assets/images/home/cat1.jpg"
+                  <a href="product-detail.html" class="pc-link"><img src="{{ asset('assets/images/home/cat1.jpg')}}"
                       alt="Goolie 20W Fast Charger" loading="lazy" /></a>
                 </div>
                 <div class="pc-body">
@@ -1913,7 +1913,7 @@
                       <i class="fa-regular fa-eye"></i>
                     </button>
                   </div>
-                  <a href="product-detail.html" class="pc-link"><img src="assets/images/home/cat6.jpg"
+                  <a href="product-detail.html" class="pc-link"><img src="{{ asset('assets/images/home/cat6.jpg')}}"
                       alt="Goolie Shockproof Back Cover" loading="lazy" /></a>
                 </div>
                 <div class="pc-body">
@@ -2011,7 +2011,7 @@
                 <div class="bd-media">
                   <span class="bd-tag">Combo</span>
                   <span class="bd-save">Save ₹149</span>
-                  <a href="product-detail.html" class="bd-link"><img src="assets/images/home/cat1.jpg"
+                  <a href="product-detail.html" class="bd-link"><img src="{{ asset('assets/images/home/cat1.jpg')}}"
                       alt="Charger and cable combo" loading="lazy" /></a>
                 </div>
 
@@ -2049,7 +2049,7 @@
                 <div class="bd-media">
                   <span class="bd-tag">Best Value</span>
                   <span class="bd-save">Save ₹448</span>
-                  <a href="product-detail.html" class="bd-link"><img src="assets/images/home/cat2.jpg"
+                  <a href="product-detail.html" class="bd-link"><img src="{{ asset('assets/images/home/cat2.jpg')}}"
                       alt="Earbuds with charger and cable combo" loading="lazy" /></a>
                 </div>
 
@@ -2091,7 +2091,7 @@
                 <div class="bd-media">
                   <span class="bd-tag">Combo</span>
                   <span class="bd-save">Save ₹349</span>
-                  <a href="product-detail.html" class="bd-link"><img src="assets/images/home/cat3.jpg"
+                  <a href="product-detail.html" class="bd-link"><img src="{{ asset('assets/images/home/cat3.jpg')}}"
                       alt="Power bank and cable combo" loading="lazy" /></a>
                 </div>
 
@@ -2129,7 +2129,7 @@
                 <div class="bd-media">
                   <span class="bd-tag">Combo</span>
                   <span class="bd-save">Save ₹149</span>
-                  <a href="product-detail.html" class="bd-link"><img src="assets/images/home/cat6.jpg"
+                  <a href="product-detail.html" class="bd-link"><img src="{{ asset('assets/images/home/cat6.jpg')}}"
                       alt="Mobile cover and charger combo" loading="lazy" /></a>
                 </div>
 
@@ -2184,7 +2184,7 @@
     <div class="container">
       <div class="kw-grid">
         <div class="kw-pic">
-          <img src="assets/images/home/why.png" alt="Goolie accessories in everyday life" loading="lazy" />
+          <img src="{{ asset('assets/images/home/why.png')}}" alt="Goolie accessories in everyday life" loading="lazy" />
           <span class="kw-chip"><i class="fa-solid fa-bolt"></i>Made for Everyday</span>
         </div>
 
@@ -2270,7 +2270,7 @@
                         <i class="fa-regular fa-eye"></i>
                       </button>
                     </div>
-                    <a href="product-detail.html" class="pc-link"><img src="assets/images/home/cat1.jpg"
+                    <a href="product-detail.html" class="pc-link"><img src="{{ asset('assets/images/home/cat1.jpg')}}"
                         alt="Goolie 20W Fast Charger" loading="lazy" /></a>
                   </div>
                   <div class="pc-body">
@@ -2313,7 +2313,7 @@
                         <i class="fa-regular fa-eye"></i>
                       </button>
                     </div>
-                    <a href="product-detail.html" class="pc-link"><img src="assets/images/home/cat2.jpg"
+                    <a href="product-detail.html" class="pc-link"><img src="{{ asset('assets/images/home/cat2.jpg')}}"
                         alt="Goolie Wireless Earbuds" loading="lazy" /></a>
                   </div>
                   <div class="pc-body">
@@ -2356,7 +2356,7 @@
                         <i class="fa-regular fa-eye"></i>
                       </button>
                     </div>
-                    <a href="product-detail.html" class="pc-link"><img src="assets/images/home/cat3.jpg"
+                    <a href="product-detail.html" class="pc-link"><img src="{{ asset('assets/images/home/cat3.jpg')}}"
                         alt="Goolie Wired Earphones" loading="lazy" /></a>
                   </div>
                   <div class="pc-body">
@@ -2399,7 +2399,7 @@
                         <i class="fa-regular fa-eye"></i>
                       </button>
                     </div>
-                    <a href="product-detail.html" class="pc-link"><img src="assets/images/home/cat4.jpg"
+                    <a href="product-detail.html" class="pc-link"><img src="{{ asset('assets/images/home/cat4.jpg')}}"
                         alt="Goolie USB-C Fast Charging Cable" loading="lazy" /></a>
                   </div>
                   <div class="pc-body">
@@ -2442,7 +2442,7 @@
                         <i class="fa-regular fa-eye"></i>
                       </button>
                     </div>
-                    <a href="product-detail.html" class="pc-link"><img src="assets/images/home/cat5.jpg"
+                    <a href="product-detail.html" class="pc-link"><img src="{{ asset('assets/images/home/cat5.jpg')}}"
                         alt="Goolie 10000mAh Power Bank" loading="lazy" /></a>
                   </div>
                   <div class="pc-body">
@@ -2485,7 +2485,7 @@
                         <i class="fa-regular fa-eye"></i>
                       </button>
                     </div>
-                    <a href="product-detail.html" class="pc-link"><img src="assets/images/home/cat6.jpg"
+                    <a href="product-detail.html" class="pc-link"><img src="{{ asset('assets/images/home/cat6.jpg')}}"
                         alt="Goolie Shockproof Back Cover" loading="lazy" /></a>
                   </div>
                   <div class="pc-body">
@@ -2548,7 +2548,7 @@
             <div class="swiper-slide">
               <a href="all-product-listing.html" class="ls-card">
                 <span class="ls-pic">
-                  <img src="assets/images/home/comman1.png" alt="Wireless listening with earbuds" loading="lazy" />
+                  <img src="{{ asset('assets/images/home/comman1.png')}}" alt="Wireless listening with earbuds" loading="lazy" />
                   <span class="ls-num">01</span>
                   <i class="ls-go fa-solid fa-arrow-right"></i>
                 </span>
@@ -2563,7 +2563,7 @@
             <div class="swiper-slide">
               <a href="all-product-listing.html" class="ls-card">
                 <span class="ls-pic">
-                  <img src="assets/images/home/comman2.png" alt="Charging your device" loading="lazy" />
+                  <img src="{{ asset('assets/images/home/comman2.png')}}" alt="Charging your device" loading="lazy" />
                   <span class="ls-num">02</span>
                   <i class="ls-go fa-solid fa-arrow-right"></i>
                 </span>
@@ -2578,7 +2578,7 @@
             <div class="swiper-slide">
               <a href="all-product-listing.html" class="ls-card">
                 <span class="ls-pic">
-                  <img src="assets/images/home/comman4.png" alt="Protecting and styling your phone" loading="lazy" />
+                  <img src="{{ asset('assets/images/home/comman4.png')}}" alt="Protecting and styling your phone" loading="lazy" />
                   <span class="ls-num">03</span>
                   <i class="ls-go fa-solid fa-arrow-right"></i>
                 </span>
@@ -2714,8 +2714,8 @@
           <div class="swiper-wrapper">
             <div class="swiper-slide">
               <article class="rl-card" tabindex="0" role="button" aria-label="Play reel" data-index="0"
-                data-video="assets/video/reel1.mp4">
-                <img class="rl-img" src="assets/images/home/cat1.jpg" alt="Fast charger demo" loading="lazy" />
+                data-video="{{ asset('assets/video/reel1.mp4')}}">
+                <img class="rl-img" src="{{ asset('assets/images/home/cat1.jpg')}}" alt="Fast charger demo" loading="lazy" />
                 <span class="rl-tag"><i class="fa-brands fa-instagram"></i>Reel</span>
                 <div class="rl-over">
                   <div class="rl-text">
@@ -2729,8 +2729,8 @@
 
             <div class="swiper-slide">
               <article class="rl-card" tabindex="0" role="button" aria-label="Play reel" data-index="1"
-                data-video="assets/video/reel2.mp4">
-                <img class="rl-img" src="assets/images/home/cat6.jpg" alt="Wireless earbuds unboxing" loading="lazy" />
+                data-video="{{ asset('assets/video/reel2.mp4')}}">
+                <img class="rl-img" src="{{ asset('assets/images/home/cat6.jpg')}}" alt="Wireless earbuds unboxing" loading="lazy" />
                 <span class="rl-tag"><i class="fa-brands fa-instagram"></i>Reel</span>
                 <div class="rl-over">
                   <div class="rl-text">
@@ -2744,8 +2744,8 @@
 
             <div class="swiper-slide">
               <article class="rl-card" tabindex="0" role="button" aria-label="Play reel" data-index="2"
-                data-video="assets/video/reel3.mp4">
-                <img class="rl-img" src="assets/images/home/cat3.jpg" alt="Shockproof cover drop test" loading="lazy" />
+                data-video="{{ asset('assets/video/reel3.mp4')}}">
+                <img class="rl-img" src="{{ asset('assets/images/home/cat3.jpg')}}" alt="Shockproof cover drop test" loading="lazy" />
                 <span class="rl-tag"><i class="fa-brands fa-instagram"></i>Reel</span>
                 <div class="rl-over">
                   <div class="rl-text">
@@ -2759,8 +2759,8 @@
 
             <div class="swiper-slide">
               <article class="rl-card" tabindex="0" role="button" aria-label="Play reel" data-index="3"
-                data-video="assets/video/reel4.mp4">
-                <img class="rl-img" src="assets/images/home/cat4.jpg" alt="Everyday carry accessories" loading="lazy" />
+                data-video="{{ asset('assets/video/reel4.mp4')}}">
+                <img class="rl-img" src="{{ asset('assets/images/home/cat4.jpg')}}" alt="Everyday carry accessories" loading="lazy" />
                 <span class="rl-tag"><i class="fa-brands fa-instagram"></i>Reel</span>
                 <div class="rl-over">
                   <div class="rl-text">

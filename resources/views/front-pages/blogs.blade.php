@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Blogs | Orizaa in Style')
+@section('title', 'Blog listing | Mobile Accessories & Mobile Covers')
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('assets/sass/blogs/blogs.css') }}">
@@ -7,381 +7,424 @@
 
 @section('content')
 
-  <section class="comman-banner">
-    <!-- full background image -->
-    <div class="banner-visual">
-      <img
-        src="{{ asset('assets/images/new/banner2.png') }}"
-        alt="Chikankari embroidery"
-      />
-      <div class="img-tag">
-        <span class="tag-gem"></span>
-        <span class="tag-text">
-          <b>Read and Be Inspired</b>
-          <small>New stories every week</small>
-        </span>
-      </div>
-    </div>
-
-    <div class="container">
-      <ul class="crumb">
-        <li><a href="index.html">Home</a></li>
-        <li><i class="fa-solid fa-chevron-right"></i></li>
-        <li class="current">Blog</li>
-      </ul>
-
-      <div class="banner-grid">
-        <div class="banner-content">
-          <span class="eyebrow">The Orizaa Journal</span>
-          <h1 class="banner-title">Stories &amp; Style Notes</h1>
-          <p class="banner-desc">
-            Chikankari stories, tailoring ideas and care guides, written for
-            the women who love Lucknowi craft.
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="blog-secA texture">
-    <div class="container">
-      <div class="heading">
-        <span>The Journal</span>
-        <h3>Stories Woven <br /><span>with Heritage</span></h3>
-        <p>Browse by topic or start with our featured read of the month.</p>
-      </div>
-
-      <ul class="blog-cats">
-        <li><a href="#" class="active">All Stories</a></li>
-        <li><a href="#">Styling</a></li>
-        <li><a href="#">Heritage</a></li>
-        <li><a href="#">Care Guide</a></li>
-        <li><a href="#">Bridal</a></li>
-        <li><a href="#">Festive</a></li>
-      </ul>
-
-      <article class="feat-card">
-        <a href="blog-detail.html" class="feat-img">
-          <img
-            src="{{ asset('assets/images/new/model1.png') }}"
-            alt="Lucknowi chikankari embroidery detail on unstitched fabric"
-          />
-          <span class="feat-tag">Featured</span>
-        </a>
-
-        <div class="feat-body">
-          <span class="feat-cat">Heritage</span>
-          <h2>
-            <a href="blog-detail.html"
-              >The Story of Lucknowi Chikankari: Every Stitch Has a
-              Heritage</a
-            >
-          </h2>
-          <p>
-            From the courts of the Nawabs to your unstitched set, discover
-            how a quiet hand embroidery grew into one of India's most loved
-            crafts.
-          </p>
-
-          <ul class="feat-meta">
-            <li>
-              <i class="fa-regular fa-calendar" aria-hidden="true"></i>
-              <time datetime="2026-10-22">22 Oct 2026</time>
-            </li>
-            <li>
-              <i class="fa-regular fa-clock" aria-hidden="true"></i>
-              6 min read
-            </li>
-            <li>
-              <i class="fa-regular fa-user" aria-hidden="true"></i>
-              Orizaa Style Team
-            </li>
+      <section class="comman-banner">
+        <div class="container">
+          <ul class="crumb">
+            <li><a href="index.html">Home</a></li>
+            <li><i class="fa-solid fa-chevron-right"></i></li>
+            <li class="current">Blog</li>
           </ul>
 
-          <a href="blog-detail.html" class="btn btn-primary">
-            Read Full Story
-            <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
-          </a>
+          <div class="banner-grid">
+            <div class="banner-content">
+              <p class="eyebrow">The Goolie Journal</p>
+
+              <h1>
+                Smart Reads for <br />
+                <span>Smarter Everyday Tech.</span>
+              </h1>
+
+              <p class="banner-text">
+                Buying guides, care tips and style ideas for chargers, earbuds,
+                cables, power banks and phone covers, written to help you choose
+                with confidence.
+              </p>
+
+              <div class="banner-btns">
+                <a href="#blog-latest" class="btn btn-black"
+                  >Read Latest Stories</a
+                >
+                <a href="all-product-listing.html" class="btn btn-outline-black"
+                  >Shop Accessories</a
+                >
+              </div>
+            </div>
+
+            <div class="banner-visual">
+              <span class="banner-panel"></span>
+              <img
+                src="{{ asset('assets/images/home/banner-hero.png') }}"
+                alt="Goolie chargers, earbuds and mobile covers"
+              />
+              <span class="banner-tag"
+                ><i class="fa-solid fa-bolt"></i>Fresh Reads Weekly</span
+              >
+            </div>
+          </div>
         </div>
-      </article>
-    </div>
-  </section>
+      </section>
 
-  <section class="blog-secB">
-    <div class="container">
-      <div class="heading">
-        <span>Latest Stories</span>
-        <h3>Fresh From <span>the Journal</span></h3>
-        <p>Simple guides and style ideas, one story at a time.</p>
-      </div>
-
-      <div class="blog-grid">
-        <article class="blog-card">
-          <a href="blog-detail.html" class="bc-img">
-            <img
-              src="{{ asset('assets/images/new/best-img1_22_11zon.png') }}"
-              alt="Mul Cotton Chikankari 3-Piece Unstitched Suit - White"
-              loading="lazy"
-            />
-            <span class="bc-date"><b>18</b><small>Oct</small></span>
-          </a>
-          <div class="bc-body">
-            <span class="bc-cat">Styling</span>
-            <h4>
-              <a href="blog-detail.html"
-                >How to Get Your Unstitched Chikankari Suit Tailored
-                Right</a
-              >
-            </h4>
-            <p>
-              Simple tailoring and styling ideas to turn one unstitched set
-              into a fit that feels made for you.
-            </p>
-            <div class="bc-foot">
-              <span class="bc-time"
-                ><i class="fa-regular fa-clock" aria-hidden="true"></i> 5
-                min read</span
-              >
-              <a href="blog-detail.html" class="bc-link"
-                >Read Story
-                <i
-                  class="fa-solid fa-arrow-right-long"
-                  aria-hidden="true"
-                ></i
-              ></a>
-            </div>
+      <section class="blog-secA">
+        <div class="container">
+          <div class="heading">
+            <span>The Journal</span>
+            <h3>Guides Worth <br /><span>Plugging Into</span></h3>
+            <p>Browse by topic or start with our featured read of the month.</p>
           </div>
-        </article>
 
-        <article class="blog-card">
-          <a href="blog-detail.html" class="bc-img">
-            <img
-              src="{{ asset('assets/images/new/oriza-img2_2_11zon.png') }}"
-              alt="Minimal Chikankari 2-Piece Unstitched Set - Off White"
-              loading="lazy"
-            />
-            <span class="bc-date"><b>14</b><small>Oct</small></span>
-          </a>
-          <div class="bc-body">
-            <span class="bc-cat">Care Guide</span>
-            <h4>
-              <a href="blog-detail.html"
-                >Caring for Your Chikankari: Wash, Dry and Store Right</a
+          <ul class="blog-cats">
+            <li><a href="#" class="active">All Stories</a></li>
+            <li><a href="#">Chargers</a></li>
+            <li><a href="#">Earbuds</a></li>
+            <li><a href="#">Mobile Covers</a></li>
+            <li><a href="#">Buying Guides</a></li>
+            <li><a href="#">Tips &amp; Care</a></li>
+          </ul>
+
+          <article class="feat-card">
+            <a
+              href="blog-detail.html"
+              class="feat-pic"
+              aria-label="Read featured story"
+            >
+              <span class="feat-arch">
+                <img
+                  src="{{ asset('assets/images/home/comman5.png') }}"
+                  alt="Goolie chargers and mobile accessories"
+                  loading="lazy"
+                />
+              </span>
+              <span class="feat-chip"
+                ><i class="fa-solid fa-bolt"></i>Featured Read</span
               >
-            </h4>
-            <p>
-              Easy care tips, before and after stitching, that keep the
-              embroidery crisp and the fabric soft for years.
-            </p>
-            <div class="bc-foot">
-              <span class="bc-time"
-                ><i class="fa-regular fa-clock" aria-hidden="true"></i> 4
-                min read</span
-              >
-              <a href="blog-detail.html" class="bc-link"
-                >Read Story
-                <i
-                  class="fa-solid fa-arrow-right-long"
-                  aria-hidden="true"
-                ></i
-              ></a>
+            </a>
+
+            <div class="feat-body">
+              <span class="feat-cat">Buying Guide</span>
+
+              <h4 class="feat-title">
+                <a href="blog-detail.html"
+                  >How to Choose the Right Fast Charger for Your Phone</a
+                >
+              </h4>
+
+              <p class="feat-text">
+                Wattage, ports and cables can feel confusing. Here is a simple
+                way to pick a charger that suits your phone and your daily
+                routine.
+              </p>
+
+              <ul class="feat-meta">
+                <li>
+                  <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                  <time datetime="2026-12-17">17 Dec 2026</time>
+                </li>
+                <li>
+                  <i class="fa-regular fa-clock" aria-hidden="true"></i>
+                  6 min read
+                </li>
+                <li>
+                  <i class="fa-regular fa-user" aria-hidden="true"></i>
+                  Goolie Team
+                </li>
+              </ul>
+
+              <a href="blog-detail.html" class="btn btn-black">
+                Read Full Story
+                <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
+              </a>
             </div>
-          </div>
-        </article>
-
-        <article class="blog-card">
-          <a href="blog-detail.html" class="bc-img">
-            <img
-              src="{{ asset('assets/images/new/cat3.png') }}"
-              alt="Bridal Chikankari Unstitched Sets"
-              loading="lazy"
-            />
-            <span class="bc-date"><b>09</b><small>Oct</small></span>
-          </a>
-          <div class="bc-body">
-            <span class="bc-cat">Bridal</span>
-            <h4>
-              <a href="blog-detail.html"
-                >Bridal Chikankari Sets: Picking Your Perfect Wedding
-                Look</a
-              >
-            </h4>
-            <p>
-              Fabric, colour and embroidery pointers to help you choose your
-              bridal unstitched set with confidence.
-            </p>
-            <div class="bc-foot">
-              <span class="bc-time"
-                ><i class="fa-regular fa-clock" aria-hidden="true"></i> 7
-                min read</span
-              >
-              <a href="blog-detail.html" class="bc-link"
-                >Read Story
-                <i
-                  class="fa-solid fa-arrow-right-long"
-                  aria-hidden="true"
-                ></i
-              ></a>
-            </div>
-          </div>
-        </article>
-
-        <article class="blog-card">
-          <a href="blog-detail.html" class="bc-img">
-            <img
-              src="{{ asset('assets/images/new/closer3.png') }}"
-              alt="Jaali work on a Chikankari suit"
-              loading="lazy"
-            />
-            <span class="bc-date"><b>04</b><small>Oct</small></span>
-          </a>
-          <div class="bc-body">
-            <span class="bc-cat">Heritage</span>
-            <h4>
-              <a href="blog-detail.html"
-                >Understanding Jaali Work: Delicate Details Explained</a
-              >
-            </h4>
-            <p>
-              A closer look at the net-like stitch that gives Chikankari its
-              airy charm.
-            </p>
-            <div class="bc-foot">
-              <span class="bc-time"
-                ><i class="fa-regular fa-clock" aria-hidden="true"></i> 5
-                min read</span
-              >
-              <a href="blog-detail.html" class="bc-link"
-                >Read Story
-                <i
-                  class="fa-solid fa-arrow-right-long"
-                  aria-hidden="true"
-                ></i
-              ></a>
-            </div>
-          </div>
-        </article>
-
-        <article class="blog-card">
-          <a href="blog-detail.html" class="bc-img">
-            <img
-              src="{{ asset('assets/images/new/Occasion2.png') }}"
-              alt="Eid and Diwali Chikankari Suits"
-              loading="lazy"
-            />
-            <span class="bc-date"><b>29</b><small>Sep</small></span>
-          </a>
-          <div class="bc-body">
-            <span class="bc-cat">Festive</span>
-            <h4>
-              <a href="blog-detail.html"
-                >Festive Edit: What to Wear This Diwali</a
-              >
-            </h4>
-            <p>
-              Festive unstitched sets in colours and fabrics that glow in
-              candlelight, ready to be tailored your way.
-            </p>
-            <div class="bc-foot">
-              <span class="bc-time"
-                ><i class="fa-regular fa-clock" aria-hidden="true"></i> 4
-                min read</span
-              >
-              <a href="blog-detail.html" class="bc-link"
-                >Read Story
-                <i
-                  class="fa-solid fa-arrow-right-long"
-                  aria-hidden="true"
-                ></i
-              ></a>
-            </div>
-          </div>
-        </article>
-
-        <article class="blog-card">
-          <a href="blog-detail.html" class="bc-img">
-            <img
-              src="{{ asset('assets/images/new/oriza-img3_10_11zon.png') }}"
-              alt="Buti Chikankari Unstitched Suit with Dupatta - Yellow"
-              loading="lazy"
-            />
-            <span class="bc-date"><b>24</b><small>Sep</small></span>
-          </a>
-          <div class="bc-body">
-            <span class="bc-cat">Care Guide</span>
-            <h4>
-              <a href="blog-detail.html"
-                >Mul Cotton, Georgette or Kota: Choosing the Right Fabric</a
-              >
-            </h4>
-            <p>
-              A quick comparison of drape, weight and comfort to help you
-              pick your unstitched set well.
-            </p>
-            <div class="bc-foot">
-              <span class="bc-time"
-                ><i class="fa-regular fa-clock" aria-hidden="true"></i> 5
-                min read</span
-              >
-              <a href="blog-detail.html" class="bc-link"
-                >Read Story
-                <i
-                  class="fa-solid fa-arrow-right-long"
-                  aria-hidden="true"
-                ></i
-              ></a>
-            </div>
-          </div>
-        </article>
-      </div>
-
-      <ul class="blog-pager">
-        <li>
-          <a href="#" class="pg-arrow" aria-label="Previous page"
-            ><i class="fa-solid fa-arrow-left-long"></i
-          ></a>
-        </li>
-        <li><a href="#" class="active">1</a></li>
-        <li><a href="#">2</a></li>
-        <li><a href="#">3</a></li>
-        <li>
-          <a href="#" class="pg-arrow" aria-label="Next page"
-            ><i class="fa-solid fa-arrow-right-long"></i
-          ></a>
-        </li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="blog-secC">
-    <div class="container">
-      <div class="cta-box">
-        <div class="heading">
-          <span>Ready to Shop?</span>
-          <h3>Find a Set <br />You Will Love Wearing</h3>
-          <p>
-            Explore our hand-embroidered Chikankari unstitched suits and
-            lehenga sets, chosen for the moments that matter.
-          </p>
+          </article>
         </div>
+      </section>
 
-        <div class="cta-btns">
-          <a href="all-product-listing.html" class="btn btn-white">
-            Shop the Collection
-            <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
-          </a>
-          <a href="contact.html" class="btn btn-outline-white">
-            <i class="fa-solid fa-phone" aria-hidden="true"></i> Talk to Us
-          </a>
+      <section class="blog-secB" id="blog-latest">
+        <div class="container">
+          <div class="heading">
+            <span>Latest Stories</span>
+            <h3>Fresh From <span>the Journal</span></h3>
+            <p>Simple guides and everyday tips, one story at a time.</p>
+          </div>
+
+          <div class="blog-grid">
+            <article class="blog-card">
+              <a href="blog-detail.html" class="bc-img">
+                <img
+                  src="{{ asset('assets/images/home/cat1.jpg') }}"
+                  alt="20W and 30W chargers"
+                  loading="lazy"
+                />
+                <span class="bc-cat">Chargers</span>
+                <span class="bc-time"
+                  ><i class="fa-regular fa-clock" aria-hidden="true"></i>5 min
+                  read</span
+                >
+              </a>
+              <div class="bc-body">
+                <h4>
+                  <a href="blog-detail.html"
+                    >20W vs 30W Chargers: What Does Your Phone Really Need?</a
+                  >
+                </h4>
+                <p>
+                  A quick comparison of charging speeds and when a higher
+                  wattage actually makes a difference.
+                </p>
+                <div class="bc-foot">
+                  <span class="bc-date"
+                    ><i class="fa-regular fa-calendar" aria-hidden="true"></i
+                    ><time datetime="2026-12-14">14 Dec 2026</time></span
+                  >
+                  <a
+                    href="blog-detail.html"
+                    class="bc-go"
+                    aria-label="Read story"
+                    ><i class="fa-solid fa-arrow-right"></i
+                  ></a>
+                </div>
+              </div>
+            </article>
+
+            <article class="blog-card">
+              <a href="blog-detail.html" class="bc-img">
+                <img
+                  src="{{ asset('assets/images/home/cat2.jpg') }}"
+                  alt="Wireless earbuds"
+                  loading="lazy"
+                />
+                <span class="bc-cat">Earbuds</span>
+                <span class="bc-time"
+                  ><i class="fa-regular fa-clock" aria-hidden="true"></i>6 min
+                  read</span
+                >
+              </a>
+              <div class="bc-body">
+                <h4>
+                  <a href="blog-detail.html"
+                    >Wireless Earbuds Buying Guide: What to Check Before You
+                    Buy</a
+                  >
+                </h4>
+                <p>
+                  Battery life, fit, call quality and charging case: the points
+                  that matter for everyday listening.
+                </p>
+                <div class="bc-foot">
+                  <span class="bc-date"
+                    ><i class="fa-regular fa-calendar" aria-hidden="true"></i
+                    ><time datetime="2026-12-10">10 Dec 2026</time></span
+                  >
+                  <a
+                    href="blog-detail.html"
+                    class="bc-go"
+                    aria-label="Read story"
+                    ><i class="fa-solid fa-arrow-right"></i
+                  ></a>
+                </div>
+              </div>
+            </article>
+
+            <article class="blog-card">
+              <a href="blog-detail.html" class="bc-img">
+                <img
+                  src="{{ asset('assets/images/home/cat6.jpg') }}"
+                  alt="Phone covers"
+                  loading="lazy"
+                />
+                <span class="bc-cat">Mobile Covers</span>
+                <span class="bc-time"
+                  ><i class="fa-regular fa-clock" aria-hidden="true"></i>4 min
+                  read</span
+                >
+              </a>
+              <div class="bc-body">
+                <h4>
+                  <a href="blog-detail.html"
+                    >Shockproof, Clear or Printed? Picking the Right Phone
+                    Cover</a
+                  >
+                </h4>
+                <p>
+                  Protection and style do not have to compete. Here is how to
+                  match a cover to your routine.
+                </p>
+                <div class="bc-foot">
+                  <span class="bc-date"
+                    ><i class="fa-regular fa-calendar" aria-hidden="true"></i
+                    ><time datetime="2026-12-05">05 Dec 2026</time></span
+                  >
+                  <a
+                    href="blog-detail.html"
+                    class="bc-go"
+                    aria-label="Read story"
+                    ><i class="fa-solid fa-arrow-right"></i
+                  ></a>
+                </div>
+              </div>
+            </article>
+
+            <article class="blog-card">
+              <a href="blog-detail.html" class="bc-img">
+                <img
+                  src="{{ asset('assets/images/home/cat4.jpg') }}"
+                  alt="Braided charging cable"
+                  loading="lazy"
+                />
+                <span class="bc-cat">Tips &amp; Care</span>
+                <span class="bc-time"
+                  ><i class="fa-regular fa-clock" aria-hidden="true"></i>4 min
+                  read</span
+                >
+              </a>
+              <div class="bc-body">
+                <h4>
+                  <a href="blog-detail.html"
+                    >Why a Braided Cable Lasts Longer and How to Care for It</a
+                  >
+                </h4>
+                <p>
+                  Simple habits that keep your charging cable strong, tidy and
+                  working every single day.
+                </p>
+                <div class="bc-foot">
+                  <span class="bc-date"
+                    ><i class="fa-regular fa-calendar" aria-hidden="true"></i
+                    ><time datetime="2026-11-29">29 Nov 2026</time></span
+                  >
+                  <a
+                    href="blog-detail.html"
+                    class="bc-go"
+                    aria-label="Read story"
+                    ><i class="fa-solid fa-arrow-right"></i
+                  ></a>
+                </div>
+              </div>
+            </article>
+
+            <article class="blog-card">
+              <a href="blog-detail.html" class="bc-img">
+                <img
+                  src="{{ asset('assets/images/home/cat1.jpg') }}"
+                  alt="Slim power bank"
+                  loading="lazy"
+                />
+                <span class="bc-cat">Buying Guides</span>
+                <span class="bc-time"
+                  ><i class="fa-regular fa-clock" aria-hidden="true"></i>5 min
+                  read</span
+                >
+              </a>
+              <div class="bc-body">
+                <h4>
+                  <a href="blog-detail.html"
+                    >Power Bank Basics: Capacity, Output and Everyday Use</a
+                  >
+                </h4>
+                <p>
+                  Understand mAh, ports and output so you can carry a power bank
+                  that actually fits your day.
+                </p>
+                <div class="bc-foot">
+                  <span class="bc-date"
+                    ><i class="fa-regular fa-calendar" aria-hidden="true"></i
+                    ><time datetime="2026-11-24">24 Nov 2026</time></span
+                  >
+                  <a
+                    href="blog-detail.html"
+                    class="bc-go"
+                    aria-label="Read story"
+                    ><i class="fa-solid fa-arrow-right"></i
+                  ></a>
+                </div>
+              </div>
+            </article>
+
+            <article class="blog-card">
+              <a href="blog-detail.html" class="bc-img">
+                <img
+                  src="{{ asset('assets/images/home/cat3.jpg') }}"
+                  alt="Wired earphones"
+                  loading="lazy"
+                />
+                <span class="bc-cat">Earbuds</span>
+                <span class="bc-time"
+                  ><i class="fa-regular fa-clock" aria-hidden="true"></i>4 min
+                  read</span
+                >
+              </a>
+              <div class="bc-body">
+                <h4>
+                  <a href="blog-detail.html"
+                    >Wired vs Wireless: Which Audio Style Suits Your Routine?</a
+                  >
+                </h4>
+                <p>
+                  Commute, workouts, calls or study time. See which option fits
+                  the way you listen.
+                </p>
+                <div class="bc-foot">
+                  <span class="bc-date"
+                    ><i class="fa-regular fa-calendar" aria-hidden="true"></i
+                    ><time datetime="2026-11-18">18 Nov 2026</time></span
+                  >
+                  <a
+                    href="blog-detail.html"
+                    class="bc-go"
+                    aria-label="Read story"
+                    ><i class="fa-solid fa-arrow-right"></i
+                  ></a>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <ul class="blog-pager">
+            <li>
+              <a href="#" aria-label="Previous page"
+                ><i class="fa-solid fa-arrow-left-long"></i
+              ></a>
+            </li>
+            <li><a href="#" class="active">1</a></li>
+            <li><a href="#">2</a></li>
+            <li><a href="#">3</a></li>
+            <li>
+              <a href="#" aria-label="Next page"
+                ><i class="fa-solid fa-arrow-right-long"></i
+              ></a>
+            </li>
+          </ul>
         </div>
+      </section>
 
-        <ul class="cta-points">
-          <li>New stories every week</li>
-          <li>Free styling advice</li>
-          <li>Easy tailoring help</li>
-        </ul>
-      </div>
-    </div>
-  </section>
+      <section class="comman-cta">
+        <div class="container">
+          <div class="cta-box">
+            <div class="heading">
+              <span>Still Need Help?</span>
+              <h3>We Would Love to <br /><span>Hear from You</span></h3>
+              <p>Our support team is here to help with your questions.</p>
+            </div>
 
+            <div class="cta-btns">
+              <a href="contact.html#contact-form" class="btn btn-white">
+                <i class="fa-solid fa-headset" aria-hidden="true"></i>
+                Contact Our Team
+              </a>
+              <a href="all-product-listing.html" class="btn btn-outline-white">
+                <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
+                Explore Collection
+              </a>
+            </div>
+
+            <ul class="cta-points">
+              <li>Product &amp; compatibility help</li>
+              <li>Order &amp; delivery support</li>
+              <li>Returns &amp; replacements</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+   
 @endsection
+
+@push('scripts')
+
+    <script>
+        $(window).on("load", function () {
+            setInterval(function () {
+                $("header").addClass("header-fixed");
+            }, 100);
+        });
+    </script>
+
+@endpush

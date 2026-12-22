@@ -1,114 +1,89 @@
 @extends('layouts.app')
-@section('title', 'Thank You for Your Order | Orizaa in Style')
+@section('title', 'Thank You for Your Order | Mobile Accessories & Mobile Covers')
 
 @push('styles')
   <link rel="stylesheet" href="{{ asset('assets/sass/other/other.css') }}">
 @endpush
-
-@php
-  $isCod = $order->payment_method === 'cod';
-  $isPaid = $order->payment_status === 'paid';
-
-  $paymentLabel = $isCod ? 'Cash on Delivery' : ($isPaid ? 'Paid Online' : 'Payment Pending');
-  $totalLabel = ($isCod || !$isPaid) ? 'Total Payable' : 'Total Paid';
-
-  $gstOn = (float) $order->tax_amount > 0;
-  $gstInclusive = $gstOn && $order->tax_inclusive;
-@endphp
 
 @section('content')
 
   <section class="comman-banner order-success">
     <div class="container">
       <div class="success-card">
-        <div class="success-icon">
-          <svg viewBox="0 0 52 52" aria-hidden="true">
-            <circle class="ring" cx="26" cy="26" r="24" fill="none" />
-            <path class="tick" fill="none" d="M15 27l7.5 7.5L37 19" />
-          </svg>
-          <i class="dot d1"></i><i class="dot d2"></i><i class="dot d3"></i>
-          <i class="dot d4"></i><i class="dot d5"></i><i class="dot d6"></i>
-        </div>
+        <!-- LEFT -->
+        <div class="ty-left">
+  <div class="ty-top">
+    <div class="success-icon">
+      <svg viewBox="0 0 52 52" aria-hidden="true">
+        <circle class="ring" cx="26" cy="26" r="24" fill="none" />
+        <path class="tick" fill="none" d="M15 27l7.5 7.5L37 19" />
+      </svg>
+      <i class="dot d1"></i><i class="dot d2"></i><i class="dot d3"></i>
+      <i class="dot d4"></i><i class="dot d5"></i><i class="dot d6"></i>
+    </div>
+    <span class="status">Order Confirmed</span>
+  </div>
 
-        <span class="status">Order Confirmed</span>
-        <h1>Thank You for Choosing Orizaa</h1>
-        <p class="msg">
-          Your order has been placed successfully. We have sent the
-          confirmation to your email, and your Chikankari pieces will be
-          packed with care.
-        </p>
+  <div class="heading">
+    <h3>Thank You, <span>Order Placed</span></h3>
+    <p class="msg">
+      Your GST invoice has been sent to your email. We will pack your
+      order in retail-ready cartons and ship it with tracking.
+    </p>
+  </div>
 
-        <ul class="order-meta">
-          <li><span>Order ID</span><strong>#{{ $order->order_number }}</strong></li>
-          <li><span>Date</span><strong>{{ $order->created_at->format('d M Y') }}</strong></li>
-          <li><span>Payment</span><strong>{{ $paymentLabel }}</strong></li>
-          <li id="etaMeta" style="display:none"><span>Delivery by</span><strong id="etaDate"></strong></li>
-        </ul>
+  <ul class="order-meta">
+    <li><span>Order ID</span><strong>#GLE-20481</strong></li>
+    <li><span>Date</span><strong>18 Dec 2026</strong></li>
+    <li><span>Payment</span><strong>Paid Online</strong></li>
+    <li><span>Units</span><strong>80 Units</strong></li>
+  </ul>
 
+  <div class="btn-grp">
+    <a href="javascript:void(0)" id="trackBtn" class="btn btn-black">
+      <i class="fa-solid fa-box" aria-hidden="true"></i> Track Order
+    </a>
+    <a href="all-product-listing.html" id="shopBtn" class="btn btn-outline-black">
+      <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i> Continue Shopping
+    </a>
+  </div>
+</div>
+
+        <!-- RIGHT -->
         <div class="order-summary">
           <ul class="order-items">
-            @foreach ($order->items as $item)
-              @php
-                $parts = collect($item->selected_attributes ?? [])->pluck('value')->filter()->values()->all();
-                foreach ($item->addons as $addon) {
-                  if ($addon->detail) {
-                    $parts[] = $addon->detail;
-                  }
-                }
-                $parts[] = 'Qty ' . $item->quantity;
-                $img = $item->display_image ?: asset('assets/images/logo2.png');
-                $name = $item->product_name ?: ($item->product->name ?? 'Product');
-              @endphp
-              <li>
-                <img class="thumb" src="{{ $img }}" alt="{{ $name }}" width="52" height="69" loading="lazy" />
-                <div class="info">
-                  <h4>{{ $name }}</h4>
-                  <p>{{ implode(' · ', $parts) }}</p>
-                </div>
-                <span class="price">₹{{ number_format($item->total) }}</span>
-              </li>
-            @endforeach
+            <li>
+              <img class="thumb" src="{{ asset('assets/images/home/cat1.jpg') }}" alt="Goolie 20W Fast Charger" width="48" height="48" loading="lazy" />
+              <div class="info">
+                <h4>Goolie 20W Fast Charger with Type-C Port</h4>
+                <p>50 units × ₹329</p>
+              </div>
+              <span class="price">₹16,450</span>
+            </li>
+            <li>
+              <img class="thumb" src="{{ asset('assets/images/home/cat4.jpg') }}" alt="Goolie USB-C Braided Cable" width="48" height="48" loading="lazy" />
+              <div class="info">
+                <h4>Goolie USB-C Braided Fast Charging Cable, 1 m</h4>
+                <p>20 units × ₹249</p>
+              </div>
+              <span class="price">₹4,980</span>
+            </li>
+            <li>
+              <img class="thumb" src="{{ asset('assets/images/home/cat2.jpg') }}" alt="Goolie 10000mAh Power Bank" width="48" height="48" loading="lazy" />
+              <div class="info">
+                <h4>Goolie 10000mAh Slim Power Bank</h4>
+                <p>10 units × ₹1,299</p>
+              </div>
+              <span class="price">₹12,990</span>
+            </li>
           </ul>
 
           <ul class="order-totals">
-            <li>
-              <span>Subtotal</span>
-              <strong>₹{{ number_format($order->subtotal) }}</strong>
-            </li>
-            @if ((float) $order->discount > 0)
-              <li>
-                <span>Coupon{{ $order->coupon_code ? ' (' . $order->coupon_code . ')' : '' }}</span>
-                <strong class="is-green">−₹{{ number_format($order->discount) }}</strong>
-              </li>
-            @endif
-            @if ($gstOn)
-              <li>
-                <span>GST{{ $gstInclusive ? ' (included)' : '' }}</span>
-                <strong>{{ $gstInclusive ? '' : '+' }}₹{{ number_format($order->tax_amount, 2) }}</strong>
-              </li>
-            @endif
-            @if ((float) $order->shipping_charge > 0)
-              <li>
-                <span>Shipping</span>
-                <strong>+₹{{ number_format($order->shipping_charge) }}</strong>
-              </li>
-            @endif
-            <li class="grand">
-              <span>{{ $totalLabel }}</span>
-              <strong>₹{{ number_format($order->grand_total) }}</strong>
-            </li>
+            <li><span>Total MRP</span><strong>₹69,920</strong></li>
+            <li><span>Discounts (incl. GOOLIE10)</span><strong class="is-green">−₹38,942</strong></li>
+            <li><span>Shipping</span><strong class="is-green"><del>₹149</del> Free</strong></li>
+            <li class="grand"><span>Total Paid</span><strong>₹30,978</strong></li>
           </ul>
-        </div>
-
-        <div class="btn-grp">
-          <a href="{{ route('user.dashboard.index') }}" id="trackBtn" class="btn btn-primary">
-            <i class="fa-solid fa-box" aria-hidden="true"></i> Track My
-            Order
-          </a>
-          <a href="{{ route('products') }}" id="shopBtn" class="btn btn-outline-primary">
-            <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
-            Continue Shopping
-          </a>
         </div>
       </div>
     </div>
@@ -117,21 +92,11 @@
 @endsection
 
 @push('scripts')
-  @if (!empty($purchaseScript))
-    {!! $purchaseScript !!}
-  @endif
-
   <script>
-    $(function () {
-      var pin = @json($order->pincode);
-      if (!/^\d{6}$/.test(pin || "")) return;
-
-      $.getJSON("{{ route('pincode.check') }}", { pincode: pin }).done(function (r) {
-        if (r.status && r.eta_date) {
-          $("#etaDate").text(r.eta_date);
-          $("#etaMeta").show();
-        }
-      });
+    $(window).on("load", function () {
+      setInterval(function () {
+        $("header").addClass("header-fixed");
+      }, 100);
     });
   </script>
 @endpush

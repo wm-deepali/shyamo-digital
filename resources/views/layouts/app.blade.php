@@ -15,6 +15,7 @@
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
     crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/glightbox/3.3.0/css/glightbox.min.css" />
 
   <!-- ================= Vendor CSS ================= -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Swiper/11.0.5/swiper-bundle.min.css" />
@@ -99,7 +100,8 @@
         <div class="header-wrapper">
           <div class="colA">
             <div class="brand-main">
-              <a href="index.html" class="logo"><img src="{{ asset('assets/images/logo2.png') }}" alt="Goolie" title="Goolie" /></a>
+              <a href="index.html" class="logo"><img src="{{ asset('assets/images/logo2.png') }}" alt="Goolie"
+                  title="Goolie" /></a>
             </div>
             <span class="sd-logo"><img src="{{ asset('assets/images/logo.png') }}" alt="Shyamo Digital" /></span>
           </div>
@@ -468,7 +470,8 @@
         <div class="foot-grid">
           <div class="foot-brand">
             <div class="foot-logos">
-              <a href="index.html" class="foot-logo"><img src="{{ asset('assets/images/logo2.png') }}" alt="Goolie" /></a>
+              <a href="index.html" class="foot-logo"><img src="{{ asset('assets/images/logo2.png') }}"
+                  alt="Goolie" /></a>
               <span class="foot-sep"></span>
               <span class="foot-logo sd"><img src="{{ asset('assets/images/logo.png') }}" alt="Shyamo Digital" /></span>
             </div>
@@ -920,8 +923,8 @@
 
         <li class="cp-item">
           <a class="cp-img" href="javascript:void(0);">
-            <img src="{{ asset('assets/images/home/cat6.jpg') }}" alt="Goolie Shockproof Back Cover" width="88" height="88"
-              loading="lazy" />
+            <img src="{{ asset('assets/images/home/cat6.jpg') }}" alt="Goolie Shockproof Back Cover" width="88"
+              height="88" loading="lazy" />
           </a>
           <div class="cp-info">
             <span class="cp-cat">Mobile Covers</span>
@@ -1182,7 +1185,8 @@
 
       <div class="op-grid">
         <div class="op-visual">
-          <img src="{{ asset('assets/images/home/comman1.png') }}" alt="Goolie chargers, earbuds and mobile covers" loading="lazy" />
+          <img src="{{ asset('assets/images/home/comman1.png') }}" alt="Goolie chargers, earbuds and mobile covers"
+            loading="lazy" />
           <span class="op-badge"><b>10%</b> Off First Order</span>
         </div>
 
@@ -1258,6 +1262,7 @@
 
   <!-- ================= Swiper ================= -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Swiper/11.0.5/swiper-bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/glightbox/3.3.0/js/glightbox.min.js"></script>
 
   <!-- ================= Project JS ================= -->
   <script type="text/javascript" src="{{ asset('assets/js/animate.js') }}"></script>

@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Contact Us | Orizaa in Style')
+@section('title', 'Contact Us | Mobile Accessories & Mobile Covers')
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('assets/sass/contact/contact.css') }}">
@@ -7,578 +7,710 @@
 
 @section('content')
 
-  <section class="comman-banner">
-    <!-- full background image -->
-    <div class="banner-visual">
-      <img
-        src="{{ asset('assets/images/new/banner2.png') }}"
-        alt="Orizaa Chikankari collection"
-      />
-      <div class="img-tag">
-        <span class="tag-gem"></span>
-        <span class="tag-text">
-          <b>Personal Assistance</b>
-          <small>We reply within one business day</small>
-        </span>
-      </div>
-    </div>
 
-    <div class="container">
-      <ul class="crumb">
-        <li><a href="index.html">Home</a></li>
-        <li><i class="fa-solid fa-chevron-right"></i></li>
-        <li class="current">Contact Us</li>
-      </ul>
+      <section class="comman-banner">
+        <div class="container">
+          <ul class="crumb">
+            <li><a href="index.html">Home</a></li>
+            <li><i class="fa-solid fa-chevron-right"></i></li>
+            <li class="current">Contact Us</li>
+          </ul>
 
-      <div class="banner-grid">
-        <div class="banner-content">
-          <span class="eyebrow">Get in Touch</span>
-          <h1 class="banner-title">Contact Orizaa</h1>
-          <p class="banner-desc">
-            Questions about a set, fabric, tailoring or your order? Our team
-            is happy to help, just one message away.
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
+          <div class="banner-grid">
+            <div class="banner-content">
+              <p class="eyebrow">We're Here to Help</p>
 
-  <section class="contact-secA texture">
-    <div class="container">
-      <ul class="quick-bar">
-        <li>
-          <div class="qb-ico">
-            <i class="fa-solid fa-phone" aria-hidden="true"></i>
-          </div>
-          <div class="qb-text">
-            <small>Call Us</small>
-            <a href="tel:+919911645425">+91 99116 45425</a>
-            <p>Mon – Sat, 10:30 AM – 8:30 PM</p>
-          </div>
-        </li>
-        <li>
-          <div class="qb-ico">
-            <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
-          </div>
-          <div class="qb-text">
-            <small>WhatsApp</small>
-            <a
-              href="https://wa.me/919911645425"
-              target="_blank"
-              rel="noopener"
-              >+91 99116 45425</a
-            >
-            <p>Quick replies, photos welcome</p>
-          </div>
-        </li>
-        <li>
-          <div class="qb-ico">
-            <i class="fa-solid fa-envelope" aria-hidden="true"></i>
-          </div>
-          <div class="qb-text">
-            <small>Email Us</small>
-            <a href="mailto:hello@orizaa.com">hello@orizaa.com</a>
-            <p>We reply within one business day</p>
-          </div>
-        </li>
-        <li>
-          <div class="qb-ico">
-            <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
-          </div>
-          <div class="qb-text">
-            <small>Visit Us</small>
-            <a href="#storeLocation">Mahanagar, Lucknow</a>
-            <p>Open all seven days</p>
-          </div>
-        </li>
-      </ul>
-    </div>
-  </section>
+              <h1>
+                Let's Talk. <br />
+                <span>We're Just a Message Away.</span>
+              </h1>
 
-  <section class="contact-secB">
-    <div class="container">
-      <div class="heading">
-        <span>Write to Us</span>
-        <h3>Tell Us What <span>You Need</span></h3>
-        <p>
-          Share a few details and our team will get back to you with the
-          right help.
-        </p>
-      </div>
-
-      <div class="ct-layout">
-        <div class="ct-form-card">
-          <div class="ct-form-head">
-            <h4>Send Us an Enquiry</h4>
-            <p>Fill in the details below and we will take it from there.</p>
-          </div>
-
-          <form
-            id="contactForm"
-            class="form ct-form"
-            action=""
-            method="post"
-            novalidate
-          >
-@csrf
-            <div class="ct-fields">
-              <div class="form-group">
-                <input
-                  type="text"
-                  class="form-control"
-                  id="cName"
-                  name="name"
-                  placeholder=" "
-                  autocomplete="name"
-                  required
-                />
-                <label for="cName">Full Name *</label>
-                <span class="error" hidden></span>
-              </div>
-
-              <div class="form-group">
-                <input
-                  type="tel"
-                  class="form-control"
-                  id="cPhone"
-                  name="phone"
-                  placeholder=" "
-                  autocomplete="tel"
-                  required
-                />
-                <label for="cPhone">Phone Number *</label>
-                <span class="error" hidden></span>
-              </div>
-
-              <div class="form-group">
-                <input
-                  type="email"
-                  class="form-control"
-                  id="cEmail"
-                  name="email"
-                  placeholder=" "
-                  autocomplete="email"
-                  required
-                />
-                <label for="cEmail">Email Address *</label>
-                <span class="error" hidden></span>
-              </div>
-
-              <div class="form-group">
-                <select class="form-control" id="cType" name="type">
-                  <option value="">Enquiry Type</option>
-                  <option value="Style Enquiry">Style Enquiry</option>
-                  <option value="Size Guidance">
-                    Size &amp; Tailoring Guidance
-                  </option>
-                  <option value="Product Availability">
-                    Product Availability
-                  </option>
-                  <option value="Order Assistance">Order Assistance</option>
-                  <option value="Returns and Exchange">
-                    Returns &amp; Exchange
-                  </option>
-                  <option value="General Enquiry">General Enquiry</option>
-                </select>
-              </div>
-
-              <div class="form-group ct-full">
-                <textarea
-                  class="form-control"
-                  id="cMessage"
-                  name="message"
-                  placeholder=" "
-                  required
-                ></textarea>
-                <label for="cMessage">Your Message *</label>
-                <span class="error" hidden></span>
-              </div>
-            </div>
-
-            <p class="ct-status" id="ctStatus" role="alert" hidden></p>
-
-            <div class="ct-actions">
-              <button type="submit" class="btn btn-primary">
-                Send Enquiry
-                <i
-                  class="fa-solid fa-arrow-right-long"
-                  aria-hidden="true"
-                ></i>
-              </button>
-              <p class="ct-note">
-                <i class="fa-solid fa-lock" aria-hidden="true"></i>
-                Your details are safe with us.
+              <p class="banner-text">
+                Have a question about a product, need help with your order or
+                looking for the right accessory for your device? We're here to
+                make things easier.
               </p>
+
+              <div class="banner-btns">
+                <a href="#contact-form" class="btn btn-black">Get in Touch</a>
+              </div>
             </div>
-          </form>
+
+            <div class="banner-visual">
+              <span class="banner-panel"></span>
+              <img
+                src="{{ asset('assets/images/home/banner-hero.png')}}"
+                alt="Contact Goolie for mobile accessories and covers"
+              />
+              <span class="banner-tag"
+                ><i class="fa-solid fa-headset"></i>Here to Help</span
+              >
+            </div>
+          </div>
         </div>
+      </section>
 
-        <aside class="ct-side">
-          <div class="side-card">
-            <h4>Contact Details</h4>
-            <ul class="side-list">
-              <li>
-                <div class="sd-ico">
-                  <i class="fa-solid fa-phone" aria-hidden="true"></i>
-                </div>
-                <div>
-                  <b>Phone</b>
-                  <a href="tel:+919911645425">+91 99116 45425</a>
-                </div>
-              </li>
-              <li>
-                <div class="sd-ico">
-                  <i class="fa-solid fa-envelope" aria-hidden="true"></i>
-                </div>
-                <div>
-                  <b>Email</b>
-                  <a href="mailto:hello@orizaa.com">hello@orizaa.com</a>
-                </div>
-              </li>
-              <li>
-                <div class="sd-ico">
-                  <i
-                    class="fa-solid fa-location-dot"
-                    aria-hidden="true"
-                  ></i>
-                </div>
-                <div>
-                  <b>Store Address</b>
-                  <p>
-                    New Gole Market, Mahanagar, Lucknow, Uttar Pradesh,
-                    India – 226006
-                  </p>
-                </div>
-              </li>
-            </ul>
-          </div>
+      <section class="contact-secA">
+        <div class="container">
+          <ul class="ci-list">
+            <li class="ci-card">
+              <span class="ci-ico"><i class="fa-solid fa-phone"></i></span>
+              <h4>Call Us</h4>
+              <p>Speak with our support team.</p>
+              <a href="tel:+91XXXXXXXXXX" class="ci-link">+91 XXXXX XXXXX</a>
+            </li>
 
-          <div class="side-card side-follow">
-            <p>Follow our latest edits</p>
-            <ul class="ct-social">
-              <li>
-                <a
-                  href="https://www.instagram.com/orizaa.style/"
-                  target="_blank"
-                  rel="noopener"
-                  aria-label="Instagram"
-                  ><i class="fa-brands fa-instagram" aria-hidden="true"></i
-                ></a>
-              </li>
-              <li>
-                <a
-                  href="https://www.facebook.com/orizaastyle/"
-                  target="_blank"
-                  rel="noopener"
-                  aria-label="Facebook"
-                  ><i class="fa-brands fa-facebook-f" aria-hidden="true"></i
-                ></a>
-              </li>
-              <li>
-                <a
-                  href="https://www.youtube.com/@OrizaaStyle"
-                  target="_blank"
-                  rel="noopener"
-                  aria-label="YouTube"
-                  ><i class="fa-brands fa-youtube" aria-hidden="true"></i
-                ></a>
-              </li>
-            </ul>
-          </div>
-        </aside>
-      </div>
-    </div>
-  </section>
+            <li class="ci-card">
+              <span class="ci-ico"><i class="fa-brands fa-whatsapp"></i></span>
+              <h4>WhatsApp</h4>
+              <p>Get quick assistance.</p>
+              <a
+                href="https://wa.me/91XXXXXXXXXX"
+                target="_blank"
+                rel="noopener"
+                class="ci-link"
+                >Chat with Us</a
+              >
+            </li>
 
-  <section class="contact-secC">
-    <div class="container">
-      <div class="help-split">
-        <figure class="help-media">
-          <img
-            src="{{ asset('assets/images/new/lk.png') }}"
-            alt="Orizaa Chikankari suit"
-            loading="lazy"
-          />
-          <figcaption class="help-badge">
-            <b>Free Styling Advice</b>
-            <small>On call, chat or in store</small>
-          </figcaption>
-        </figure>
+            <li class="ci-card">
+              <span class="ci-ico"><i class="fa-solid fa-envelope"></i></span>
+              <h4>Email Us</h4>
+              <p>Send us your queries.</p>
+              <a href="mailto:support@example.com" class="ci-link"
+                >Support Email</a
+              >
+            </li>
 
-        <div class="help-body">
+            <li class="ci-card">
+              <span class="ci-ico"><i class="fa-solid fa-clock"></i></span>
+              <h4>Support Hours</h4>
+              <p>We're available to help.</p>
+              <span class="ci-link">Business Hours</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="contact-secB" id="contact-form">
+        <div class="container">
           <div class="heading">
-            <span>How Can We Help</span>
-            <h3>
-              Here for Every<br />
-              <span>Little Question</span>
-            </h3>
+            <span>Send Us a Message</span>
+            <h3>How Can We Help <br /><span>You Today?</span></h3>
             <p>
-              From choosing an unstitched set to tracking your parcel, these
-              are the things we help with most.
+              Whether it's a product question, order update or anything else,
+              tell us what you need. Our team will be happy to assist.
             </p>
           </div>
 
-          <ol class="help-list">
-            <li>
-              <div class="help-ico">
-                <i
-                  class="fa-solid fa-wand-magic-sparkles"
-                  aria-hidden="true"
-                ></i>
+          <div class="cf-grid">
+            <!-- ========== FORM ========== -->
+            <div class="cf-card">
+              <div class="cf-head">
+                <h4>Send Us an Enquiry</h4>
+                <p>Fill in the details below and we'll get back to you.</p>
               </div>
-              <div>
-                <h4>Styling Help</h4>
-                <p>
-                  Not sure what to pick for an occasion? We will suggest
-                  sets that suit you.
-                </p>
+
+              <form class="form cf-form" action="javascript:void(0)">
+                <div class="cf-row">
+                  <div class="form-group">
+                    <input
+                      type="text"
+                      id="cfName"
+                      name="name"
+                      placeholder=" "
+                      required
+                    />
+                    <label for="cfName">Full Name *</label>
+                  </div>
+
+                  <div class="form-group">
+                    <input
+                      type="tel"
+                      id="cfPhone"
+                      name="phone"
+                      placeholder=" "
+                      required
+                    />
+                    <label for="cfPhone">Phone Number *</label>
+                  </div>
+
+                  <div class="form-group">
+                    <input
+                      type="email"
+                      id="cfEmail"
+                      name="email"
+                      placeholder=" "
+                      required
+                    />
+                    <label for="cfEmail">Email Address *</label>
+                  </div>
+
+                  <div class="form-group">
+                    <select id="cfType" name="enquiry_type" required>
+                      <option value="">Select your enquiry type</option>
+                      <option>Product Information</option>
+                      <option>Product Compatibility</option>
+                      <option>Order Status</option>
+                      <option>Payment Related</option>
+                      <option>Shipping &amp; Delivery</option>
+                      <option>Return &amp; Replacement</option>
+                      <option>General Enquiry</option>
+                    </select>
+                    <label for="cfType">Enquiry Type *</label>
+                  </div>
+
+                  <div class="form-group cf-full">
+                    <input
+                      type="text"
+                      id="cfOrder"
+                      name="order_id"
+                      placeholder=" "
+                    />
+                    <label for="cfOrder">Order ID (Optional)</label>
+                  </div>
+
+                  <div class="form-group cf-full">
+                    <textarea
+                      id="cfMsg"
+                      name="message"
+                      placeholder=" "
+                      required
+                    ></textarea>
+                    <label for="cfMsg">Your Message *</label>
+                  </div>
+                </div>
+
+                <div class="submit-grp text-left cf-submit">
+                  <button type="submit" class="btn btn-black">
+                    Send Enquiry
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M4 12h16M14 6l6 6-6 6"></path>
+                    </svg>
+                  </button>
+                  <p class="cf-note">
+                    Your information will be handled according to our
+                    <a href="javascript:void(0)">Privacy Policy</a>.
+                  </p>
+                </div>
+              </form>
+            </div>
+
+            <!-- ========== RIGHT SIDE ========== -->
+            <div class="cf-side">
+              <aside class="cf-info">
+                <h4 class="cf-info-title">Contact Details</h4>
+
+                <ul class="cf-list">
+                  <li>
+                    <span class="cf-ico"
+                      ><i class="fa-solid fa-phone"></i
+                    ></span>
+                    <div>
+                      <small>Phone</small>
+                      <a href="tel:+91XXXXXXXXXX">+91 XXXXX XXXXX</a>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="cf-ico"
+                      ><i class="fa-solid fa-envelope"></i
+                    ></span>
+                    <div>
+                      <small>Email</small>
+                      <a href="mailto:support@example.com"
+                        >support@example.com</a
+                      >
+                    </div>
+                  </li>
+                  <li>
+                    <span class="cf-ico"
+                      ><i class="fa-brands fa-whatsapp"></i
+                    ></span>
+                    <div>
+                      <small>WhatsApp Support</small>
+                      <a
+                        href="https://wa.me/91XXXXXXXXXX"
+                        target="_blank"
+                        rel="noopener"
+                        >Chat with Us</a
+                      >
+                    </div>
+                  </li>
+                  <li>
+                    <span class="cf-ico"
+                      ><i class="fa-solid fa-clock"></i
+                    ></span>
+                    <div>
+                      <small>Support Availability</small>
+                      <span>Mon – Sat, 10 AM – 7 PM</span>
+                    </div>
+                  </li>
+                </ul>
+              </aside>
+
+              <div class="cf-follow">
+                <h4>Follow our latest edits</h4>
+                <ul class="cf-social">
+                  <li>
+                    <a href="javascript:void(0)" aria-label="Instagram"
+                      ><i class="fa-brands fa-instagram"></i
+                    ></a>
+                  </li>
+                  <li>
+                    <a href="javascript:void(0)" aria-label="Facebook"
+                      ><i class="fa-brands fa-facebook-f"></i
+                    ></a>
+                  </li>
+                  <li>
+                    <a href="javascript:void(0)" aria-label="Pinterest"
+                      ><i class="fa-brands fa-pinterest-p"></i
+                    ></a>
+                  </li>
+                </ul>
               </div>
-            </li>
-            <li>
-              <div class="help-ico">
-                <i
-                  class="fa-solid fa-ruler-combined"
-                  aria-hidden="true"
-                ></i>
-              </div>
-              <div>
-                <h4>Size &amp; Tailoring Guidance</h4>
-                <p>
-                  Share your measurements and we will help you get your
-                  unstitched set tailored to the right fit.
-                </p>
-              </div>
-            </li>
-            <li>
-              <div class="help-ico">
-                <i class="fa-solid fa-box-open" aria-hidden="true"></i>
-              </div>
-              <div>
-                <h4>Order Support</h4>
-                <p>
-                  Tracking, delivery or payment questions, we will sort them
-                  out for you.
-                </p>
-              </div>
-            </li>
-            <li>
-              <div class="help-ico">
-                <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
-              </div>
-              <div>
-                <h4>Returns &amp; Exchange</h4>
-                <p>
-                  We will guide you through each step of a return or an
-                  exchange.
-                </p>
-              </div>
-            </li>
-          </ol>
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
-  </section>
+      </section>
 
-  <section class="contact-secD texture" id="storeLocation">
-    <div class="container">
-      <div class="heading">
-        <span>Visit Us</span>
-        <h3>See Orizaa <span>in Person</span></h3>
-        <p>
-          Prefer to see the fabric and embroidery up close? Come and meet
-          our team.
-        </p>
-      </div>
+      <section class="contact-secC">
+        <div class="container">
+          <div class="hp-grid">
+            <div class="hp-left">
+              <div class="heading">
+                <span>Customer Support</span>
+                <h3>We're Here for <span>Every Little Query.</span></h3>
+                <p>
+                  From choosing the right accessory to tracking your order,
+                  we're here to make your Goolie experience simple.
+                </p>
+              </div>
+            </div>
 
-      <div class="loc-stage">
-        <div class="loc-map">
-          <iframe
-            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3558.915543145934!2d80.95560656105953!3d26.87442427657284!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x399bfd6593d3971f%3A0x4058a2501c5449b3!2sGole%20Market%2C%20Mahanagar%2C%20Lucknow%2C%20Uttar%20Pradesh%20226006!5e0!3m2!1sen!2sin!4v1795517759180!5m2!1sen!2sin"
-            width="600"
-            height="450"
-            style="border: 0"
-            allowfullscreen=""
-            loading="lazy"
-            referrerpolicy="strict-origin-when-cross-origin"
-          ></iframe>
+            <ul class="hp-list">
+              <li>
+                <a
+                  href="#contact-form"
+                  class="hp-row"
+                  data-type="Product Compatibility"
+                >
+                  <span class="hp-ico"
+                    ><i class="fa-solid fa-mobile-screen-button"></i
+                  ></span>
+                  <span class="hp-info">
+                    <h4>Product &amp; Compatibility Help</h4>
+                    <p>
+                      Need help finding the right cover or accessory for your
+                      phone model?
+                    </p>
+                  </span>
+                  <span class="hp-go">
+                    Get Product Help
+                    <i class="fa-solid fa-arrow-right"></i>
+                  </span>
+                </a>
+              </li>
+
+              <li>
+                <a href="#contact-form" class="hp-row" data-type="Order Status">
+                  <span class="hp-ico"
+                    ><i class="fa-solid fa-truck-fast"></i
+                  ></span>
+                  <span class="hp-info">
+                    <h4>Order &amp; Delivery Support</h4>
+                    <p>
+                      Questions about order confirmation, shipping or delivery
+                      updates?
+                    </p>
+                  </span>
+                  <span class="hp-go">
+                    Get Order Help
+                    <i class="fa-solid fa-arrow-right"></i>
+                  </span>
+                </a>
+              </li>
+
+              <li>
+                <a
+                  href="#contact-form"
+                  class="hp-row"
+                  data-type="Return &amp; Replacement"
+                >
+                  <span class="hp-ico"
+                    ><i class="fa-solid fa-rotate-left"></i
+                  ></span>
+                  <span class="hp-info">
+                    <h4>Returns &amp; Replacements</h4>
+                    <p>
+                      Need assistance with an eligible return, replacement or
+                      damaged product?
+                    </p>
+                  </span>
+                  <span class="hp-go">
+                    Get Return Help
+                    <i class="fa-solid fa-arrow-right"></i>
+                  </span>
+                </a>
+              </li>
+
+              <li>
+                <a
+                  href="#contact-form"
+                  class="hp-row"
+                  data-type="Payment Related"
+                >
+                  <span class="hp-ico"
+                    ><i class="fa-solid fa-credit-card"></i
+                  ></span>
+                  <span class="hp-info">
+                    <h4>Payment &amp; Checkout Help</h4>
+                    <p>
+                      Facing an issue while placing an order or completing
+                      payment?
+                    </p>
+                  </span>
+                  <span class="hp-go">
+                    Get Payment Help
+                    <i class="fa-solid fa-arrow-right"></i>
+                  </span>
+                </a>
+              </li>
+            </ul>
+          </div>
         </div>
+      </section>
 
-        <div class="loc-card">
-          <small class="loc-tag">Flagship Store</small>
-          <h4>Orizaa in Style, Mahanagar</h4>
+      <section class="contact-secD">
+        <div class="container">
+          <div class="sc-grid">
+            <div class="sc-pic">
+              <div class="sc-arch">
+                <img
+                  src="{{ asset('assets/images/home/contact.jpg') }}"
+                  alt="Stay connected with Goolie"
+                  loading="lazy"
+                />
+              </div>
+            </div>
 
-          <ul class="loc-meta">
-            <li>
-              <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
-              <div>
-                <b>Address</b>
+            <div class="sc-right">
+              <div class="heading">
+                <span>Follow Our Journey</span>
+                <h3>Stay Connected <br /><span>with Goolie.</span></h3>
                 <p>
-                  New Gole Market, Mahanagar, Lucknow, Uttar Pradesh, India
-                  – 226006
+                  Discover new arrivals, explore our latest products and stay
+                  updated with everything happening at Goolie.
                 </p>
               </div>
-            </li>
-            <li>
-              <i class="fa-regular fa-clock" aria-hidden="true"></i>
-              <div>
-                <b>Visiting Hours</b>
-                <p>
-                  Mon – Sat: 10:30 AM – 8:30 PM<br />Sunday: 11:00 AM – 7:00
-                  PM
-                </p>
-              </div>
-            </li>
-            <li>
-              <i class="fa-solid fa-phone" aria-hidden="true"></i>
-              <div>
-                <b>Before You Visit</b>
-                <p>
-                  Call or WhatsApp us on +91 99116 45425 first, so we can
-                  keep your favourites ready.
-                </p>
-              </div>
-            </li>
-          </ul>
 
-          <a
-            href="https://www.google.com/maps/dir/?api=1&destination=New+Gole+Market,+Mahanagar,+Lucknow+226006"
-            class="btn btn-primary"
-            target="_blank"
-            rel="noopener"
-          >
-            Get Directions
-            <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
-          </a>
+              <ul class="sc-social">
+                <li>
+                  <a href="javascript:void(0)" target="_blank" rel="noopener">
+                    <span class="sc-ico"
+                      ><i class="fa-brands fa-instagram"></i
+                    ></span>
+                    <span class="sc-name">Instagram</span>
+                    <i class="sc-go fa-solid fa-arrow-up-right"></i>
+                  </a>
+                </li>
+                <li>
+                  <a href="javascript:void(0)" target="_blank" rel="noopener">
+                    <span class="sc-ico"
+                      ><i class="fa-brands fa-facebook-f"></i
+                    ></span>
+                    <span class="sc-name">Facebook</span>
+                    <i class="sc-go fa-solid fa-arrow-up-right"></i>
+                  </a>
+                </li>
+                <li>
+                  <a href="javascript:void(0)" target="_blank" rel="noopener">
+                    <span class="sc-ico"
+                      ><i class="fa-brands fa-youtube"></i
+                    ></span>
+                    <span class="sc-name">YouTube</span>
+                    <i class="sc-go fa-solid fa-arrow-up-right"></i>
+                  </a>
+                </li>
+                <li>
+                  <a href="javascript:void(0)" target="_blank" rel="noopener">
+                    <span class="sc-ico"
+                      ><i class="fa-brands fa-x-twitter"></i
+                    ></span>
+                    <span class="sc-name">X</span>
+                    <i class="sc-go fa-solid fa-arrow-up-right"></i>
+                  </a>
+                </li>
+                <li>
+                  <a href="javascript:void(0)" target="_blank" rel="noopener">
+                    <span class="sc-ico"
+                      ><i class="fa-brands fa-pinterest-p"></i
+                    ></span>
+                    <span class="sc-name">Pinterest</span>
+                    <i class="sc-go fa-solid fa-arrow-up-right"></i>
+                  </a>
+                </li>
+                <li>
+                  <a href="javascript:void(0)" target="_blank" rel="noopener">
+                    <span class="sc-ico"
+                      ><i class="fa-brands fa-linkedin-in"></i
+                    ></span>
+                    <span class="sc-name">LinkedIn</span>
+                    <i class="sc-go fa-solid fa-arrow-up-right"></i>
+                  </a>
+                </li>
+              </ul>
+
+              <div class="sc-foot">
+                <a href="#contact-form" class="btn btn-black">Contact Us</a>
+                <a href="shop.html" class="btn btn-outline-black"
+                  >Explore Collection</a
+                >
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
-  </section>
+      </section>
 
-  <section class="contact-secE">
-    <div class="container">
-      <div class="faq-grid">
-        <div class="faq-intro">
+      <section class="contact-secE">
+        <div class="container">
           <div class="heading">
-            <span>Quick Answers</span>
-            <h3>Before You <span>Write to Us</span></h3>
-            <p>The questions we hear most often, answered in one place.</p>
+            <span>Find Us</span>
+            <h3>
+              We'd Love to Connect <br />
+              <span>in Person.</span>
+            </h3>
+            <p>Looking to visit us? Find our location and get directions.</p>
           </div>
 
-          <div class="faq-help">
-            <p>Did not find your answer? Talk to our team directly.</p>
-            <a href="tel:+919911645425" class="btn btn-outline-black">
-              <i class="fa-solid fa-phone" aria-hidden="true"></i> Call Us
-              Now
-            </a>
+          <div class="vu-wrap">
+            <div class="vu-grid">
+              <!-- ========== ADDRESS CARD ========== -->
+              <div class="vu-card">
+                <ul class="vu-list">
+                  <li>
+                    <span class="vu-ico"
+                      ><i class="fa-solid fa-store"></i
+                    ></span>
+                    <div>
+                      <small>Showroom</small>
+                      <strong>Showroom Name</strong>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="vu-ico"
+                      ><i class="fa-solid fa-location-dot"></i
+                    ></span>
+                    <div>
+                      <small>Address</small>
+                      <span>Complete address, City, State – PIN Code</span>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="vu-ico"
+                      ><i class="fa-solid fa-clock"></i
+                    ></span>
+                    <div>
+                      <small>Visiting Hours</small>
+                      <span>Days, 00 AM – 00 PM</span>
+                    </div>
+                  </li>
+                  <li>
+                    <span class="vu-ico"
+                      ><i class="fa-solid fa-phone"></i
+                    ></span>
+                    <div>
+                      <small>Contact Number</small>
+                      <a href="tel:+91XXXXXXXXXX">+91 XXXXX XXXXX</a>
+                    </div>
+                  </li>
+                </ul>
+
+                <div class="vu-foot">
+                  <a
+                    href="https://www.google.com/maps/dir/?api=1&destination=New+Delhi+India"
+                    target="_blank"
+                    rel="noopener"
+                    class="btn btn-black"
+                  >
+                    Get Directions
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M4 12h16M14 6l6 6-6 6"></path>
+                    </svg>
+                  </a>
+                </div>
+              </div>
+
+              <!-- ========== GOOGLE MAP ========== -->
+              <div class="vu-map">
+                <iframe
+                  src="https://www.google.com/maps?q=New+Delhi+India&output=embed"
+                  title="Goolie location"
+                  loading="lazy"
+                  allowfullscreen
+                  referrerpolicy="no-referrer-when-downgrade"
+                ></iframe>
+              </div>
+            </div>
           </div>
         </div>
+      </section>
 
-        <div class="accordion-wrapper">
-          <div class="accordion-item">
-            <button type="button" class="accordion-header">
-              <h4>How soon will I hear back?</h4>
-              <span class="accordion-icon">+</span>
-            </button>
-            <div class="accordion-content">
-              <p>
-                We usually reply within one business day. For quicker help,
-                you can call or message us on WhatsApp.
-              </p>
+      <section class="contact-secF">
+        <div class="container">
+          <div class="fq-grid">
+            <!-- ========== LEFT ========== -->
+            <div class="fq-left">
+              <div class="heading">
+                <span>Quick Answers</span>
+                <h3>
+                  Have a Question?<br />
+                  <span>We Have Answers.</span>
+                </h3>
+                <p>
+                  Find answers to some common questions about shopping and
+                  getting support from Goolie.
+                </p>
+              </div>
+
+              <div class="fq-help">
+                <h4>Still need help?</h4>
+                <p>Our support team is here to help with your questions.</p>
+                <a href="#contact-form" class="btn btn-black"
+                  >Contact Our Team</a
+                >
+              </div>
             </div>
-          </div>
 
-          <div class="accordion-item">
-            <button type="button" class="accordion-header">
-              <h4>Can you help me with sizing and tailoring?</h4>
-              <span class="accordion-icon">+</span>
-            </button>
-            <div class="accordion-content">
-              <p>
-                Yes. Share your measurements and the style you like, and our
-                team will guide you on getting your unstitched set tailored
-                to the right fit.
-              </p>
-            </div>
-          </div>
+            <!-- ========== RIGHT : ACCORDION ========== -->
+            <div class="accordion-wrapper fq-list">
+              <div class="accordion-item fq-item">
+                <div class="accordion-header fq-head">
+                  <h4>How can I contact Goolie's customer support?</h4>
+                  <span class="accordion-icon">+</span>
+                </div>
+                <div class="accordion-content fq-body">
+                  <p>
+                    You can reach our support team through the Contact page.
+                    Support email, phone number and timings will be added here
+                    once confirmed.
+                  </p>
+                </div>
+              </div>
 
-          <div class="accordion-item">
-            <button type="button" class="accordion-header">
-              <h4>Can I check if a set is available?</h4>
-              <span class="accordion-icon">+</span>
-            </button>
-            <div class="accordion-content">
-              <p>
-                Of course. Send us the product name or link and we will
-                confirm availability for you.
-              </p>
-            </div>
-          </div>
+              <div class="accordion-item fq-item">
+                <div class="accordion-header fq-head">
+                  <h4>
+                    How can I check whether a product is compatible with my
+                    phone?
+                  </h4>
+                  <span class="accordion-icon">+</span>
+                </div>
+                <div class="accordion-content fq-body">
+                  <p>
+                    Use the Find Accessories for Your Device section on the
+                    homepage. Choose your phone brand and model, and you will
+                    see covers made for your exact device.
+                  </p>
+                </div>
+              </div>
 
-          <div class="accordion-item">
-            <button type="button" class="accordion-header">
-              <h4>I need help with an existing order. What should I do?</h4>
-              <span class="accordion-icon">+</span>
-            </button>
-            <div class="accordion-content">
-              <p>
-                Please contact us with your order details and our team will
-                check it for you.
-              </p>
-            </div>
-          </div>
+              <div class="accordion-item fq-item">
+                <div class="accordion-header fq-head">
+                  <h4>How can I track my order?</h4>
+                  <span class="accordion-icon">+</span>
+                </div>
+                <div class="accordion-content fq-body">
+                  <p>
+                    Once your order is shipped, you will receive tracking
+                    details. You can also check the status anytime from the My
+                    Orders section of your account.
+                  </p>
+                </div>
+              </div>
 
-          <div class="accordion-item">
-            <button type="button" class="accordion-header">
-              <h4>Can I visit and see the collection in person?</h4>
-              <span class="accordion-icon">+</span>
-            </button>
-            <div class="accordion-content">
-              <p>
-                Yes, you are welcome at our New Gole Market, Mahanagar
-                store. Please call or WhatsApp us before visiting so we can
-                be ready for you.
-              </p>
+              <div class="accordion-item fq-item">
+                <div class="accordion-header fq-head">
+                  <h4>How can I request a return or replacement?</h4>
+                  <span class="accordion-icon">+</span>
+                </div>
+                <div class="accordion-content fq-body">
+                  <p>
+                    Return and replacement terms, including the time window and
+                    conditions, will be listed here. Final policy to be
+                    confirmed with the client.
+                  </p>
+                </div>
+              </div>
+
+              <div class="accordion-item fq-item">
+                <div class="accordion-header fq-head">
+                  <h4>What payment methods are available?</h4>
+                  <span class="accordion-icon">+</span>
+                </div>
+                <div class="accordion-content fq-body">
+                  <p>
+                    Payment methods accepted on the store will be listed here.
+                    Final details to be confirmed with the client.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    </div>
-  </section>
+      </section>
 
-  <section class="contact-secF">
-    <div class="container">
-      <div class="cta-box">
-        <div class="heading">
-          <span>Still Have a Question?</span>
-          <h3>We Would Love to <br />Hear from You</h3>
-          <p>
-            Talk to us and let us help you find an unstitched set you will
-            love wearing.
-          </p>
+      <section class="comman-cta">
+        <div class="container">
+          <div class="cta-box">
+            <div class="heading">
+              <span>Still Need Help?</span>
+              <h3>We Would Love to <br /><span>Hear from You</span></h3>
+              <p>Our support team is here to help with your questions.</p>
+            </div>
+
+            <div class="cta-btns">
+              <a href="contact.html#contact-form" class="btn btn-white">
+                <i class="fa-solid fa-headset" aria-hidden="true"></i>
+                Contact Our Team
+              </a>
+              <a href="shop.html" class="btn btn-outline-white">
+                <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
+                Explore Collection
+              </a>
+            </div>
+
+            <ul class="cta-points">
+              <li>Product &amp; compatibility help</li>
+              <li>Order &amp; delivery support</li>
+              <li>Returns &amp; replacements</li>
+            </ul>
+          </div>
         </div>
-
-        <div class="cta-btns">
-          <a
-            href="https://wa.me/919911645425"
-            class="btn btn-white"
-            target="_blank"
-            rel="noopener"
-          >
-            <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
-            WhatsApp Us
-          </a>
-          <a href="tel:+919911645425" class="btn btn-outline-white">
-            <i class="fa-solid fa-phone" aria-hidden="true"></i> Call Us
-          </a>
-        </div>
-
-        <ul class="cta-points">
-          <li>Reply within one business day</li>
-          <li>Free styling advice</li>
-          <li>Easy tailoring help</li>
-        </ul>
-      </div>
-    </div>
-  </section>
+      </section>
+   
 
 @endsection
+
+@push('scripts')
+ <script>
+      $(window).on("load", function () {
+        setInterval(function () {
+          $("header").addClass("header-fixed");
+        }, 100);
+      });
+    </script>
+@endpush

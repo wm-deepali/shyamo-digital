@@ -1,700 +1,1026 @@
 @extends('layouts.app')
-@section('title', 'Checkout | Orizaa in Style')
+@section('title', 'Checkout | Mobile Accessories & Mobile Covers')
 
 @push('styles')
   <link rel="stylesheet" href="{{ asset('assets/sass/checkout/checkout.css') }}">
 @endpush
 
-@php
-  $items = $cart->items->filter(fn($i) => $i->product)->values();
-  $isGuest = !$customer;
-  $selectedId = $defaultAddress?->id ?? $addresses->first()?->id;
-  $prefillEmail = $customer?->email ?? $defaultAddress?->email ?? '';
-  $prefillPhone = $customer?->mobile ?? $defaultAddress?->phone ?? '';
-  $types = [
-    'home' => ['Home', 'fa-house'],
-    'office' => ['Work', 'fa-briefcase'],
-    'other' => ['Other', 'fa-location-dot'],
-  ];
-@endphp
 
 @section('content')
 
-  <section class="checkout-secA">
-    <div class="container">
-      <div class="co-top">
-        <ol class="co-steps" aria-label="Checkout progress">
-          <li class="step is-done">
-            <a href="{{ route('cart') }}" class="step-link">
-              <span class="step-icon"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
-              <span class="step-label">Bag</span>
+
+      <section class="checkout-secA">
+        <div class="container">
+          <!-- TOP : STEPPER -->
+          <div class="co-top">
+            <ol class="co-steps" aria-label="Checkout progress">
+              <li class="step is-done">
+                <a href="cart.html" class="step-link">
+                  <span class="step-icon"
+                    ><i class="fa-solid fa-check" aria-hidden="true"></i
+                  ></span>
+                  <span class="step-label">Bag</span>
+                </a>
+              </li>
+              <li class="step is-active" aria-current="step">
+                <span class="step-icon"
+                  ><i class="fa-solid fa-location-dot" aria-hidden="true"></i
+                ></span>
+                <span class="step-label">Address</span>
+              </li>
+              <li class="step">
+                <span class="step-icon"
+                  ><i class="fa-solid fa-credit-card" aria-hidden="true"></i
+                ></span>
+                <span class="step-label">Payment</span>
+              </li>
+            </ol>
+            <span class="secure-tag">
+              <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+              Secure Payments
+            </span>
+          </div>
+
+          <!-- HEAD -->
+          <div class="co-head">
+            <a href="cart.html" class="back-link">
+              <i class="fa-solid fa-arrow-left-long" aria-hidden="true"></i>
+              Back to bag
             </a>
-          </li>
-          <li class="step is-active" aria-current="step">
-            <span class="step-icon"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></span>
-            <span class="step-label">Address</span>
-          </li>
-          <li class="step">
-            <span class="step-icon"><i class="fa-solid fa-credit-card" aria-hidden="true"></i></span>
-            <span class="step-label">Payment</span>
-          </li>
-        </ol>
-        <span class="secure-tag"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> 100% Secure Checkout</span>
-      </div>
-
-      <div class="co-head">
-        <span class="eyebrow">Almost There</span>
-        <h1>Delivery Details</h1>
-        <a href="{{ route('cart') }}" class="back-link">
-          <i class="fa-solid fa-arrow-left-long" aria-hidden="true"></i> Back to bag
-        </a>
-      </div>
-
-      <form class="co-layout form" action="{{ route('payment') }}" method="get" novalidate>
-        <div class="co-main">
-
-          <!-- 1. Your details -->
-          <section class="co-block">
-            <div class="co-row">
-              <h2 class="co-title"><span class="num">1</span> Your details</h2>
-              @if ($isGuest)
-                <p class="co-aside">
-                  Already a member?
-                  <a href="{{ route('user.login', ['redirect' => route('checkout')]) }}">Sign in</a>
-                </p>
-              @endif
+            <div class="heading">
+              <span>Almost There</span>
+              <h3>Delivery <span>Details</span></h3>
+              <p>
+                Tell us where to send your bulk order. A GST invoice comes with
+                every order.
+              </p>
             </div>
-            <div class="fields">
-              <div class="form-group s-6">
-                <input type="email" id="cEmail" name="email" value="{{ $prefillEmail }}" placeholder=" " autocomplete="email" />
-                <label for="cEmail">Email address</label>
-              </div>
-              <div class="form-group has-prefix s-6">
-                <span class="prefix">+91</span>
-                <input type="tel" id="cPhone" name="phone" value="{{ $prefillPhone }}" placeholder=" " inputmode="numeric"
-                  maxlength="10" autocomplete="tel-national" />
-                <label for="cPhone">Mobile number</label>
-              </div>
-            </div>
-            <label class="check">
-              <input type="checkbox" name="updates" checked />
-              <span>Send my order updates on WhatsApp and email</span>
-            </label>
-          </section>
+          </div>
 
-          <!-- 2. Address -->
-          <section class="co-block">
-            <div class="co-row">
-              <h2 class="co-title"><span class="num">2</span> Where should we send it?</h2>
-              @if ($addresses->isNotEmpty())
-                <p class="co-aside">{{ $addresses->count() }} saved {{ Str::plural('address', $addresses->count()) }}</p>
-              @endif
-            </div>
+          <form
+            class="co-layout form"
+            action="/checkout/payment"
+            method="post"
+            novalidate
+          >
+            <div class="co-main">
+              <!-- 1. BUSINESS DETAILS -->
+              <section class="co-block">
+                <div class="co-row">
+                  <h4 class="co-title">
+                    <span class="num">1</span> Your details
+                  </h4>
+                  <p class="co-aside">
+                    Already a member?
+                    <a href="/login?next=/checkout">Sign in</a>
+                  </p>
+                </div>
 
-            <div class="addr-list" role="radiogroup" aria-label="Choose a delivery address">
-
-              @foreach ($addresses as $a)
-                @php
-                  $type = array_key_exists($a->address_type, $types) ? $a->address_type : 'home';
-                  [$typeLabel, $typeIcon] = $types[$type];
-                @endphp
-                <div class="addr-card">
-                  <input type="radio" name="address" id="addr{{ $a->id }}" class="addr-radio" value="{{ $a->id }}"
-                    data-pin="{{ $a->pincode }}" @checked($selectedId === $a->id) />
-                  <label for="addr{{ $a->id }}" class="addr-body">
-                    <span class="addr-ico" aria-hidden="true"><i class="fa-solid {{ $typeIcon }}"></i></span>
-                    <span class="addr-info">
-                      <span class="addr-top">
-                        <strong>{{ $a->name }}</strong>
-                        <span class="tag">{{ $typeLabel }}</span>
-                        @if ($a->is_default)
-                          <span class="tag tag-default">Default</span>
-                        @endif
-                      </span>
-                      <span class="addr-line">{{ $a->address_line_1 }}{{ $a->address_line_2 ? ', ' . $a->address_line_2 : '' }}</span>
-                      <span class="addr-line">{{ $a->city?->name }}{{ $a->city && $a->state ? ', ' : '' }}{{ $a->state?->name }} - {{ $a->pincode }}</span>
-                      <span class="addr-phone"><i class="fa-solid fa-phone" aria-hidden="true"></i> +91 {{ $a->phone }}</span>
-                    </span>
-                    <span class="radio-dot" aria-hidden="true"></span>
-                  </label>
-
-                  <input type="checkbox" id="edit{{ $a->id }}" class="edit-toggle" />
-                  <label for="edit{{ $a->id }}" class="addr-edit"><i class="fa-solid fa-pen" aria-hidden="true"></i> Edit address</label>
-
-                  <div class="addr-form" data-city-list="cl-{{ $a->id }}" data-email="{{ $a->email }}">
-                    <h3>Edit address</h3>
-                    <div class="fields">
-                      <div class="form-group s-6">
-                        <input type="text" id="a{{ $a->id }}Name" data-f="name" value="{{ $a->name }}" placeholder=" " autocomplete="name" />
-                        <label for="a{{ $a->id }}Name">Full name</label>
-                      </div>
-                      <div class="form-group has-prefix s-6">
-                        <span class="prefix">+91</span>
-                        <input type="tel" id="a{{ $a->id }}Phone" data-f="phone" value="{{ $a->phone }}" placeholder=" "
-                          inputmode="numeric" maxlength="10" autocomplete="tel-national" />
-                        <label for="a{{ $a->id }}Phone">Phone number</label>
-                      </div>
-                      <div class="form-group s-4">
-                        <input type="text" id="a{{ $a->id }}Pin" data-f="pin" value="{{ $a->pincode }}" placeholder=" "
-                          inputmode="numeric" maxlength="6" autocomplete="postal-code" />
-                        <label for="a{{ $a->id }}Pin">PIN code</label>
-                      </div>
-                      <div class="form-group s-4">
-                        <input type="text" id="a{{ $a->id }}City" data-f="city" value="{{ $a->city?->name }}" placeholder=" "
-                          list="cl-{{ $a->id }}" autocomplete="off" />
-                        <label for="a{{ $a->id }}City">City</label>
-                        <datalist id="cl-{{ $a->id }}"></datalist>
-                      </div>
-                      <div class="form-group s-4">
-                        <input type="text" id="a{{ $a->id }}State" data-f="state" value="{{ $a->state?->name }}" placeholder=" "
-                          list="stateList" autocomplete="off" />
-                        <label for="a{{ $a->id }}State">State</label>
-                      </div>
-                      <div class="form-group s-5">
-                        <input type="text" id="a{{ $a->id }}House" data-f="house" value="{{ $a->address_line_1 }}" placeholder=" "
-                          autocomplete="address-line1" />
-                        <label for="a{{ $a->id }}House">House / Flat no.</label>
-                      </div>
-                      <div class="form-group s-7">
-                        <input type="text" id="a{{ $a->id }}Street" data-f="street" value="{{ $a->address_line_2 }}" placeholder=" "
-                          autocomplete="address-line2" />
-                        <label for="a{{ $a->id }}Street">Street / Area / Locality</label>
-                      </div>
-                      <div class="form-group s-12">
-                        <input type="text" id="a{{ $a->id }}Landmark" data-f="landmark" placeholder=" " />
-                        <label for="a{{ $a->id }}Landmark">Landmark (optional)</label>
-                      </div>
-                    </div>
-
-                    <fieldset class="type-group">
-                      <legend>Address type</legend>
-                      <div class="type-options">
-                        @foreach ($types as $tKey => [$tLabel, $tIcon])
-                          <label class="type-chip">
-                            <input type="radio" name="a{{ $a->id }}_type" data-f="type" value="{{ $tKey }}" @checked($type === $tKey) />
-                            <span><i class="fa-solid {{ $tIcon }}" aria-hidden="true"></i> {{ $tLabel }}</span>
-                          </label>
-                        @endforeach
-                      </div>
-                    </fieldset>
-
-                    <label class="check">
-                      <input type="checkbox" data-f="default" @checked($a->is_default) />
-                      <span>Keep this as my default address</span>
-                    </label>
-
-                    <div class="form-actions">
-                      <button type="button" class="btn btn-primary js-save-edit" data-id="{{ $a->id }}">Save address</button>
-                      <label for="edit{{ $a->id }}" class="btn btn-outline-primary">Cancel</label>
-                    </div>
+                <div class="fields">
+                  <div class="form-group s-6">
+                    <input
+                      type="text"
+                      id="cBusiness"
+                      name="business"
+                      placeholder=" "
+                      autocomplete="organization"
+                    />
+                    <label for="cBusiness">Shop / Business name</label>
+                  </div>
+                  <div class="form-group s-6">
+                    <input
+                      type="text"
+                      id="cName"
+                      name="name"
+                      placeholder=" "
+                      autocomplete="name"
+                    />
+                    <label for="cName">Contact person</label>
+                  </div>
+                  <div class="form-group s-6">
+                    <input
+                      type="email"
+                      id="cEmail"
+                      name="email"
+                      placeholder=" "
+                      autocomplete="email"
+                    />
+                    <label for="cEmail">Email address</label>
+                  </div>
+                  <div class="form-group has-prefix s-6">
+                    <span class="prefix">+91</span>
+                    <input
+                      type="tel"
+                      id="cPhone"
+                      name="phone"
+                      placeholder=" "
+                      inputmode="numeric"
+                      maxlength="10"
+                      autocomplete="tel-national"
+                    />
+                    <label for="cPhone">Mobile number</label>
                   </div>
                 </div>
-              @endforeach
 
-              <!-- Add new -->
-              <div class="addr-card addr-new">
-                <input type="radio" name="address" id="addrNew" class="addr-radio" value="new" @checked(!$selectedId) />
-                <label for="addrNew" class="addr-body">
-                  <span class="addr-ico" aria-hidden="true"><i class="fa-solid fa-plus"></i></span>
-                  <span class="addr-info">
-                    <span class="addr-top">
-                      <strong>{{ $addresses->isEmpty() ? 'Add your delivery address' : 'Deliver to a new address' }}</strong>
-                    </span>
-                    <span class="addr-line">Add a different name, phone number or location for this order.</span>
-                  </span>
-                  <span class="radio-dot" aria-hidden="true"></span>
+                <label class="check">
+                  <input type="checkbox" name="gst_invoice" checked />
+                  <span>I need a GST invoice for this order</span>
                 </label>
 
-                <div class="addr-form" data-city-list="cl-new">
-                  <div class="fields">
-                    <div class="form-group s-6">
-                      <input type="text" id="nName" data-f="name" placeholder=" " autocomplete="name" />
-                      <label for="nName">Full name</label>
-                    </div>
-                    <div class="form-group has-prefix s-6">
-                      <span class="prefix">+91</span>
-                      <input type="tel" id="nPhone" data-f="phone" placeholder=" " inputmode="numeric" maxlength="10"
-                        autocomplete="tel-national" />
-                      <label for="nPhone">Phone number</label>
-                    </div>
-                    <div class="form-group s-4">
-                      <input type="text" id="nPin" data-f="pin" placeholder=" " inputmode="numeric" maxlength="6"
-                        autocomplete="postal-code" />
-                      <label for="nPin">PIN code</label>
-                    </div>
-                    <div class="form-group s-4">
-                      <input type="text" id="nCity" data-f="city" placeholder=" " list="cl-new" autocomplete="off" />
-                      <label for="nCity">City</label>
-                      <datalist id="cl-new"></datalist>
-                    </div>
-                    <div class="form-group s-4">
-                      <input type="text" id="nState" data-f="state" placeholder=" " list="stateList" autocomplete="off" />
-                      <label for="nState">State</label>
-                    </div>
-                    <div class="form-group s-5">
-                      <input type="text" id="nHouse" data-f="house" placeholder=" " autocomplete="address-line1" />
-                      <label for="nHouse">House / Flat no.</label>
-                    </div>
-                    <div class="form-group s-7">
-                      <input type="text" id="nStreet" data-f="street" placeholder=" " autocomplete="address-line2" />
-                      <label for="nStreet">Street / Area / Locality</label>
-                    </div>
-                    <div class="form-group s-12">
-                      <input type="text" id="nLandmark" data-f="landmark" placeholder=" " />
-                      <label for="nLandmark">Landmark (optional)</label>
+                <div class="fields gst-fields">
+                  <div class="form-group s-6">
+                    <input
+                      type="text"
+                      id="cGst"
+                      name="gstin"
+                      placeholder=" "
+                      maxlength="15"
+                    />
+                    <label for="cGst">GSTIN</label>
+                  </div>
+                </div>
+
+                <label class="check">
+                  <input type="checkbox" name="updates" checked />
+                  <span>Send my order updates on WhatsApp and email</span>
+                </label>
+              </section>
+
+              <!-- 2. ADDRESS -->
+              <section class="co-block">
+                <div class="co-row">
+                  <h4 class="co-title">
+                    <span class="num">2</span> Where should we send it?
+                  </h4>
+                  <p class="co-aside">2 saved addresses</p>
+                </div>
+
+                <div
+                  class="addr-list"
+                  role="radiogroup"
+                  aria-label="Choose a delivery address"
+                >
+                  <!-- Address 1 -->
+                  <div class="addr-card">
+                    <input
+                      type="radio"
+                      name="address"
+                      id="addr1"
+                      class="addr-radio"
+                      value="1"
+                      checked
+                    />
+                    <label for="addr1" class="addr-body">
+                      <span class="addr-ico" aria-hidden="true"
+                        ><i class="fa-solid fa-store"></i
+                      ></span>
+                      <span class="addr-info">
+                        <span class="addr-top">
+                          <strong>Ananya Kapoor</strong>
+                          <span class="tag">Shop</span>
+                          <span class="tag tag-default">Default</span>
+                        </span>
+                        <span class="addr-line"
+                          >Kapoor Mobile Hub, Shop 12, Sadar Bazar Market</span
+                        >
+                        <span class="addr-line"
+                          >Gurugram, Haryana - 122001</span
+                        >
+                        <span class="addr-phone"
+                          ><i class="fa-solid fa-phone" aria-hidden="true"></i>
+                          +91 98111 22334</span
+                        >
+                      </span>
+                      <span class="radio-dot" aria-hidden="true"></span>
+                    </label>
+
+                    <input type="checkbox" id="edit1" class="edit-toggle" />
+                    <label for="edit1" class="addr-edit"
+                      ><i class="fa-solid fa-pen" aria-hidden="true"></i> Edit
+                      address</label
+                    >
+
+                    <div class="addr-form">
+                      <h4>Edit address</h4>
+                      <div class="fields">
+                        <div class="form-group s-6">
+                          <input
+                            type="text"
+                            id="a1Name"
+                            name="a1_name"
+                            value="Ananya Kapoor"
+                            placeholder=" "
+                            autocomplete="name"
+                          />
+                          <label for="a1Name">Full name</label>
+                        </div>
+                        <div class="form-group has-prefix s-6">
+                          <span class="prefix">+91</span>
+                          <input
+                            type="tel"
+                            id="a1Phone"
+                            name="a1_phone"
+                            value="9811122334"
+                            placeholder=" "
+                            inputmode="numeric"
+                            maxlength="10"
+                            autocomplete="tel-national"
+                          />
+                          <label for="a1Phone">Phone number</label>
+                        </div>
+                        <div class="form-group s-4">
+                          <input
+                            type="text"
+                            id="a1Pin"
+                            name="a1_pin"
+                            value="122001"
+                            placeholder=" "
+                            inputmode="numeric"
+                            maxlength="6"
+                            autocomplete="postal-code"
+                          />
+                          <label for="a1Pin">PIN code</label>
+                        </div>
+                        <div class="form-group s-4">
+                          <input
+                            type="text"
+                            id="a1City"
+                            name="a1_city"
+                            value="Gurugram"
+                            placeholder=" "
+                            autocomplete="address-level2"
+                          />
+                          <label for="a1City">City</label>
+                        </div>
+                        <div class="form-group s-4">
+                          <input
+                            type="text"
+                            id="a1State"
+                            name="a1_state"
+                            value="Haryana"
+                            placeholder=" "
+                            list="stateList"
+                            autocomplete="address-level1"
+                          />
+                          <label for="a1State">State</label>
+                        </div>
+                        <div class="form-group s-5">
+                          <input
+                            type="text"
+                            id="a1House"
+                            name="a1_house"
+                            value="Shop 12"
+                            placeholder=" "
+                            autocomplete="address-line1"
+                          />
+                          <label for="a1House">Shop / Building no.</label>
+                        </div>
+                        <div class="form-group s-7">
+                          <input
+                            type="text"
+                            id="a1Street"
+                            name="a1_street"
+                            value="Kapoor Mobile Hub, Sadar Bazar Market"
+                            placeholder=" "
+                            autocomplete="address-line2"
+                          />
+                          <label for="a1Street">Street / Area / Locality</label>
+                        </div>
+                        <div class="form-group s-12">
+                          <input
+                            type="text"
+                            id="a1Landmark"
+                            name="a1_landmark"
+                            placeholder=" "
+                          />
+                          <label for="a1Landmark">Landmark (optional)</label>
+                        </div>
+                      </div>
+
+                      <fieldset class="type-group">
+                        <legend>Address type</legend>
+                        <div class="type-options">
+                          <label class="type-chip"
+                            ><input
+                              type="radio"
+                              name="a1_type"
+                              value="shop"
+                              checked
+                            /><span
+                              ><i
+                                class="fa-solid fa-store"
+                                aria-hidden="true"
+                              ></i>
+                              Shop</span
+                            ></label
+                          >
+                          <label class="type-chip"
+                            ><input
+                              type="radio"
+                              name="a1_type"
+                              value="warehouse"
+                            /><span
+                              ><i
+                                class="fa-solid fa-warehouse"
+                                aria-hidden="true"
+                              ></i>
+                              Warehouse</span
+                            ></label
+                          >
+                          <label class="type-chip"
+                            ><input
+                              type="radio"
+                              name="a1_type"
+                              value="other"
+                            /><span
+                              ><i
+                                class="fa-solid fa-location-dot"
+                                aria-hidden="true"
+                              ></i>
+                              Other</span
+                            ></label
+                          >
+                        </div>
+                      </fieldset>
+
+                      <label class="check">
+                        <input type="checkbox" name="a1_default" checked />
+                        <span>Keep this as my default address</span>
+                      </label>
+
+                      <div class="form-actions">
+                        <button
+                          type="submit"
+                          class="btn btn-black"
+                          formaction="/checkout/address/save"
+                        >
+                          Save address
+                        </button>
+                        <label for="edit1" class="btn btn-outline-black"
+                          >Cancel</label
+                        >
+                      </div>
                     </div>
                   </div>
 
-                  <fieldset class="type-group">
-                    <legend>Address type</legend>
-                    <div class="type-options">
-                      @foreach ($types as $tKey => [$tLabel, $tIcon])
-                        <label class="type-chip">
-                          <input type="radio" name="new_type" data-f="type" value="{{ $tKey }}" @checked($tKey === 'home') />
-                          <span><i class="fa-solid {{ $tIcon }}" aria-hidden="true"></i> {{ $tLabel }}</span>
-                        </label>
-                      @endforeach
-                    </div>
-                  </fieldset>
+                  <!-- Address 2 -->
+                  <div class="addr-card">
+                    <input
+                      type="radio"
+                      name="address"
+                      id="addr2"
+                      class="addr-radio"
+                      value="2"
+                    />
+                    <label for="addr2" class="addr-body">
+                      <span class="addr-ico" aria-hidden="true"
+                        ><i class="fa-solid fa-warehouse"></i
+                      ></span>
+                      <span class="addr-info">
+                        <span class="addr-top">
+                          <strong>Ananya Kapoor</strong>
+                          <span class="tag">Warehouse</span>
+                        </span>
+                        <span class="addr-line"
+                          >Unit 8, Industrial Area Phase 2, Near Toll
+                          Plaza</span
+                        >
+                        <span class="addr-line"
+                          >Noida, Uttar Pradesh - 201301</span
+                        >
+                        <span class="addr-phone"
+                          ><i class="fa-solid fa-phone" aria-hidden="true"></i>
+                          +91 98111 22334</span
+                        >
+                      </span>
+                      <span class="radio-dot" aria-hidden="true"></span>
+                    </label>
 
-                  <div class="form-actions">
-                    <button type="button" class="btn btn-primary js-save-new">
-                      {{ $isGuest ? 'Deliver here' : 'Save & deliver here' }}
-                    </button>
-                    @if ($addresses->isNotEmpty())
-                      <label for="addr{{ $selectedId }}" class="btn btn-outline-primary">Cancel</label>
-                    @endif
+                    <input type="checkbox" id="edit2" class="edit-toggle" />
+                    <label for="edit2" class="addr-edit"
+                      ><i class="fa-solid fa-pen" aria-hidden="true"></i> Edit
+                      address</label
+                    >
+
+                    <div class="addr-form">
+                      <h4>Edit address</h4>
+                      <div class="fields">
+                        <div class="form-group s-6">
+                          <input
+                            type="text"
+                            id="a2Name"
+                            name="a2_name"
+                            value="Ananya Kapoor"
+                            placeholder=" "
+                            autocomplete="name"
+                          />
+                          <label for="a2Name">Full name</label>
+                        </div>
+                        <div class="form-group has-prefix s-6">
+                          <span class="prefix">+91</span>
+                          <input
+                            type="tel"
+                            id="a2Phone"
+                            name="a2_phone"
+                            value="9811122334"
+                            placeholder=" "
+                            inputmode="numeric"
+                            maxlength="10"
+                            autocomplete="tel-national"
+                          />
+                          <label for="a2Phone">Phone number</label>
+                        </div>
+                        <div class="form-group s-4">
+                          <input
+                            type="text"
+                            id="a2Pin"
+                            name="a2_pin"
+                            value="201301"
+                            placeholder=" "
+                            inputmode="numeric"
+                            maxlength="6"
+                            autocomplete="postal-code"
+                          />
+                          <label for="a2Pin">PIN code</label>
+                        </div>
+                        <div class="form-group s-4">
+                          <input
+                            type="text"
+                            id="a2City"
+                            name="a2_city"
+                            value="Noida"
+                            placeholder=" "
+                            autocomplete="address-level2"
+                          />
+                          <label for="a2City">City</label>
+                        </div>
+                        <div class="form-group s-4">
+                          <input
+                            type="text"
+                            id="a2State"
+                            name="a2_state"
+                            value="Uttar Pradesh"
+                            placeholder=" "
+                            list="stateList"
+                            autocomplete="address-level1"
+                          />
+                          <label for="a2State">State</label>
+                        </div>
+                        <div class="form-group s-5">
+                          <input
+                            type="text"
+                            id="a2House"
+                            name="a2_house"
+                            value="Unit 8"
+                            placeholder=" "
+                            autocomplete="address-line1"
+                          />
+                          <label for="a2House">Shop / Building no.</label>
+                        </div>
+                        <div class="form-group s-7">
+                          <input
+                            type="text"
+                            id="a2Street"
+                            name="a2_street"
+                            value="Industrial Area Phase 2"
+                            placeholder=" "
+                            autocomplete="address-line2"
+                          />
+                          <label for="a2Street">Street / Area / Locality</label>
+                        </div>
+                        <div class="form-group s-12">
+                          <input
+                            type="text"
+                            id="a2Landmark"
+                            name="a2_landmark"
+                            value="Near Toll Plaza"
+                            placeholder=" "
+                          />
+                          <label for="a2Landmark">Landmark (optional)</label>
+                        </div>
+                      </div>
+
+                      <fieldset class="type-group">
+                        <legend>Address type</legend>
+                        <div class="type-options">
+                          <label class="type-chip"
+                            ><input
+                              type="radio"
+                              name="a2_type"
+                              value="shop"
+                            /><span
+                              ><i
+                                class="fa-solid fa-store"
+                                aria-hidden="true"
+                              ></i>
+                              Shop</span
+                            ></label
+                          >
+                          <label class="type-chip"
+                            ><input
+                              type="radio"
+                              name="a2_type"
+                              value="warehouse"
+                              checked
+                            /><span
+                              ><i
+                                class="fa-solid fa-warehouse"
+                                aria-hidden="true"
+                              ></i>
+                              Warehouse</span
+                            ></label
+                          >
+                          <label class="type-chip"
+                            ><input
+                              type="radio"
+                              name="a2_type"
+                              value="other"
+                            /><span
+                              ><i
+                                class="fa-solid fa-location-dot"
+                                aria-hidden="true"
+                              ></i>
+                              Other</span
+                            ></label
+                          >
+                        </div>
+                      </fieldset>
+
+                      <label class="check">
+                        <input type="checkbox" name="a2_default" />
+                        <span>Keep this as my default address</span>
+                      </label>
+
+                      <div class="form-actions">
+                        <button
+                          type="submit"
+                          class="btn btn-black"
+                          formaction="/checkout/address/save"
+                        >
+                          Save address
+                        </button>
+                        <label for="edit2" class="btn btn-outline-black"
+                          >Cancel</label
+                        >
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Add new -->
+                  <div class="addr-card addr-new">
+                    <input
+                      type="radio"
+                      name="address"
+                      id="addrNew"
+                      class="addr-radio"
+                      value="new"
+                    />
+                    <label for="addrNew" class="addr-body">
+                      <span class="addr-ico" aria-hidden="true"
+                        ><i class="fa-solid fa-plus"></i
+                      ></span>
+                      <span class="addr-info">
+                        <span class="addr-top"
+                          ><strong>Deliver to a new address</strong></span
+                        >
+                        <span class="addr-line"
+                          >Add a different shop, warehouse or contact for this
+                          order.</span
+                        >
+                      </span>
+                      <span class="radio-dot" aria-hidden="true"></span>
+                    </label>
+
+                    <div class="addr-form">
+                      <div class="fields">
+                        <div class="form-group s-6">
+                          <input
+                            type="text"
+                            id="nName"
+                            name="new_name"
+                            placeholder=" "
+                            autocomplete="name"
+                          />
+                          <label for="nName">Full name</label>
+                        </div>
+                        <div class="form-group has-prefix s-6">
+                          <span class="prefix">+91</span>
+                          <input
+                            type="tel"
+                            id="nPhone"
+                            name="new_phone"
+                            placeholder=" "
+                            inputmode="numeric"
+                            maxlength="10"
+                            autocomplete="tel-national"
+                          />
+                          <label for="nPhone">Phone number</label>
+                        </div>
+                        <div class="form-group s-4">
+                          <input
+                            type="text"
+                            id="nPin"
+                            name="new_pin"
+                            placeholder=" "
+                            inputmode="numeric"
+                            maxlength="6"
+                            autocomplete="postal-code"
+                          />
+                          <label for="nPin">PIN code</label>
+                        </div>
+                        <div class="form-group s-4">
+                          <input
+                            type="text"
+                            id="nCity"
+                            name="new_city"
+                            placeholder=" "
+                            autocomplete="address-level2"
+                          />
+                          <label for="nCity">City</label>
+                        </div>
+                        <div class="form-group s-4">
+                          <input
+                            type="text"
+                            id="nState"
+                            name="new_state"
+                            placeholder=" "
+                            list="stateList"
+                            autocomplete="address-level1"
+                          />
+                          <label for="nState">State</label>
+                        </div>
+                        <div class="form-group s-5">
+                          <input
+                            type="text"
+                            id="nHouse"
+                            name="new_house"
+                            placeholder=" "
+                            autocomplete="address-line1"
+                          />
+                          <label for="nHouse">Shop / Building no.</label>
+                        </div>
+                        <div class="form-group s-7">
+                          <input
+                            type="text"
+                            id="nStreet"
+                            name="new_street"
+                            placeholder=" "
+                            autocomplete="address-line2"
+                          />
+                          <label for="nStreet">Street / Area / Locality</label>
+                        </div>
+                        <div class="form-group s-12">
+                          <input
+                            type="text"
+                            id="nLandmark"
+                            name="new_landmark"
+                            placeholder=" "
+                          />
+                          <label for="nLandmark">Landmark (optional)</label>
+                        </div>
+                      </div>
+
+                      <fieldset class="type-group">
+                        <legend>Address type</legend>
+                        <div class="type-options">
+                          <label class="type-chip"
+                            ><input
+                              type="radio"
+                              name="new_type"
+                              value="shop"
+                              checked
+                            /><span
+                              ><i
+                                class="fa-solid fa-store"
+                                aria-hidden="true"
+                              ></i>
+                              Shop</span
+                            ></label
+                          >
+                          <label class="type-chip"
+                            ><input
+                              type="radio"
+                              name="new_type"
+                              value="warehouse"
+                            /><span
+                              ><i
+                                class="fa-solid fa-warehouse"
+                                aria-hidden="true"
+                              ></i>
+                              Warehouse</span
+                            ></label
+                          >
+                          <label class="type-chip"
+                            ><input
+                              type="radio"
+                              name="new_type"
+                              value="other"
+                            /><span
+                              ><i
+                                class="fa-solid fa-location-dot"
+                                aria-hidden="true"
+                              ></i>
+                              Other</span
+                            ></label
+                          >
+                        </div>
+                      </fieldset>
+
+                      <label class="check">
+                        <input type="checkbox" name="new_default" />
+                        <span>Save this address for next time</span>
+                      </label>
+
+                      <div class="form-actions">
+                        <button
+                          type="submit"
+                          class="btn btn-black"
+                          formaction="/checkout/address/save"
+                        >
+                          Save &amp; deliver here
+                        </button>
+                        <label for="addr1" class="btn btn-outline-black"
+                          >Cancel</label
+                        >
+                      </div>
+                    </div>
                   </div>
                 </div>
+              </section>
+
+              <!-- 3. DELIVERY METHOD -->
+              <!-- Delivery timelines and priority charges: confirm with client before publishing -->
+              <section class="co-block">
+                <div class="co-row">
+                  <h4 class="co-title">
+                    <span class="num">3</span> How should we ship it?
+                  </h4>
+                  <p class="co-aside">
+                    Timeline is confirmed after your pincode check
+                  </p>
+                </div>
+
+                <div
+                  class="method-list"
+                  role="radiogroup"
+                  aria-label="Choose a delivery method"
+                >
+                  <label class="method">
+                    <input
+                      type="radio"
+                      name="delivery"
+                      value="standard"
+                      checked
+                    />
+                    <span class="method-body">
+                      <span class="method-ico" aria-hidden="true"
+                        ><i class="fa-solid fa-truck-fast"></i
+                      ></span>
+                      <span class="method-text">
+                        <strong>Standard Delivery</strong>
+                        <small>Packed in cartons · Tracked</small>
+                        <span class="method-price is-free">Free</span>
+                      </span>
+                      <span class="radio-dot" aria-hidden="true"></span>
+                    </span>
+                  </label>
+
+                  <label class="method">
+                    <input type="radio" name="delivery" value="priority" />
+                    <span class="method-body">
+                      <span class="method-ico" aria-hidden="true"
+                        ><i class="fa-solid fa-bolt"></i
+                      ></span>
+                      <span class="method-text">
+                        <strong>Priority Dispatch</strong>
+                        <small>Faster dispatch · Tracked</small>
+                        <span class="method-price"
+                          >Charges shown at payment</span
+                        >
+                      </span>
+                      <span class="radio-dot" aria-hidden="true"></span>
+                    </span>
+                  </label>
+                </div>
+
+                <ul class="co-trust">
+                  <li>
+                    <i class="fa-solid fa-file-invoice" aria-hidden="true"></i>
+                    GST invoice with every order
+                  </li>
+                  <li>
+                    <i class="fa-solid fa-box-open" aria-hidden="true"></i>
+                    Retail-ready cartons
+                  </li>
+                  <li>
+                    <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                    Shipped across India
+                  </li>
+                </ul>
+              </section>
+            </div>
+
+            <!-- SUMMARY -->
+            <aside class="co-summary" aria-label="Order summary">
+              <div class="sum-head">
+                <h4>Order Summary</h4>
+                <a href="cart.html">Edit bag</a>
               </div>
-            </div>
-          </section>
 
-          <!-- 3. Delivery method -->
-          <section class="co-block">
-            <div class="co-row">
-              <h2 class="co-title"><span class="num">3</span> How soon do you need it?</h2>
-              <p class="co-aside">Tailored pieces ship in 7–9 days</p>
-            </div>
+              <div class="box price-box">
+                <div class="box-head">
+                  <h5>In your bag <span>(3 items · 80 units)</span></h5>
+                </div>
 
-            <div class="method-list" role="radiogroup" aria-label="Delivery method">
-              <label class="method">
-                <input type="radio" name="delivery" value="standard" checked />
-                <span class="method-body">
-                  <span class="method-date" id="etaTile" aria-hidden="true" style="display:none">
-                    <small></small>
-                    <b></b>
-                    <em></em>
-                  </span>
-                  <span class="method-text">
-                    <strong>Standard Delivery</strong>
-                    <small id="etaText">Tracked delivery</small>
-                    @if ($summary['shipping'] > 0)
-                      <span class="method-price">₹{{ number_format($summary['shipping']) }}</span>
-                    @elseif ($summary['shipping_known'])
-                      <span class="method-price is-free">Free</span>
-                    @endif
-                  </span>
-                  <span class="radio-dot" aria-hidden="true"></span>
-                </span>
-              </label>
-            </div>
-          </section>
-        </div>
+                <ul class="mini-list">
+                  <li>
+                    <span class="mini-img">
+                      <img
+                        src="{{ asset('assets/images/home/cat1.jpg') }}"
+                        alt=""
+                        width="56"
+                        height="56"
+                        loading="lazy"
+                      />
+                      <b>50</b>
+                    </span>
+                    <span class="mini-text">
+                      <strong>Goolie 20W Fast Charger with Type-C Port</strong>
+                      <small>White · Charger Only · ₹329 / unit</small>
+                    </span>
+                    <span class="mini-price">₹16,450</span>
+                  </li>
+                  <li>
+                    <span class="mini-img">
+                      <img
+                        src="{{ asset('assets/images/home/cat4.jpg') }}"
+                        alt=""
+                        width="56"
+                        height="56"
+                        loading="lazy"
+                      />
+                      <b>20</b>
+                    </span>
+                    <span class="mini-text">
+                      <strong
+                        >Goolie USB-C Braided Fast Charging Cable, 1 m</strong
+                      >
+                      <small>USB-C · ₹249 / unit</small>
+                    </span>
+                    <span class="mini-price">₹4,980</span>
+                  </li>
+                  <li>
+                    <span class="mini-img">
+                      <img
+                        src="{{ asset('assets/images/home/cat2.jpg') }}"
+                        alt=""
+                        width="56"
+                        height="56"
+                        loading="lazy"
+                      />
+                      <b>10</b>
+                    </span>
+                    <span class="mini-text">
+                      <strong
+                        >Goolie 10000mAh Slim Power Bank with Dual
+                        Output</strong
+                      >
+                      <small>10000mAh · ₹1,299 / unit</small>
+                    </span>
+                    <span class="mini-price">₹12,990</span>
+                  </li>
+                </ul>
 
-        <!-- Summary -->
-        <aside class="co-summary" aria-label="Order summary">
-          <div class="sum-head">
-            <h4>Order Summary</h4>
-            <a href="{{ route('cart') }}">Edit bag</a>
+                <div class="coupon-applied">
+                  <span class="applied-icon"
+                    ><i class="fa-solid fa-check" aria-hidden="true"></i
+                  ></span>
+                  <div class="applied-text">
+                    <strong>GOOLIE10 applied</strong>
+                    <span>You saved ₹3,442 with this coupon</span>
+                  </div>
+                </div>
+
+                <dl class="rows">
+                  <div class="row">
+                    <dt>Total MRP</dt>
+                    <dd>₹69,920</dd>
+                  </div>
+                  <div class="row is-green">
+                    <dt>Wholesale Discount</dt>
+                    <dd>−₹35,500</dd>
+                  </div>
+                  <div class="row is-green">
+                    <dt>Coupon (GOOLIE10)</dt>
+                    <dd>−₹3,442</dd>
+                  </div>
+                  <div class="row">
+                    <dt>Shipping Fee</dt>
+                    <dd class="is-green"><del>₹149</del> Free</dd>
+                  </div>
+                  <div class="row row-total">
+                    <dt>
+                      Total Amount<small
+                        >80 units · GST invoice on every order</small
+                      >
+                    </dt>
+                    <dd>₹30,978</dd>
+                  </div>
+                </dl>
+
+                <p class="save-chip">
+                  <i class="fa-solid fa-piggy-bank" aria-hidden="true"></i> You
+                  are saving ₹38,942 on this order
+                </p>
+
+                <a href="payment.html" class="btn btn-black place-btn">
+                  Continue to Payment
+                  <i
+                    class="fa-solid fa-arrow-right-long"
+                    aria-hidden="true"
+                  ></i>
+                </a>
+                <p class="terms-note">
+                  By continuing, you agree to our
+                  <a href="javascript:void(0)">Terms</a> and
+                  <a href="javascript:void(0)">Privacy Policy</a>.
+                </p>
+
+                <ul class="pay-methods" aria-label="Accepted payment methods">
+                  <li title="Visa">
+                    <i class="fa-brands fa-cc-visa" aria-hidden="true"></i>
+                  </li>
+                  <li title="Mastercard">
+                    <i
+                      class="fa-brands fa-cc-mastercard"
+                      aria-hidden="true"
+                    ></i>
+                  </li>
+                  <li title="UPI">
+                    <i
+                      class="fa-solid fa-mobile-screen-button"
+                      aria-hidden="true"
+                    ></i>
+                  </li>
+                  <li title="Net Banking">
+                    <i
+                      class="fa-solid fa-building-columns"
+                      aria-hidden="true"
+                    ></i>
+                  </li>
+                </ul>
+              </div>
+
+              <a href="javascript:void(0)" class="co-help">
+                <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+                <span>Need a bigger quantity? <b>Talk to our team</b></span>
+                <i
+                  class="fa-solid fa-arrow-right-long go"
+                  aria-hidden="true"
+                ></i>
+              </a>
+            </aside>
+
+            <datalist id="stateList">
+              <option value="Andhra Pradesh"></option>
+              <option value="Delhi"></option>
+              <option value="Gujarat"></option>
+              <option value="Haryana"></option>
+              <option value="Karnataka"></option>
+              <option value="Kerala"></option>
+              <option value="Maharashtra"></option>
+              <option value="Punjab"></option>
+              <option value="Rajasthan"></option>
+              <option value="Tamil Nadu"></option>
+              <option value="Telangana"></option>
+              <option value="Uttar Pradesh"></option>
+              <option value="West Bengal"></option>
+            </datalist>
+          </form>
+
+          <!-- MOBILE BAR -->
+          <div class="co-bar">
+            <div class="bar-total">
+              <span>Total</span>
+              <strong>₹30,978</strong>
+            </div>
+            <a href="payment.html" class="btn btn-black">
+              Continue to Payment
+              <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
+            </a>
           </div>
-
-          <div class="box price-box">
-            <div class="box-head">
-              <h5>In your bag <span>({{ $summary['count'] }} {{ Str::plural('item', $summary['count']) }})</span></h5>
-            </div>
-
-            <ul class="mini-list">
-              @foreach ($items as $item)
-                @php
-                  $meta = collect($item->selected_attributes ?? [])->pluck('value')->filter()->implode(' · ');
-                @endphp
-                <li>
-                  <span class="mini-img">
-                    <img src="{{ $item->display_image }}" alt="{{ $item->product->name }}" width="56" height="75" loading="lazy" />
-                    <b>{{ $item->quantity }}</b>
-                  </span>
-                  <span class="mini-text">
-                    <strong>{{ $item->product->name }}</strong>
-                    @if ($meta)
-                      <small>{{ $meta }}</small>
-                    @endif
-                  </span>
-                  <span class="mini-price">₹{{ number_format($item->total) }}</span>
-                </li>
-              @endforeach
-            </ul>
-
-            <dl class="rows">
-              <div class="row">
-                <dt>Total MRP</dt>
-                <dd>₹{{ number_format($summary['total_mrp']) }}</dd>
-              </div>
-              @if ($summary['mrp_discount'] > 0)
-                <div class="row is-green">
-                  <dt>Discount on MRP</dt>
-                  <dd>−₹{{ number_format($summary['mrp_discount']) }}</dd>
-                </div>
-              @endif
-              @foreach ($summary['addons'] as $label => $amount)
-                <div class="row">
-                  <dt>{{ $label }}</dt>
-                  <dd>+₹{{ number_format($amount) }}</dd>
-                </div>
-              @endforeach
-              @if ($summary['coupon_code'] && $summary['coupon'] > 0)
-                <div class="row is-green">
-                  <dt>Coupon ({{ $summary['coupon_code'] }})</dt>
-                  <dd>−₹{{ number_format($summary['coupon']) }}</dd>
-                </div>
-              @endif
-              @if ($summary['tax'] > 0)
-                <div class="row">
-                  <dt>GST</dt>
-                  <dd>+₹{{ number_format($summary['tax'], 2) }}</dd>
-                </div>
-              @endif
-              <div class="row">
-                <dt>Shipping Fee</dt>
-                @if ($summary['shipping'] > 0)
-                  <dd>+₹{{ number_format($summary['shipping']) }}</dd>
-                @elseif (!$summary['shipping_known'])
-                  <dd>Calculated after address</dd>
-                @else
-                  <dd class="is-green">Free</dd>
-                @endif
-              </div>
-              <div class="row row-total">
-                <dt>Total Amount<small>{{ $summary['tax_inclusive'] ? 'Inclusive of all taxes' : 'Final amount payable' }}</small></dt>
-                <dd>₹{{ number_format($summary['total']) }}</dd>
-              </div>
-            </dl>
-
-            @if ($summary['saved'] > 0)
-              <p class="save-chip">
-                <i class="fa-solid fa-piggy-bank" aria-hidden="true"></i>
-                You are saving ₹{{ number_format($summary['saved']) }} on this order
-              </p>
-            @endif
-
-            <button type="button" class="btn btn-primary place-btn js-continue">
-              Continue to Payment <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
-            </button>
-            <p class="terms-note">
-              By continuing, you agree to our <a href="{{ url('/terms-conditions') }}">Terms</a> and
-              <a href="{{ route('privacy.policy') }}">Privacy Policy</a>.
-            </p>
-          </div>
-
-          <a href="https://wa.me/919911645425" target="_blank" rel="noopener" class="co-help">
-            <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
-            <span>Need help? <b>Chat with our stylists</b></span>
-            <i class="fa-solid fa-arrow-right-long go" aria-hidden="true"></i>
-          </a>
-        </aside>
-
-        <datalist id="stateList">
-          @foreach ($states as $state)
-            <option value="{{ $state->name }}" data-id="{{ $state->id }}"></option>
-          @endforeach
-        </datalist>
-      </form>
-
-      <div class="co-bar">
-        <div class="bar-total">
-          <span>Total</span>
-          <strong>₹{{ number_format($summary['total']) }}</strong>
         </div>
-        <button type="button" class="btn btn-primary js-continue">
-          Continue to Payment <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
-        </button>
-      </div>
-    </div>
-  </section>
+      </section>
+  
 
 @endsection
 
 @push('scripts')
-  <script>
-    $(function () {
-      var csrf = $('meta[name="csrf-token"]').attr("content");
-      var headers = { "X-CSRF-TOKEN": csrf, "Accept": "application/json" };
-      var U = {
-        store: "{{ route('address.store') }}",
-        update: "{{ url('/address') }}/",
-        makeDefault: "{{ route('checkout.change-default-address') }}",
-        cities: "{{ route('state.cities', '__ID__') }}",
-        pin: "{{ route('pincode.check') }}",
-        payment: "{{ route('payment') }}"
-      };
-      var GUEST_KEY = "guestAddress";
-      var IS_GUEST = @json($isGuest);
-      var DEFAULT_ID = @json($defaultAddress?->id);
-      var busy = false;
-
-      var notify = function (type, title, text) {
-        if (typeof window.showToast === "function") window.showToast(title, text || "", type);
-        else window.alert((title ? title + ": " : "") + (text || ""));
-      };
-      var failMessage = function (xhr) {
-        var j = xhr.responseJSON || {};
-        if (j.errors) return j.errors[Object.keys(j.errors)[0]][0];
-        if (j.message) return j.message;
-        if (xhr.status === 419) return "Your session expired. Please refresh the page.";
-        if (xhr.status === 429) return "Too many attempts. Please try again in a minute.";
-        return "Something went wrong. Please try again.";
-      };
-      var go = function () { window.location.href = U.payment; };
-      var F = function ($f, key) { return $f.find('[data-f="' + key + '"]'); };
-      var resolved = function (v) { return $.Deferred().resolve(v).promise(); };
-
-      /* ---------- digits only ---------- */
-      $(document).on("input", '#cPhone, [data-f="phone"], [data-f="pin"]', function () {
-        this.value = this.value.replace(/\D/g, "").slice(0, this.getAttribute("data-f") === "pin" ? 6 : 10);
+ <script>
+      $(window).on("load", function () {
+        setInterval(function () {
+          $("header").addClass("header-fixed");
+        }, 100);
       });
-
-      /* ---------- state / city lookup ---------- */
-      var cityCache = {};
-      var loadCities = function (stateId) {
-        if (!stateId) return resolved([]);
-        if (!cityCache[stateId]) {
-          cityCache[stateId] = $.getJSON(U.cities.replace("__ID__", stateId)).fail(function () { delete cityCache[stateId]; });
-        }
-        return cityCache[stateId];
-      };
-
-      var stateIdOf = function (name) {
-        var n = $.trim(name).toLowerCase(), id = null;
-        $("#stateList option").each(function () {
-          if (this.value.toLowerCase() === n) { id = $(this).data("id"); return false; }
-        });
-        return id;
-      };
-
-      var fillCities = function ($f) {
-        var $dl = $("#" + $f.data("city-list")).empty();
-        var sid = stateIdOf(F($f, "state").val());
-        $f.data("sid", sid || null);
-        if (!sid) return resolved();
-        return loadCities(sid).then(function (list) {
-          $dl.empty();
-          $.each(list, function (_, c) { $("<option>").attr("value", c.name).attr("data-id", c.id).appendTo($dl); });
-        });
-      };
-
-      var cityIdOf = function ($f, name) {
-        var n = $.trim(name).toLowerCase(), id = null;
-        $("#" + $f.data("city-list") + " option").each(function () {
-          if (this.value.toLowerCase() === n) { id = $(this).data("id"); return false; }
-        });
-        return id;
-      };
-
-      $(document).on("input change", '.addr-form [data-f="state"]', function () {
-        var $f = $(this).closest(".addr-form");
-        var sid = stateIdOf(this.value);
-        if (sid !== $f.data("sid")) F($f, "city").val("");
-        fillCities($f);
-      });
-
-      $(document).on("focus", '.addr-form [data-f="city"]', function () {
-        var $f = $(this).closest(".addr-form");
-        if (!$("#" + $f.data("city-list") + " option").length) fillCities($f);
-      });
-
-      /* ---------- delivery estimate (pincode check) ---------- */
-      var showEta = function (r) {
-        var text = "Tracked delivery";
-        var $tile = $("#etaTile").hide();
-        if (r && r.status) {
-          if (r.eta_date) {
-            text += " · Estimated by " + r.eta_date;
-            var d = new Date(r.eta_date);
-            if (!isNaN(d.getTime())) {
-              $tile.find("small").text(d.toLocaleDateString("en-IN", { weekday: "short" }));
-              $tile.find("b").text(d.getDate());
-              $tile.find("em").text(d.toLocaleDateString("en-IN", { month: "short" }));
-              $tile.show();
-            }
-          } else if (r.eta) {
-            text += " · " + r.eta;
-          }
-        }
-        $("#etaText").text(text);
-      };
-
-      var checkEta = function (pin) {
-        if (!/^\d{6}$/.test(pin || "")) return showEta(null);
-        $.getJSON(U.pin, { pincode: pin }).done(showEta).fail(function () { showEta(null); });
-      };
-
-      var selectedPin = function () {
-        var $r = $("input[name=address]:checked");
-        return $r.val() === "new" ? $("#nPin").val() : $r.data("pin");
-      };
-
-      $(document).on("change", "input[name=address]", function () { checkEta(selectedPin()); });
-      checkEta(selectedPin());
-
-      // pincode -> best-effort fill of state / city in an address form
-      $(document).on("input", '.addr-form [data-f="pin"]', function () {
-        var $f = $(this).closest(".addr-form"), pin = this.value;
-        if (!/^\d{6}$/.test(pin)) return;
-        if ($f.closest(".addr-new").length) checkEta(pin);
-        $.getJSON(U.pin, { pincode: pin }).done(function (r) {
-          if (!r.status) return;
-          if (r.state && !$.trim(F($f, "state").val()) && stateIdOf(r.state)) {
-            F($f, "state").val(r.state);
-          }
-          fillCities($f).then(function () {
-            if (r.district && !$.trim(F($f, "city").val()) && cityIdOf($f, r.district)) {
-              F($f, "city").val(r.district);
-            }
-          });
-        });
-      });
-
-      /* ---------- read + validate an address form ---------- */
-      var buildPayload = function ($f) {
-        var dfd = $.Deferred();
-        var street = $.trim(F($f, "street").val()), lm = $.trim(F($f, "landmark").val());
-        var d = {
-          name: $.trim(F($f, "name").val()),
-          phone: $.trim(F($f, "phone").val()) || $.trim($("#cPhone").val()),
-          pincode: $.trim(F($f, "pin").val()),
-          state: $.trim(F($f, "state").val()),
-          city: $.trim(F($f, "city").val()),
-          house: $.trim(F($f, "house").val()),
-          line2: [street, lm].filter(Boolean).join(", ").slice(0, 255),
-          type: $f.find('[data-f="type"]:checked').val() || "home",
-          email: $.trim($f.data("email") || $("#cEmail").val())
-        };
-
-        var err = null;
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) err = "Please enter a valid email in the Contact section.";
-        else if (!d.name) err = "Please enter your full name.";
-        else if (!/^[6-9]\d{9}$/.test(d.phone)) err = "Enter a valid 10 digit mobile number.";
-        else if (!/^\d{6}$/.test(d.pincode)) err = "Enter a valid 6 digit pincode.";
-        else if (!d.house) err = "Please enter your house / flat number.";
-        else if (!stateIdOf(d.state)) err = "Please select a state from the list.";
-        if (err) return dfd.reject(err).promise();
-
-        fillCities($f).then(function () {
-          var cid = cityIdOf($f, d.city);
-          if (!cid) return dfd.reject("Please select a city from the list.");
-          dfd.resolve({
-            name: d.name,
-            email: d.email,
-            phone: d.phone,
-            address_line_1: d.house,
-            address_line_2: d.line2,
-            state_id: stateIdOf(d.state),
-            city_id: cid,
-            pincode: d.pincode,
-            address_type: d.type
-          });
-        }, function () { dfd.reject("Could not load cities. Please try again."); });
-
-        return dfd.promise();
-      };
-
-      /* ---------- guest: keep the address in this tab until login on the payment page ---------- */
-      var guestStore = {
-        get: function () {
-          try { return JSON.parse(sessionStorage.getItem(GUEST_KEY) || "null"); } catch (e) { return null; }
-        },
-        set: function (v) { try { sessionStorage.setItem(GUEST_KEY, JSON.stringify(v)); } catch (e) { } },
-        clear: function () { try { sessionStorage.removeItem(GUEST_KEY); } catch (e) { } }
-      };
-
-      if (!IS_GUEST) {
-        guestStore.clear();
-      } else {
-        var saved = guestStore.get();
-        if (saved) {
-          var $nf = $(".addr-new .addr-form");
-          if (!$.trim($("#cEmail").val())) $("#cEmail").val(saved.email || "");
-          if (!$.trim($("#cPhone").val())) $("#cPhone").val(saved.phone || "");
-          F($nf, "name").val(saved.name || "");
-          F($nf, "phone").val(saved.phone || "");
-          F($nf, "pin").val(saved.pincode || "");
-          F($nf, "house").val(saved.address_line_1 || "");
-          F($nf, "street").val(saved.address_line_2 || "");
-          F($nf, "state").val(saved.state_name || "");
-          $nf.find('[data-f="type"][value="' + (saved.address_type || "home") + '"]').prop("checked", true);
-          fillCities($nf).then(function () { F($nf, "city").val(saved.city_name || ""); });
-          checkEta(saved.pincode);
-        }
-      }
-
-      /* ---------- actions ---------- */
-      var saveNew = function (payload) {
-        busy = true;
-        $.ajax({ url: U.store, type: "POST", dataType: "json", headers: headers, data: payload })
-          .done(function (r) { if (r.success) go(); else notify("error", "Address", r.message); })
-          .fail(function (xhr) { notify("error", "Address", failMessage(xhr)); })
-          .always(function () { busy = false; });
-      };
-
-      var newAddressFlow = function () {
-        var $nf = $(".addr-new .addr-form");
-        buildPayload($nf).done(function (p) {
-          if (!IS_GUEST) return saveNew(p);
-
-          // guest: no account yet, so only remember it; login is asked on the payment page
-          p.state_name = $.trim(F($nf, "state").val());
-          p.city_name = $.trim(F($nf, "city").val());
-          guestStore.set(p);
-          go();
-        }).fail(function (msg) { notify("error", "Checkout", msg); });
-      };
-
-      $(document).on("click", ".js-save-new", function () { if (!busy) newAddressFlow(); });
-
-      $(document).on("click", ".js-continue", function () {
-        if (busy) return;
-        var val = $("input[name=address]:checked").val();
-
-        if (!val || val === "new") return newAddressFlow();
-
-        if (parseInt(val, 10) === DEFAULT_ID) return go();
-
-        busy = true;
-        $.ajax({ url: U.makeDefault, type: "POST", dataType: "json", headers: headers, data: { address_id: val } })
-          .done(function (r) { if (r.success) go(); else notify("error", "Address", r.message); })
-          .fail(function (xhr) { notify("error", "Address", failMessage(xhr)); })
-          .always(function () { busy = false; });
-      });
-
-      $(document).on("click", ".js-save-edit", function () {
-        if (busy) return;
-        var $f = $(this).closest(".addr-form"), id = $(this).data("id");
-        buildPayload($f).done(function (p) {
-          p._method = "PUT";
-          p.is_default = F($f, "default").is(":checked") ? 1 : 0;
-          busy = true;
-          $.ajax({ url: U.update + id, type: "POST", dataType: "json", headers: headers, data: p })
-            .done(function (r) {
-              if (!r.success) return notify("error", "Address", r.message);
-              notify("success", "Address", "Address updated.");
-              setTimeout(function () { window.location.reload(); }, 500);
-            })
-            .fail(function (xhr) { notify("error", "Address", failMessage(xhr)); })
-            .always(function () { busy = false; });
-        }).fail(function (msg) { notify("error", "Checkout", msg); });
-      });
-
-      $(".co-layout").on("submit", function (e) { e.preventDefault(); });
-    });
-  </script>
+    </script>
 @endpush
