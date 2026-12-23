@@ -19,10 +19,7 @@ return new class extends Migration {
 
             $table->enum('type', [
                 'button',
-                'dropdown',
-                'image',
                 'color_swatch',
-                'radio'
             ]);
 
             $table->boolean('has_values')->default(true);

@@ -78,17 +78,15 @@ Route::middleware('maintenance.mode')->group(function () {
     Route::controller(FrontController::class)->group(function () {
         Route::get('/', 'home')->name('home');
         Route::get('/categories', 'categories')->name('categories');
-        Route::get('/category/{slug}',  'category')->name('category.show');
+        Route::get('/category/{slug}', 'category')->name('category.show');
+        Route::get('/products', 'products')->name('products');
+        Route::get('/product/{slug}', 'product')->name('product.show');
 
-        Route::view('/products', 'front-pages.products')->name('products');
-        Route::view('/product/{id}', 'front-pages.product-detail')->name('product.detail');
-        Route::view('/dashboard', 'front-pages.dashboard')->name('dashboard');
         Route::view('/about', 'front-pages.about')->name('about');
         Route::view('/blogs', 'front-pages.blogs')->name('blogs');
         Route::view('/blog/{id}', 'front-pages.blog-detail')->name('blog.detail');
         Route::view('/contact', 'front-pages.contact')->name('contact');
         Route::view('/faqs', 'front-pages.faqs')->name('faqs');
-        Route::view('/thank-you', 'front-pages.thank-you')->name('thank.you');
         Route::view('/privacy-policy', 'front-pages.privacy-policy')->name('privacy.policy');
     });
 
@@ -105,6 +103,7 @@ Route::middleware('maintenance.mode')->group(function () {
 
     // checkout routes
     Route::get('/checkout', [CheckoutController::class, 'checkout'])->name('checkout');
+    Route::post('/address/store', [CheckoutController::class, 'storeAddress'])->middleware('throttle:30,1')->name('address.store');
     Route::post('/checkout/ajax-login', [CustomerAuthController::class, 'ajaxLogin'])->middleware('throttle:10,1')->name('checkout.ajax-login');
     Route::post('/checkout/ajax-register', [CustomerAuthController::class, 'ajaxRegister'])->middleware('throttle:10,1')->name('checkout.ajax-register');
     Route::post('/checkout/track-step', [CheckoutController::class, 'trackStep'])->middleware('throttle:30,1')->name('checkout.track-step');

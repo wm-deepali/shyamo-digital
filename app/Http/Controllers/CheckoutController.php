@@ -17,14 +17,12 @@ use Illuminate\Support\Facades\DB;
 use App\Services\StockAlertService;
 use Illuminate\Support\Facades\Log;
 use App\Services\Tracking\CartTracker;
-
 use App\Traits\FinalizesOrderPayment;
 
 class CheckoutController extends Controller
 {
     use FinalizesOrderPayment;
 
-    // Inject in constructor
     public function __construct(protected StockAlertService $alertService)
     {
     }
@@ -33,11 +31,7 @@ class CheckoutController extends Controller
     {
         $customer = auth('customer')->user(); // null for guests
 
-        $cartQuery = Cart::query();
-
-        $cart = $customer
-            ? $cartQuery->where('customer_id', $customer->id)->first()
-            : $cartQuery->where('session_id', session()->getId())->whereNull('customer_id')->first();
+        $cart = $this->currentCart();
 
         if (!$cart || !$cart->items()->exists()) {
             return redirect()->route('cart')->with('error', 'Your cart is empty.');
@@ -48,14 +42,7 @@ class CheckoutController extends Controller
         $cart->refresh();
 
         // Load relations AFTER refresh(), because refresh() drops loaded relations
-        $cart->load([
-            'items.product.images',
-            'items.product.category',
-            'items.priceVariant',
-            'items.stockVariant',
-            'items.imageVariant.images',
-            'items.addons',
-        ]);
+        $this->loadCartRelations($cart);
 
         CartTracker::track('checkout_viewed', $cart, [], 30); // no duplicate on refresh
 
@@ -73,9 +60,11 @@ class CheckoutController extends Controller
 
         $codEnabled = (bool) optional(Setting::first())->cod_enabled;
 
+        $details = session('checkout_details', []);
+
         return view(
             'front-pages.checkout',
-            compact('cart', 'customer', 'addresses', 'defaultAddress', 'states', 'beginCheckoutScript', 'summary', 'codEnabled')
+            compact('cart', 'customer', 'addresses', 'defaultAddress', 'states', 'beginCheckoutScript', 'summary', 'codEnabled', 'details')
         );
     }
 
@@ -97,7 +86,7 @@ class CheckoutController extends Controller
             'state_id' => 'required|exists:states,id',
             'city_id' => ['required', Rule::exists('cities', 'id')->where('state_id', $request->state_id)],
             'pincode' => ['required', 'regex:/^\d{6}$/'],
-            'address_type' => 'nullable|in:home,office,other',
+            'address_type' => 'nullable|in:shop,warehouse,other',
         ];
     }
 
@@ -115,11 +104,57 @@ class CheckoutController extends Controller
         ];
     }
 
+    private function currentCart(): ?Cart
+    {
+        return auth('customer')->check()
+            ? Cart::where('customer_id', auth('customer')->id())->first()
+            : Cart::where('session_id', session()->getId())->whereNull('customer_id')->first();
+    }
+
+    private function loadCartRelations(Cart $cart): void
+    {
+        $cart->load([
+            'items.product.images',
+            'items.product.category',
+            'items.priceVariant',
+            'items.stockVariant',
+            'items.imageVariant.images',
+            'items.addons',
+        ]);
+    }
+
+    // Saves the address a guest typed at checkout, once they have an account
+    private function saveGuestAddress($customer): ?CustomerAddress
+    {
+        $details = session()->pull('checkout_details');
+
+        if (!$details) {
+            return null;
+        }
+
+        CustomerAddress::where('customer_id', $customer->id)->update(['is_default' => 0]);
+
+        return CustomerAddress::create(
+            collect($details)->only(['name', 'email', 'phone', 'address_line_1', 'address_line_2', 'state_id', 'city_id', 'pincode', 'address_type'])->all()
+            + ['customer_id' => $customer->id, 'country' => 'India', 'is_default' => 1]
+        );
+    }
+
     public function storeAddress(Request $request)
     {
-        $customer = auth('customer')->user();
+        $customer = auth('customer')->user(); // null for guests
 
-        $v = $request->validate($this->addressRules($request), $this->addressMessages());
+        $v = $request->validate($this->addressRules($request) + [
+            'business' => 'nullable|string|max:255',
+            'gstin' => 'nullable|string|size:15',
+        ], $this->addressMessages());
+
+        // Guest: keep in session, saved to the account after login
+        if (!$customer) {
+            session(['checkout_details' => $v]);
+
+            return response()->json(['success' => true]);
+        }
 
         DB::transaction(function () use ($customer, $v) {
             // a new address becomes the default, because GST and shipping use the default address
@@ -136,7 +171,7 @@ class CheckoutController extends Controller
                 'state_id' => $v['state_id'],
                 'city_id' => $v['city_id'],
                 'pincode' => $v['pincode'],
-                'address_type' => $v['address_type'] ?? 'home',
+                'address_type' => $v['address_type'] ?? 'shop',
                 'is_default' => 1,
             ]);
         });
@@ -164,7 +199,7 @@ class CheckoutController extends Controller
                 'state_id' => $v['state_id'],
                 'city_id' => $v['city_id'],
                 'pincode' => $v['pincode'],
-                'address_type' => $v['address_type'] ?? 'home',
+                'address_type' => $v['address_type'] ?? 'shop',
             ]);
 
             if ($request->boolean('is_default')) {
@@ -197,11 +232,7 @@ class CheckoutController extends Controller
             $address->update(['is_default' => 1]);
         });
 
-        $cart = Cart::where('customer_id', $customer->id)->first();
-
-        if ($cart) {
-            $cart->recalculateTotals();
-        }
+        Cart::where('customer_id', $customer->id)->first()?->recalculateTotals();
 
         return response()->json(['success' => true]);
     }
@@ -210,38 +241,42 @@ class CheckoutController extends Controller
     {
         $customer = auth('customer')->user();
 
-        $cart = $customer
-            ? Cart::where('customer_id', $customer->id)->first()
-            : Cart::where('session_id', session()->getId())->whereNull('customer_id')->first();
+        $cart = $this->currentCart();
 
         if (!$cart || !$cart->items()->exists()) {
             return redirect()->route('cart')->with('error', 'Your cart is empty.');
         }
 
+        // guest filled checkout, then logged in: save that address to the account
+        if ($customer) {
+            $this->saveGuestAddress($customer);
+        }
+
         $cart->recalculateTotals();
         $cart->refresh();
-        $cart->load([
-            'items.product.images',
-            'items.product.category',
-            'items.priceVariant',
-            'items.stockVariant',
-            'items.imageVariant.images',
-            'items.addons',
-        ]);
+        $this->loadCartRelations($cart);
 
-        $defaultAddress = $customer
-            ? $customer->addresses()->with(['state', 'city'])->where('is_default', 1)->first()
-            : null;
+        if ($customer) {
+            $address = $customer->addresses()->with('city')->where('is_default', 1)->first();
+            $shipTo = $address?->toArray();
+            $cityName = $address?->city?->name;
+        } else {
+            $shipTo = session('checkout_details');
+            $cityName = $shipTo ? City::find($shipTo['city_id'])?->name : null;
+        }
 
-        // a signed-in customer needs a saved address; guests carry theirs over from the checkout step
-        if ($customer && !$defaultAddress) {
+        if (!$shipTo) {
             return redirect()->route('checkout');
         }
 
         $states = State::orderBy('name')->get();
         $codEnabled = (bool) optional(Setting::first())->cod_enabled;
+        $summary = \App\Services\CartSummary::for($cart);
 
-        return view('front-pages.payment', compact('cart', 'customer', 'defaultAddress', 'states', 'codEnabled'));
+        return view(
+            'front-pages.payment',
+            compact('cart', 'customer', 'shipTo', 'cityName', 'states', 'codEnabled', 'summary')
+        );
     }
 
     public function placeOrder(Request $request)
@@ -253,7 +288,6 @@ class CheckoutController extends Controller
         ]);
 
         // COD sirf tab jab admin ne enable kiya ho (blade check bypass ho sakta hai)
-        // NOTE: agar cod_enabled kisi aur model/table mein hai to yahan wahi use karo
         if ($request->payment_method === 'cod' && !optional(Setting::first())->cod_enabled) {
             return response()->json([
                 'success' => false,
@@ -264,51 +298,44 @@ class CheckoutController extends Controller
         $billingSame = $request->boolean('billing_same', true);
 
         if (!$billingSame) {
+            // the page has text inputs for state and city, so convert them to ids
+            $state = State::where('name', trim((string) $request->bill_state))->first();
+            $city = $state
+                ? City::where('state_id', $state->id)->where('name', trim((string) $request->bill_city))->first()
+                : null;
+
+            $request->merge([
+                'bill_name' => $request->bill_business,
+                'bill_address_line_1' => $request->bill_house,
+                'bill_address_line_2' => $request->bill_street,
+                'bill_state_id' => $state?->id,
+                'bill_city_id' => $city?->id,
+                'bill_pincode' => $request->bill_pin,
+            ]);
+
             $request->validate([
                 'bill_name' => 'required|string|max:255',
                 'bill_address_line_1' => 'required|string|max:255',
                 'bill_address_line_2' => 'nullable|string|max:255',
-                'bill_state_id' => 'required|exists:states,id',
-                'bill_city_id' => ['required', Rule::exists('cities', 'id')->where('state_id', $request->bill_state_id)],
+                'bill_state_id' => 'required',
+                'bill_city_id' => 'required',
                 'bill_pincode' => ['required', 'regex:/^\d{6}$/'],
             ], [
-                'bill_name.required' => 'Please enter the billing name.',
-                'bill_address_line_1.required' => 'Please enter the billing house / flat number.',
-                'bill_state_id.required' => 'Please select the billing state.',
-                'bill_city_id.required' => 'Please select the billing city.',
+                'bill_name.required' => 'Please enter the billing shop / business name.',
+                'bill_address_line_1.required' => 'Please enter the billing building no.',
+                'bill_state_id.required' => 'Please enter a valid billing state.',
+                'bill_city_id.required' => 'Please enter a valid billing city.',
                 'bill_pincode.regex' => 'Enter a valid 6 digit billing pincode.',
             ]);
         }
 
-        $address = null;
+        $address = $this->saveGuestAddress($customer)
+            ?? CustomerAddress::where('customer_id', $customer->id)->where('is_default', 1)->first();
 
-        /* Existing Address */
-        if ($request->filled('address_id')) {
-            $address = CustomerAddress::where('customer_id', $customer->id)
-                ->find($request->address_id);
-        }
-
-        /* Create Address If Not Exists */
         if (!$address) {
-
-            $request->validate($this->addressRules($request), $this->addressMessages());
-
-            CustomerAddress::where('customer_id', $customer->id)
-                ->update(['is_default' => 0]);
-
-            $address = CustomerAddress::create([
-                'customer_id' => $customer->id,
-                'name' => $request->name,
-                'email' => $request->email,
-                'phone' => $request->phone,
-                'address_line_1' => $request->address_line_1,
-                'address_line_2' => $request->address_line_2,
-                'country' => 'India',
-                'state_id' => $request->state_id,
-                'city_id' => $request->city_id,
-                'pincode' => $request->pincode,
-                'address_type' => $request->address_type ?? 'home',
-                'is_default' => 1,
+            return response()->json([
+                'success' => false,
+                'message' => 'Please add a delivery address.',
             ]);
         }
 
@@ -331,16 +358,9 @@ class CheckoutController extends Controller
             ];
 
         /* Hamesha latest address ke hisaab se GST recalc */
-        $cart = Cart::where('customer_id', $customer->id)->first();
+        Cart::where('customer_id', $customer->id)->first()?->recalculateTotals();
 
-        if ($cart) {
-            $cart->recalculateTotals();
-        }
-
-        $cart = Cart::with([
-            'items.product',
-            'items.addons',
-        ])
+        $cart = Cart::with(['items.product', 'items.addons'])
             ->where('customer_id', $customer->id)
             ->first();
 
@@ -348,6 +368,15 @@ class CheckoutController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Cart is empty.'
+            ]);
+        }
+
+        // never charge an amount the customer has not seen
+        if (abs(\App\Services\CartSummary::for($cart)['total'] - (float) $request->expected_total) > 0.01) {
+            return response()->json([
+                'success' => false,
+                'changed' => true,
+                'message' => 'Your total has been updated. Please check it and pay again.',
             ]);
         }
 
@@ -644,26 +673,15 @@ class CheckoutController extends Controller
             session()->put($sessionKey, true);
         }
 
-        return view(
-            'front-pages.thank-you',
-            compact('order', 'purchaseScript')
-        );
+        return view('front-pages.thank-you', compact('order', 'purchaseScript'));
     }
-
 
     public function trackStep(Request $request)
     {
         $request->validate(['step' => 'required|in:login_prompt']);
 
-        $customer = auth('customer')->user();
-
-        $cart = $customer
-            ? Cart::where('customer_id', $customer->id)->first()
-            : Cart::where('session_id', session()->getId())->whereNull('customer_id')->first();
-
-        CartTracker::track($request->step, $cart, [], 30);
+        CartTracker::track($request->step, $this->currentCart(), [], 30);
 
         return response()->json(['success' => true]);
     }
-
 }

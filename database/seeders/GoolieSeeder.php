@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
-// Test data only. Safe to run again: rows are matched, not duplicated.
+// Test data only. Safe to run again: demo rows are rebuilt, not duplicated.
 class GoolieSeeder extends Seeder
 {
     public function run(): void
@@ -21,148 +21,226 @@ class GoolieSeeder extends Seeder
 
         $group = $this->put('groups', ['slug' => 'mobile-accessories'], ['name' => 'Mobile Accessories', 'status' => 1, 'sort_order' => 1]);
 
-        // device brands and models
-        $devices = [
-            'Apple' => ['iPhone 15', 'iPhone 16 Pro'],
-            'Samsung' => ['Galaxy S24', 'Galaxy A55'],
-            'OnePlus' => ['OnePlus 12', 'Nord 4'],
-            'Redmi Xiaomi' => ['Redmi Note 13'],
-            'vivo' => ['V30'],
-            'OPPO' => ['Reno 12'],
-            'Realme' => ['Realme 12 Pro'],
-        ];
-        $brandIds = $modelIds = [];
-        $order = 0;
-
-        foreach ($devices as $name => $models) {
-            $brandIds[$name] = $this->put('device_brands', ['slug' => Str::slug($name)], ['name' => $name, 'status' => 1, 'sort_order' => ++$order]);
-
-            foreach ($models as $model) {
-                $modelIds[$name][] = $this->put('device_models', ['slug' => Str::slug($model)], ['name' => $model, 'device_brand_id' => $brandIds[$name], 'status' => 1]);
-            }
+        // device brand and models
+        $brand = $this->put('device_brands', ['slug' => 'apple'], ['name' => 'Apple', 'status' => 1, 'sort_order' => 1]);
+        $models = [];
+        foreach (['iPhone 15', 'iPhone 16 Pro'] as $name) {
+            $models[] = $this->put('device_models', ['slug' => Str::slug($name)], ['name' => $name, 'device_brand_id' => $brand, 'status' => 1]);
         }
 
-        // categories: [name, image, shipping type, sub categories]
-        $categories = [
-            ['Chargers & Adapters', 'cat1.jpg', 'weight', ['Fast Chargers', 'Wall Adapters']],
-            ['Wireless Earbuds', 'cat2.jpg', 'weight', ['Bluetooth Earbuds', 'Neckbands']],
-            ['Charging Cables', 'cat4.jpg', 'pcs', []],
-            ['Power Banks', 'cat3.jpg', 'weight', []],
-            ['Mobile Covers', 'cat6.jpg', 'pcs', []],
-            ['LED TV', 'cat1.jpg', 'dimension', []],
-        ];
+        // categories: [name, image, shipping type, parent]
         $cat = [];
-
-        foreach ($categories as $i => [$name, $image, $shipping, $subs]) {
-            $tv = $name === 'LED TV';
-            $data = [
-                'name' => $name, 'group_id' => $tv ? null : $group, 'parent_id' => null,
+        foreach ([
+            ['Chargers & Adapters', 'cat1.jpg', 'weight', null],
+            ['Fast Chargers', 'cat1.jpg', 'weight', 'Chargers & Adapters'],
+            ['Charging Cables', 'cat4.jpg', 'pcs', null],
+            ['Wireless Earbuds', 'cat2.jpg', 'weight', null],
+            ['Power Banks', 'cat3.jpg', 'weight', null],
+            ['LED TV', 'cat1.jpg', 'dimension', null],
+        ] as $i => [$name, $image, $shipping, $parent]) {
+            $cat[$name] = $this->put('categories', ['slug' => Str::slug($name)], [
+                'name' => $name, 'group_id' => $name === 'LED TV' ? null : $group,
+                'parent_id' => $parent ? $cat[$parent] : null,
                 'sub_title' => "Explore our range of {$name}.", 'image' => $this->image($image, 'categories'),
                 'shipping_type' => $shipping, 'tax_class_id' => $gst, 'sort_order' => $i + 1, 'status' => 1,
-                'show_in_navbar' => $tv ? 1 : 0, 'is_popular' => 1, 'is_featured' => 0, 'added_by' => 'admin',
-            ];
-            $cat[$name] = $this->put('categories', ['slug' => Str::slug($name)], $data);
-
-            foreach ($subs as $sub) {
-                $cat[$sub] = $this->put('categories', ['slug' => Str::slug($sub)], array_merge($data, ['name' => $sub, 'parent_id' => $cat[$name], 'show_in_navbar' => 0]));
-            }
+                'show_in_navbar' => $name === 'LED TV' ? 1 : 0, 'is_popular' => 1, 'is_featured' => 0, 'added_by' => 'admin',
+            ]);
         }
 
-        // attributes and values
+        // attributes: name => [type, values => hex]
         $attributes = [
-            'Colour' => ['Black', 'White', 'Blue', 'Red'],
-            'Wattage' => ['18W', '20W', '33W', '45W'],
-            'Port Type' => ['Type-C', 'Lightning', 'USB-A', 'Dual Port'],
-            'Usage' => ['Daily Use', 'Travel', 'Gaming', 'Office'],
+            'Colour' => ['color_swatch', ['Black' => '#222222', 'White' => '#ffffff', 'Blue' => '#2f6fdd']],
+            'Variant' => ['button', ['Charger Only' => null, 'Charger + Cable' => null]],
+            'Cable Length' => ['button', ['1m' => null, '2m' => null]],
+            'Wattage' => ['button', ['20W' => null]],
+            'Port Type' => ['button', ['Type-C' => null]],
+            'Usage' => ['button', ['Daily Use' => null, 'Travel' => null]],
         ];
-        $attr = $value = [];
-
-        foreach ($attributes as $name => $values) {
-            $attr[$name] = $this->put('attributes', ['name' => $name], ['slug' => Str::slug($name), 'has_values' => 1, 'status' => 1]);
-
-            foreach ($values as $v) {
-                $value[$v] = $this->put('attribute_values', ['attribute_id' => $attr[$name], 'value' => $v], ['slug' => Str::slug($v), 'status' => 1]);
-            }
-        }
-
-        // Colour creates stock variants in the admin product form
-        foreach (['Chargers & Adapters', 'Wireless Earbuds', 'Charging Cables', 'Power Banks'] as $name) {
+        $attr = $val = [];
+        foreach ($attributes as $name => [$type, $values]) {
+            $attr[$name] = $this->put('attributes', ['name' => $name], ['slug' => Str::slug($name), 'type' => $type, 'has_values' => 1, 'status' => 1]);
             $order = 0;
-
-            foreach (array_keys($attributes) as $a) {
-                $variant = $a === 'Colour' ? 1 : 0;
-                $this->put('category_attributes', ['category_id' => $cat[$name], 'attribute_id' => $attr[$a]], [
-                    'used_for_variant' => $variant, 'stock_dependent' => $variant, 'price_dependent' => 0,
-                    'image_dependent' => 0, 'sku_dependent' => 0, 'status' => 1, 'sort_order' => ++$order,
-                ]);
+            foreach ($values as $v => $hex) {
+                $val[$v] = $this->put('attribute_values', ['attribute_id' => $attr[$name], 'value' => $v],
+                    ['slug' => Str::slug($v), 'hex_code' => $hex, 'sort_order' => ++$order, 'status' => 1]);
             }
         }
 
-        $collections = [];
+        // category attributes
+        DB::table('category_attributes')->whereIn('category_id', array_values($cat))->delete();
 
-        foreach (['Best Deals', 'Combo Deals', 'Clearance Sale', 'Special Offers'] as $i => $name) {
-            $collections[] = $this->put('collections', ['name' => $name], ['slug' => Str::slug($name), 'status' => 1, 'sort_order' => $i + 1]);
-        }
+        $link = function (string $category, string $attribute, int $order, array $flags = []) use ($cat, $attr) {
+            return $this->put('category_attributes', ['category_id' => $cat[$category], 'attribute_id' => $attr[$attribute]], array_merge([
+                'is_selectable' => 0, 'used_for_variant' => 0, 'price_dependent' => 0, 'image_dependent' => 0,
+                'stock_dependent' => 0, 'sku_dependent' => 0, 'show_in_filter' => 1, 'show_on_listing' => 0,
+                'status' => 1, 'sort_order' => $order,
+            ], $flags));
+        };
 
-        // [name, category, sub, price, mrp, image, attribute values, device brand]
+        $link('Chargers & Adapters', 'Colour', 1, ['is_selectable' => 1, 'used_for_variant' => 1, 'image_dependent' => 1, 'stock_dependent' => 1, 'sku_dependent' => 1]);
+        $variantLink = $link('Chargers & Adapters', 'Variant', 2, ['is_selectable' => 1, 'used_for_variant' => 1, 'price_dependent' => 1]);
+        // Cable Length shows only when "Charger + Cable" is picked
+        $link('Chargers & Adapters', 'Cable Length', 3, ['is_selectable' => 1, 'parent_category_attribute_id' => $variantLink,
+            'show_when_value_ids' => json_encode([$val['Charger + Cable']])]);
+        $link('Chargers & Adapters', 'Wattage', 4, ['show_on_listing' => 1]);
+        $link('Chargers & Adapters', 'Port Type', 5, ['show_on_listing' => 1]);
+        $link('Charging Cables', 'Colour', 1, ['is_selectable' => 1]);
+        $link('Charging Cables', 'Usage', 2);
+        $link('Wireless Earbuds', 'Usage', 1);
+        $link('Power Banks', 'Usage', 1);
+
+        $collection = $this->put('collections', ['name' => 'Best Deals'], ['slug' => 'best-deals', 'status' => 1, 'sort_order' => 1]);
+
+        // one row per test case
         $products = [
-            ['20W Fast Charger Type-C', 'Chargers & Adapters', 'Fast Chargers', 499, 799, 'cat1.jpg', ['20W', 'Type-C', 'Daily Use'], 'Apple'],
-            ['33W GaN Wall Adapter', 'Chargers & Adapters', 'Wall Adapters', 899, 1499, 'cat2.jpg', ['33W', 'Dual Port', 'Travel'], 'Samsung'],
-            ['45W Dual Port Charger', 'Chargers & Adapters', 'Fast Chargers', 1199, 1999, 'cat6.jpg', ['45W', 'Dual Port', 'Office'], 'OnePlus'],
-            ['18W Quick Charge Adapter', 'Chargers & Adapters', 'Wall Adapters', 399, 699, 'cat3.jpg', ['18W', 'USB-A', 'Daily Use'], 'vivo'],
-            ['Bluetooth Wireless Earbuds', 'Wireless Earbuds', 'Bluetooth Earbuds', 1499, 2999, 'cat2.jpg', ['Gaming', 'Type-C'], 'Apple'],
-            ['Bass Neckband', 'Wireless Earbuds', 'Neckbands', 799, 1299, 'cat3.jpg', ['Travel', 'Type-C'], 'Realme'],
-            ['USB-C Braided Cable 1m', 'Charging Cables', null, 249, 499, 'cat4.jpg', ['Type-C', 'Daily Use'], 'Samsung'],
-            ['Lightning Cable 1m', 'Charging Cables', null, 299, 599, 'cat4.jpg', ['Lightning', 'Daily Use'], 'Apple'],
-            ['10000mAh Power Bank', 'Power Banks', null, 1299, 1999, 'cat2.jpg', ['Travel', 'Dual Port'], 'OPPO'],
-            ['Shockproof Back Cover', 'Mobile Covers', null, 299, 599, 'cat6.jpg', ['Daily Use'], 'Apple'],
-            ['Transparent Back Cover', 'Mobile Covers', null, 199, 399, 'cat6.jpg', ['Daily Use'], 'Redmi Xiaomi'],
-            ['43 inch Smart LED TV', 'LED TV', null, 18999, 27999, 'cat1.jpg', [], null],
+            'DEMO-1' => ['name' => '20W Fast Charger Type-C', 'cat' => 'Chargers & Adapters', 'sub' => 'Fast Chargers',
+                'mrp' => 799, 'price' => 499, 'moq' => 1, 'stock' => 50, 'images' => ['cat1.jpg', 'cat2.jpg', 'cat6.jpg'],
+                'values' => ['Black', 'White', 'Blue', 'Charger Only', 'Charger + Cable', '1m', '2m', '20W', 'Type-C']],
+            'DEMO-2' => ['name' => 'USB-C Braided Cable', 'cat' => 'Charging Cables', 'sub' => null,
+                'mrp' => 499, 'price' => 249, 'moq' => 10, 'stock' => 500, 'images' => ['cat4.jpg'],
+                'values' => ['Black', 'White', 'Daily Use'],
+                'slabs' => [[10, 49, 249], [50, 99, 219], [100, null, 189]]],
+            'DEMO-3' => ['name' => 'Bluetooth Wireless Earbuds', 'cat' => 'Wireless Earbuds', 'sub' => null,
+                'mrp' => 1499, 'price' => 1499, 'moq' => 5, 'stock' => 40, 'images' => ['cat2.jpg'],
+                'values' => ['Travel']],
+            'DEMO-4' => ['name' => '10000mAh Power Bank', 'cat' => 'Power Banks', 'sub' => null,
+                'mrp' => 1999, 'price' => 1299, 'moq' => 1, 'stock' => 0, 'images' => ['cat3.jpg'],
+                'values' => ['Travel']],
+            'DEMO-5' => ['name' => '43 inch Smart LED TV', 'cat' => 'LED TV', 'sub' => null,
+                'mrp' => 27999, 'price' => 18999, 'moq' => 1, 'stock' => 8, 'images' => ['cat1.jpg'],
+                'values' => []],
         ];
 
-        foreach ($products as $i => [$name, $category, $sub, $price, $mrp, $image, $values, $brand]) {
-            $slab = in_array($i, [0, 6, 10]); // quantity range pricing
-            $shipping = DB::table('categories')->where('id', $cat[$sub ?: $category])->value('shipping_type');
+        // hide demo products from older runs
+        if (Schema::hasColumn('products', 'deleted_at')) {
+            DB::table('products')->where('sku', 'like', 'DEMO-%')->whereNotIn('sku', array_keys($products))->update(['deleted_at' => now()]);
+        }
 
-            $id = $this->put('products', ['slug' => Str::slug("Goolie {$name}")], [
-                'name' => "Goolie {$name}", 'sku' => 'DEMO-' . ($i + 1),
-                'category_id' => $cat[$category], 'subcategory_id' => $sub ? $cat[$sub] : null, 'tax_class_id' => $gst,
-                'short_description' => "Demo product: {$name}.", 'description' => "<p>Demo description for {$name}.</p>",
-                'price_type' => $slab ? 'slab' : 'single', 'mrp' => $mrp, 'price' => $price,
-                'discount_type' => 'amount', 'discount' => $slab ? 0 : $mrp - $price,
-                'stock' => $i === 3 ? 0 : 50, 'min_qty' => 1,
+        $ids = [];
+        foreach ($products as $sku => $p) {
+            $full = $sku === 'DEMO-1'; // only this one has all content filled
+            $shipping = DB::table('categories')->where('id', $cat[$p['sub'] ?: $p['cat']])->value('shipping_type');
+
+            $id = $ids[$sku] = $this->put('products', ['sku' => $sku], [
+                'name' => "Goolie {$p['name']}", 'slug' => Str::slug("Goolie {$p['name']}"),
+                'category_id' => $cat[$p['cat']], 'subcategory_id' => $p['sub'] ? $cat[$p['sub']] : null, 'tax_class_id' => $gst,
+                'short_description' => "Demo product: {$p['name']}.", 'description' => "<p>Demo description for {$p['name']}.</p>",
+                'size_fit' => $full ? '<ul><li>1 x Charger</li><li>1 x User Manual</li></ul>' : null,
+                'care_instructions' => $full ? '<p>6 months warranty.</p>' : null,
+                'shipping_delivery' => $full ? '<ul><li>Dispatched in 2 days.</li></ul>' : null,
+                'returns_exchange' => $full ? '<ul><li>7 day replacement.</li></ul>' : null,
+                'compatibility_guide' => $full ? '<table><tr><th>Device</th><th>With 20W</th></tr><tr><td>Phones</td><td>Full speed</td></tr><tr><td>Laptops</td><td>Not suitable</td></tr></table>' : null,
+                'delivery_time' => $full ? '2-4 days' : null,
+                'price_type' => isset($p['slabs']) ? 'slab' : 'single', 'mrp' => $p['mrp'], 'price' => $p['price'],
+                'discount_type' => 'amount', 'discount' => isset($p['slabs']) ? 0 : $p['mrp'] - $p['price'],
+                'stock' => $p['stock'], 'min_qty' => $p['moq'],
                 'weight' => $shipping === 'weight' ? 250 : null,
                 'length' => $shipping === 'dimension' ? 100 : null,
                 'width' => $shipping === 'dimension' ? 15 : null,
                 'height' => $shipping === 'dimension' ? 65 : null,
-                'status' => 1,
+                'status' => 1, 'deleted_at' => null,
             ]);
 
-            if ($path = $this->image($image, 'products')) {
-                $this->put('product_images', ['product_id' => $id, 'image' => $path], ['thumb' => $path, 'is_default' => 1]);
-            }
+            $this->clear($id);
 
-            if ($slab) {
-                foreach ([[1, 9, $price], [10, 49, round($price * 0.9)], [50, null, round($price * 0.8)]] as [$min, $max, $p]) {
-                    $this->put('product_price_slabs', ['product_id' => $id, 'min_qty' => $min], ['max_qty' => $max, 'price' => $p]);
+            foreach ($p['images'] as $i => $file) {
+                if ($path = $this->image($file, 'products')) {
+                    $this->put('product_images', ['product_id' => $id, 'image' => $path], ['thumb' => $path, 'is_default' => $i === 0 ? 1 : 0]);
                 }
             }
 
-            if ($brand) {
-                DB::table('device_brand_product')->updateOrInsert(['device_brand_id' => $brandIds[$brand], 'product_id' => $id]);
-                DB::table('device_model_product')->updateOrInsert(['device_model_id' => $modelIds[$brand][0], 'product_id' => $id]);
+            foreach ($p['slabs'] ?? [] as [$min, $max, $price]) {
+                $this->put('product_price_slabs', ['product_id' => $id, 'min_qty' => $min], ['max_qty' => $max, 'price' => $price]);
             }
 
-            foreach ($values as $v) {
-                $attributeId = DB::table('attribute_values')->where('id', $value[$v])->value('attribute_id');
-                $this->put('product_attribute_values', ['product_id' => $id, 'attribute_id' => $attributeId, 'attribute_value_id' => $value[$v]]);
+            foreach ($p['values'] as $v) {
+                $attributeId = DB::table('attribute_values')->where('id', $val[$v])->value('attribute_id');
+                $this->put('product_attribute_values', ['product_id' => $id, 'attribute_id' => $attributeId, 'attribute_value_id' => $val[$v]]);
             }
-
-            DB::table('collection_product')->updateOrInsert(['collection_id' => $collections[$i % 4], 'product_id' => $id]);
         }
 
+        // DEMO-1 variants
+        $main = $ids['DEMO-1'];
+
+        // price by Variant
+        foreach (['Charger Only' => [799, 499], 'Charger + Cable' => [1099, 699]] as $v => [$mrp, $price]) {
+            $this->variant($main, 'price', $val[$v], ['mrp' => $mrp, 'price' => $price, 'discount_type' => 'amount', 'discount' => $mrp - $price]);
+        }
+
+        // by Colour: Black in stock, White sold out, Blue not offered
+        foreach (['Black' => [50, 1, 'cat1.jpg'], 'White' => [0, 1, 'cat2.jpg'], 'Blue' => [20, 0, 'cat6.jpg']] as $v => [$stock, $available, $file]) {
+            $this->variant($main, 'stock', $val[$v], ['stock' => $stock, 'is_available' => $available]);
+            $this->variant($main, 'sku', $val[$v], ['sku' => 'DEMO-1-' . strtoupper($v), 'is_available' => $available]);
+
+            $path = $this->image($file, 'product-variants');
+            $imageVariant = $this->variant($main, 'image', $val[$v], ['image' => $path, 'is_available' => $available]);
+
+            if ($path) {
+                $this->put('product_variant_images', ['variant_id' => $imageVariant, 'image' => $path], ['thumb' => $path, 'is_default' => 1]);
+            }
+        }
+
+        // addon, device compatibility, collection
+        $this->put('product_addons', ['product_id' => $main, 'detail' => 'Gift Wrapping'], ['description' => 'Demo addon', 'price' => 49]);
+        DB::table('device_brand_product')->updateOrInsert(['device_brand_id' => $brand, 'product_id' => $main]);
+        foreach ($models as $model) {
+            DB::table('device_model_product')->updateOrInsert(['device_model_id' => $model, 'product_id' => $main]);
+        }
+        DB::table('collection_product')->updateOrInsert(['collection_id' => $collection, 'product_id' => $main]);
+
+        if (Schema::hasTable('pincodes')) {
+            $this->put('pincodes', ['pincode' => '110001'], ['district' => 'New Delhi', 'is_serviceable' => 1, 'delivery_days' => 3, 'status' => 1]);
+        }
+
+        $this->reviews($main);
+
         Cache::forget(Category::NAV_CACHE_KEY);
-        $this->command?->info('Goolie demo data added.');
+        Cache::forget('nav.attributes');
+        $this->command?->info('Goolie demo data added: 5 products.');
+    }
+
+    private function reviews(int $productId): void
+    {
+        if (!Schema::hasTable('customers') || !($customerId = DB::table('customers')->value('id'))) {
+            $this->command?->warn('No customer found, reviews skipped.');
+            return;
+        }
+
+        foreach ([[5, 'Charges fast and stays cool', 1], [4, 'Good for the price', 1], [3, 'Average cable quality', 0], [2, 'Box was damaged', 0]] as [$rating, $title, $verified]) {
+            $id = $this->put('product_reviews', ['product_id' => $productId, 'title' => $title], [
+                'customer_id' => $customerId, 'rating' => $rating, 'review' => 'Demo review text.',
+                'verified_purchase' => $verified, 'featured' => $rating === 5 ? 1 : 0, 'status' => 'approved',
+            ]);
+
+            if ($rating === 5 && Schema::hasTable('product_review_images') && ($path = $this->image('cat1.jpg', 'reviews'))) {
+                $this->put('product_review_images', ['product_review_id' => $id, 'image' => $path]);
+            }
+        }
+    }
+
+    // remove a demo product's child rows before adding them again
+    private function clear(int $productId): void
+    {
+        $variants = DB::table('product_variants')->where('product_id', $productId)->pluck('id');
+        DB::table('product_variant_values')->whereIn('variant_id', $variants)->delete();
+        DB::table('product_variant_images')->whereIn('variant_id', $variants)->delete();
+
+        foreach (['product_variants', 'product_images', 'product_price_slabs', 'product_attribute_values', 'product_addons'] as $table) {
+            DB::table($table)->where('product_id', $productId)->delete();
+        }
+    }
+
+    private function variant(int $productId, string $type, int $valueId, array $data): int
+    {
+        $columns = array_flip(Schema::getColumnListing('product_variants'));
+        $row = array_merge(['is_available' => 1], $data, [
+            'product_id' => $productId, 'type' => $type, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        $id = DB::table('product_variants')->insertGetId(array_intersect_key($row, $columns));
+        DB::table('product_variant_values')->insert(['variant_id' => $id, 'attribute_value_id' => $valueId]);
+
+        return $id;
     }
 
     // insert or update, using only the columns your table really has

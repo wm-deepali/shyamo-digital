@@ -9,7 +9,6 @@ use App\Services\Tax;
 use App\Models\Setting;
 use App\Models\Courier;
 use App\Models\SmtpSetting;
-use App\Models\ShippingSlab;
 use Illuminate\Http\Request;
 use App\Models\GoogleSetting;
 use App\Models\PaymentSetting;
@@ -28,25 +27,22 @@ class AdminSettingController extends Controller
         $smtp = SmtpSetting::first();
         $payment = PaymentSetting::first();
         $couriers = Courier::latest()->get();
-        $shipping = ShippingSetting::first();
+        $shipping = ShippingSetting::current();
         $google_setting = GoogleSetting::current();
         $invoice_setting = InvoiceSetting::first();
         $activeTab = $request->tab ?? 'general';
 
-        return view(
-            'admin.admin-settings.index',
-            compact(
-                'smtp',
-                'payment',
-                'general',
-                'states',
-                'couriers',
-                'shipping',
-                'activeTab',
-                'google_setting',
-                'invoice_setting',
-            )
-        );
+        return view('admin.admin-settings.index', compact(
+            'smtp',
+            'payment',
+            'general',
+            'states',
+            'couriers',
+            'shipping',
+            'activeTab',
+            'google_setting',
+            'invoice_setting',
+        ));
     }
 
     public function invoiceSettingStore(Request $request)
@@ -433,78 +429,38 @@ class AdminSettingController extends Controller
 
     public function shippingSettingStore(Request $request)
     {
-        $validated = $request->validate([
-            'shipping_type' => 'required|in:order_value,weight,pcs',
+        $rules = [
+            'shipping_type' => 'required|in:weight,dimension,pcs',
             'free_delivery_threshold' => 'nullable|numeric|min:0',
-
-            // Weight (grams)
             'min_weight' => 'nullable|integer|min:0',
-            'weight_step' => 'nullable|in:100,200,250,500,1000',
-            'weight_local_charge' => 'nullable|numeric|min:0',
-            'weight_local_extra' => 'nullable|numeric|min:0',
-            'weight_state_charge' => 'nullable|numeric|min:0',
-            'weight_state_extra' => 'nullable|numeric|min:0',
-            'weight_inter_charge' => 'nullable|numeric|min:0',
-            'weight_inter_extra' => 'nullable|numeric|min:0',
-
-            // Pcs
+            'weight_step' => 'required|in:100,200,250,500,1000',
+            'dim_divisor' => 'required|integer|min:1',
+            'min_dim_weight' => 'nullable|integer|min:0',
+            'dim_step' => 'required|in:100,200,250,500,1000',
             'min_pcs' => 'nullable|integer|min:1',
-            'pcs_local_charge' => 'nullable|numeric|min:0',
-            'pcs_local_extra' => 'nullable|numeric|min:0',
-            'pcs_state_charge' => 'nullable|numeric|min:0',
-            'pcs_state_extra' => 'nullable|numeric|min:0',
-            'pcs_inter_charge' => 'nullable|numeric|min:0',
-            'pcs_inter_extra' => 'nullable|numeric|min:0',
+        ];
 
-            // Order value slabs
-            'slabs' => 'nullable|array',
-            'slabs.*.min' => 'nullable|numeric|min:0',
-            'slabs.*.max' => 'nullable|numeric|min:0',
-            'slabs.*.local' => 'nullable|numeric|min:0',
-            'slabs.*.state' => 'nullable|numeric|min:0',
-            'slabs.*.inter' => 'nullable|numeric|min:0',
-        ]);
+        $rates = [];
 
-        $slabs = $validated['slabs'] ?? [];
-        unset($validated['slabs']);
-
-        // Non-nullable DB columns: empty input = 0 / default
-        foreach (['weight', 'pcs'] as $m) {
-            foreach (['local', 'state', 'inter'] as $z) {
-                $validated["{$m}_{$z}_charge"] = $validated["{$m}_{$z}_charge"] ?? 0;
-                $validated["{$m}_{$z}_extra"] = $validated["{$m}_{$z}_extra"] ?? 0;
-            }
-        }
-        $validated['weight_step'] = $validated['weight_step'] ?? 500;
-
-        // Slab sanity check: max must be greater than min
-        foreach ($slabs as $s) {
-            if (isset($s['min'], $s['max']) && $s['max'] !== '' && (float) $s['max'] < (float) $s['min']) {
-                return back()
-                    ->withInput()
-                    ->withErrors(['slabs' => 'Maximum order value cannot be less than minimum order value.']);
+        foreach (['weight', 'dim', 'pcs'] as $type) {
+            foreach (['local', 'state', 'inter'] as $zone) {
+                $rates[] = "{$type}_{$zone}_charge";
+                $rates[] = "{$type}_{$zone}_extra";
             }
         }
 
-        DB::transaction(function () use ($validated, $slabs) {
-            ShippingSetting::updateOrCreate(['id' => 1], $validated);
+        foreach ($rates as $field) {
+            $rules[$field] = 'nullable|numeric|min:0';
+        }
 
-            ShippingSlab::query()->delete();   // was: ShippingSlab::truncate();
+        $validated = $request->validate($rules);
 
-            foreach ($slabs as $s) {
-                if (!isset($s['min']) || $s['min'] === '') {
-                    continue;
-                }
+        // these columns are not nullable
+        foreach ($rates as $field) {
+            $validated[$field] = $validated[$field] ?? 0;
+        }
 
-                ShippingSlab::create([
-                    'min_order_value' => $s['min'],
-                    'max_order_value' => ($s['max'] ?? '') !== '' ? $s['max'] : null,
-                    'local_charge' => $s['local'] ?? 0,
-                    'state_charge' => $s['state'] ?? 0,
-                    'inter_charge' => $s['inter'] ?? 0,
-                ]);
-            }
-        });
+        ShippingSetting::updateOrCreate(['id' => 1], $validated);
 
         return redirect()
             ->route('admin.admin-setting.index', ['tab' => 'shipping'])

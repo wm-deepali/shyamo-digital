@@ -617,13 +617,6 @@ $(function () {
     });
   }
 
-  $(".cart-qty").on("click", ".qty-plus, .qty-minus", function () {
-    var $i = $(this).siblings(".qty-input"),
-      v = parseInt($i.val(), 10) || 1;
-    $i.val(
-      $(this).hasClass("qty-plus") ? Math.min(v + 1, 10) : Math.max(1, v - 1),
-    );
-  });
 });
 
 $(function () {

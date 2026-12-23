@@ -6,97 +6,109 @@
 @endpush
 
 @section('content')
+  @php
+    $inr = fn($n) => '₹' . number_format($n, fmod(round($n, 2), 1) ? 2 : 0);
+
+    $units = $order->items->sum('quantity');
+
+    $totalMrp = $order->items->sum(function ($i) {
+      $mrp = (float) ($i->priceVariant->mrp ?? $i->product->mrp ?? 0);
+      return (max($mrp, (float) $i->price) + $i->addons->sum('price')) * $i->quantity;
+    });
+
+    $discounts = max(0, $totalMrp - $order->items->sum('total')) + (float) $order->discount;
+
+    $isCod = $order->payment_method === 'cod';
+    $isPaid = $order->payment_status === 'paid';
+    $payLabel = $isPaid ? 'Paid Online' : ($isCod ? 'Cash on Delivery' : 'Payment Pending');
+  @endphp
 
   <section class="comman-banner order-success">
     <div class="container">
       <div class="success-card">
         <!-- LEFT -->
         <div class="ty-left">
-  <div class="ty-top">
-    <div class="success-icon">
-      <svg viewBox="0 0 52 52" aria-hidden="true">
-        <circle class="ring" cx="26" cy="26" r="24" fill="none" />
-        <path class="tick" fill="none" d="M15 27l7.5 7.5L37 19" />
-      </svg>
-      <i class="dot d1"></i><i class="dot d2"></i><i class="dot d3"></i>
-      <i class="dot d4"></i><i class="dot d5"></i><i class="dot d6"></i>
-    </div>
-    <span class="status">Order Confirmed</span>
-  </div>
+          <div class="ty-top">
+            <div class="success-icon">
+              <svg viewBox="0 0 52 52" aria-hidden="true">
+                <circle class="ring" cx="26" cy="26" r="24" fill="none" />
+                <path class="tick" fill="none" d="M15 27l7.5 7.5L37 19" />
+              </svg>
+              <i class="dot d1"></i><i class="dot d2"></i><i class="dot d3"></i>
+              <i class="dot d4"></i><i class="dot d5"></i><i class="dot d6"></i>
+            </div>
+            <span class="status">Order Confirmed</span>
+          </div>
 
-  <div class="heading">
-    <h3>Thank You, <span>Order Placed</span></h3>
-    <p class="msg">
-      Your GST invoice has been sent to your email. We will pack your
-      order in retail-ready cartons and ship it with tracking.
-    </p>
-  </div>
+          <div class="heading">
+            <h3>Thank You, <span>Order Placed</span></h3>
+            <p class="msg">
+              Your order details will be sent to {{ $order->customer_email }}. We will pack your
+              order in retail-ready cartons and ship it with tracking.
+            </p>
+          </div>
 
-  <ul class="order-meta">
-    <li><span>Order ID</span><strong>#GLE-20481</strong></li>
-    <li><span>Date</span><strong>18 Dec 2026</strong></li>
-    <li><span>Payment</span><strong>Paid Online</strong></li>
-    <li><span>Units</span><strong>80 Units</strong></li>
-  </ul>
+          <ul class="order-meta">
+            <li><span>Order ID</span><strong>#{{ $order->order_number }}</strong></li>
+            <li><span>Date</span><strong>{{ $order->created_at->format('d M Y') }}</strong></li>
+            <li><span>Payment</span><strong>{{ $payLabel }}</strong></li>
+            <li><span>Units</span><strong>{{ $units }} {{ Str::plural('Unit', $units) }}</strong></li>
+          </ul>
 
-  <div class="btn-grp">
-    <a href="javascript:void(0)" id="trackBtn" class="btn btn-black">
-      <i class="fa-solid fa-box" aria-hidden="true"></i> Track Order
-    </a>
-    <a href="all-product-listing.html" id="shopBtn" class="btn btn-outline-black">
-      <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i> Continue Shopping
-    </a>
-  </div>
-</div>
+          <div class="btn-grp">
+            <a href="{{ route('user.dashboard.index') }}" id="trackBtn" class="btn btn-black">
+              <i class="fa-solid fa-box" aria-hidden="true"></i> Track Order
+            </a>
+            <a href="{{ route('products') }}" id="shopBtn" class="btn btn-outline-black">
+              <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i> Continue Shopping
+            </a>
+          </div>
+        </div>
 
         <!-- RIGHT -->
         <div class="order-summary">
           <ul class="order-items">
-            <li>
-              <img class="thumb" src="{{ asset('assets/images/home/cat1.jpg') }}" alt="Goolie 20W Fast Charger" width="48" height="48" loading="lazy" />
-              <div class="info">
-                <h4>Goolie 20W Fast Charger with Type-C Port</h4>
-                <p>50 units × ₹329</p>
-              </div>
-              <span class="price">₹16,450</span>
-            </li>
-            <li>
-              <img class="thumb" src="{{ asset('assets/images/home/cat4.jpg') }}" alt="Goolie USB-C Braided Cable" width="48" height="48" loading="lazy" />
-              <div class="info">
-                <h4>Goolie USB-C Braided Fast Charging Cable, 1 m</h4>
-                <p>20 units × ₹249</p>
-              </div>
-              <span class="price">₹4,980</span>
-            </li>
-            <li>
-              <img class="thumb" src="{{ asset('assets/images/home/cat2.jpg') }}" alt="Goolie 10000mAh Power Bank" width="48" height="48" loading="lazy" />
-              <div class="info">
-                <h4>Goolie 10000mAh Slim Power Bank</h4>
-                <p>10 units × ₹1,299</p>
-              </div>
-              <span class="price">₹12,990</span>
-            </li>
+            @foreach ($order->items as $item)
+              <li>
+                <img class="thumb" src="{{ $item->display_image }}" alt="{{ $item->product_name }}" width="48" height="48" loading="lazy" />
+                <div class="info">
+                  <h4>{{ $item->product_name }}</h4>
+                  <p>{{ $item->quantity }} {{ Str::plural('unit', $item->quantity) }} × {{ $inr($item->price + $item->addons->sum('price')) }}</p>
+                </div>
+                <span class="price">{{ $inr($item->total) }}</span>
+              </li>
+            @endforeach
           </ul>
 
           <ul class="order-totals">
-            <li><span>Total MRP</span><strong>₹69,920</strong></li>
-            <li><span>Discounts (incl. GOOLIE10)</span><strong class="is-green">−₹38,942</strong></li>
-            <li><span>Shipping</span><strong class="is-green"><del>₹149</del> Free</strong></li>
-            <li class="grand"><span>Total Paid</span><strong>₹30,978</strong></li>
+            <li><span>Total MRP</span><strong>{{ $inr($totalMrp) }}</strong></li>
+            @if ($discounts > 0)
+              <li><span>Discounts{{ $order->coupon_code ? ' (incl. ' . $order->coupon_code . ')' : '' }}</span><strong class="is-green">−{{ $inr($discounts) }}</strong></li>
+            @endif
+            @if ($order->tax_amount > 0 && !$order->tax_inclusive)
+              <li><span>GST</span><strong>{{ $inr($order->tax_amount) }}</strong></li>
+            @endif
+            <li>
+              <span>Shipping</span>
+              @if ($order->shipping_charge > 0)
+                <strong>{{ $inr($order->shipping_charge) }}</strong>
+              @else
+                <strong class="is-green">Free</strong>
+              @endif
+            </li>
+            <li class="grand"><span>{{ $isPaid ? 'Total Paid' : 'Total Payable' }}</span><strong>{{ $inr($order->grand_total) }}</strong></li>
           </ul>
         </div>
       </div>
     </div>
   </section>
-
 @endsection
 
 @push('scripts')
+  {!! $purchaseScript !!}
   <script>
     $(window).on("load", function () {
-      setInterval(function () {
-        $("header").addClass("header-fixed");
-      }, 100);
+      setInterval(function () { $("header").addClass("header-fixed"); }, 100);
     });
   </script>
 @endpush

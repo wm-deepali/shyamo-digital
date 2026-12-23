@@ -1,451 +1,361 @@
 @extends('layouts.app')
-@section('title', 'Product Detail | Mobile Accessories & Mobile Covers')
+@section('title', $product->meta_title ?: $product->name)
 
 @push('styles')
   <link rel="stylesheet" href="{{ asset('assets/sass/detail/detail.css') }}">
 @endpush
 
-
 @section('content')
 
-  <!-- ================= SECTION A ================= -->
+  @php
+    $images = $gallery->isNotEmpty() ? $gallery->map(fn($i) => asset('storage/' . $i)) : collect([asset('assets/images/home/cat1.jpg')]);
+    $badge = $product->collectionBadge();
+    $factList = $facts->map(fn($rows) => ['name' => $rows->first()->attribute->name, 'value' => $rows->map(fn($r) => $r->value->value)->implode(', ')])->values();
+  @endphp
+
   <section class="detail-secA">
     <div class="container">
       <ul class="crumb">
-        <li><a href="index.html">Home</a></li>
+        <li><a href="{{ url('/') }}">Home</a></li>
         <li><i class="fa-solid fa-chevron-right"></i></li>
-        <li><a href="shop.html">Shop All</a></li>
+        <li><a href="{{ url('products') }}">Shop All</a></li>
+        @if ($product->category)
+          <li><i class="fa-solid fa-chevron-right"></i></li>
+          <li><a href="{{ url('category/' . $product->category->slug) }}">{{ $product->category->name }}</a></li>
+        @endif
         <li><i class="fa-solid fa-chevron-right"></i></li>
-        <li><a href="javascript:void(0)">Chargers &amp; Adapters</a></li>
-        <li><i class="fa-solid fa-chevron-right"></i></li>
-        <li class="current">Goolie 20W Fast Charger</li>
+        <li class="current">{{ $product->name }}</li>
       </ul>
 
       <div class="detail-layout">
-        <!-- LEFT : GALLERY -->
         <div class="detail-left">
           <div class="detail-gallery">
             <div class="thumb-list">
-              <button type="button" class="active" aria-label="View image 1">
-                <img src="{{ asset('assets/images/home/cat1.jpg') }}" alt="" loading="lazy" />
-              </button>
-              <button type="button" aria-label="View image 2">
-                <img src="{{ asset('assets/images/home/cat2.jpg') }}" alt="" loading="lazy" />
-              </button>
-              <button type="button" aria-label="View image 3">
-                <img src="{{ asset('assets/images/home/cat3.jpg') }}" alt="" loading="lazy" />
-              </button>
-              <button type="button" aria-label="View image 4">
-                <img src="{{ asset('assets/images/home/cat4.jpg') }}" alt="" loading="lazy" />
-              </button>
-              <button type="button" aria-label="View image 5">
-                <img src="{{ asset('assets/images/home/cat2.jpg') }}" alt="" loading="lazy" />
-              </button>
+              @foreach ($images as $src)
+                <button type="button" class="{{ $loop->first ? 'active' : '' }}"
+                  aria-label="View image {{ $loop->iteration }}"><img src="{{ $src }}" alt="" loading="lazy" /></button>
+              @endforeach
             </div>
-
             <div class="gallery-main">
-              <span class="gallery-tag">Best Seller</span>
-              <span class="gallery-moq"><i class="fa-solid fa-boxes-stacked"></i> MOQ 10
-                Units</span>
+              @if ($badge)<span class="gallery-tag">{{ $badge[2] }}</span>@endif
+              @if ($moq > 1)<span class="gallery-moq"><i class="fa-solid fa-boxes-stacked"></i> MOQ {{ $moq }}
+              Units</span>@endif
               <div class="swiper detailMain">
                 <div class="swiper-wrapper">
-                  <div class="swiper-slide">
-                    <a href="{{ asset('assets/images/home/cat1.jpg') }}" class="gallery-img glightbox" data-gallery="product"><img
-                        src="{{ asset('assets/images/home/cat1.jpg') }}" alt="Goolie 20W Fast Charger front view"
-                        fetchpriority="high" /></a>
-                  </div>
-                  <div class="swiper-slide">
-                    <a href="{{ asset('assets/images/home/cat2.jpg') }}" class="gallery-img glightbox" data-gallery="product"><img
-                        src="{{ asset('assets/images/home/cat2.jpg') }}" alt="Goolie 20W Fast Charger side view" loading="lazy" /></a>
-                  </div>
-                  <div class="swiper-slide">
-                    <a href="{{ asset('assets/images/home/cat3.jpg') }}" class="gallery-img glightbox" data-gallery="product"><img
-                        src="{{ asset('assets/images/home/cat3.jpg') }}" alt="Goolie 20W Fast Charger with cable" loading="lazy" /></a>
-                  </div>
-                  <div class="swiper-slide">
-                    <a href="{{ asset('assets/images/home/cat4.jpg') }}" class="gallery-img glightbox" data-gallery="product"><img
-                        src="{{ asset('assets/images/home/cat4.jpg') }}" alt="Goolie 20W Fast Charger port detail" loading="lazy" /></a>
-                  </div>
-                  <div class="swiper-slide">
-                    <a href="{{ asset('assets/images/home/cat2.jpg') }}" class="gallery-img glightbox" data-gallery="product"><img
-                        src="{{ asset('assets/images/home/cat2.jpg') }}" alt="Goolie 20W Fast Charger retail pack" loading="lazy" /></a>
-                  </div>
+                  @foreach ($images as $src)
+                    <div class="swiper-slide">
+                      <a href="{{ $src }}" class="gallery-img glightbox" data-gallery="product"><img src="{{ $src }}"
+                          alt="{{ $product->name }} image {{ $loop->iteration }}" {{ $loop->first ? 'fetchpriority=high' : 'loading=lazy' }} /></a>
+                    </div>
+                  @endforeach
                 </div>
               </div>
-              <button type="button" class="g-prev" aria-label="Previous image">
-                <i class="fa-solid fa-chevron-left"></i>
-              </button>
-              <button type="button" class="g-next" aria-label="Next image">
-                <i class="fa-solid fa-chevron-right"></i>
-              </button>
-              <span class="gallery-counter">01 / 05</span>
+              <button type="button" class="g-prev" aria-label="Previous image"><i
+                  class="fa-solid fa-chevron-left"></i></button>
+              <button type="button" class="g-next" aria-label="Next image"><i
+                  class="fa-solid fa-chevron-right"></i></button>
+              <span class="gallery-counter">01 / {{ str_pad($images->count(), 2, '0', STR_PAD_LEFT) }}</span>
             </div>
           </div>
 
           <ul class="gallery-trust">
-            <li>
-              <i class="fa-solid fa-box-open"></i>
-              <div>
-                <b>Retail-Ready</b><small>Boxed, shelf friendly</small>
-              </div>
+            <li><i class="fa-solid fa-box-open"></i>
+              <div><b>Retail-Ready</b><small>Boxed, shelf friendly</small></div>
             </li>
-            <li>
-              <i class="fa-solid fa-file-invoice"></i>
+            <li><i class="fa-solid fa-file-invoice"></i>
               <div><b>GST Invoice</b><small>On every order</small></div>
             </li>
-            <li>
-              <i class="fa-solid fa-truck-fast"></i>
+            <li><i class="fa-solid fa-truck-fast"></i>
               <div><b>Pan-India</b><small>Tracked delivery</small></div>
             </li>
           </ul>
         </div>
 
-        <!-- RIGHT : ALL DETAILS -->
         <div class="detail-info">
-          <span class="eyebrow">Chargers &amp; Adapters</span>
-          <h1>Goolie 20W Fast Charger with Type-C Port</h1>
+          <span class="eyebrow">{{ $product->subcategory->name ?? $product->category->name ?? '' }}</span>
+          <h1>{{ $product->name }}</h1>
 
           <div class="info-rate">
-            <span class="rate-pill"><i class="fa-solid fa-star"></i> 4.6</span>
-            <a href="#reviews" class="rate-count">1,248 Reviews</a>
-            <span class="info-sku">SKU: GLE-CHG-020</span>
+            @if ($product->approved_reviews_count)
+              <span class="rate-pill"><i class="fa-solid fa-star"></i> {{ number_format($product->avg_rating, 1) }}</span>
+              <span class="rate-count">{{ number_format($product->approved_reviews_count) }} Reviews</span>
+            @endif
+            <span class="info-sku" id="skuText">{{ $product->sku ? 'SKU: ' . $product->sku : '' }}</span>
           </div>
 
           <div class="info-price">
-            <span class="price-now" id="unitPrice">₹349</span>
-            <span class="price-old">₹799</span>
-            <span class="price-off" id="unitOff">56% OFF MRP</span>
-            <p class="price-tax">Wholesale price per unit · MRP ₹799</p>
+            <span class="price-now" id="unitPrice">₹{{ number_format($product->price) }}</span>
+            <span class="price-old" id="mrpOld">₹{{ number_format($product->mrp) }}</span>
+            <span class="price-off" id="unitOff"></span>
+            <p class="price-tax">Price per unit · MRP <span id="mrpText">₹{{ number_format($product->mrp) }}</span></p>
           </div>
 
-          <!-- MOQ -->
           <div class="info-moq">
-            <div class="moq-num"><small>MOQ</small><b>10</b></div>
+            <div class="moq-num"><small>MOQ</small><b>{{ $moq }}</b></div>
             <div class="moq-text">
               <small>Minimum Order Quantity</small>
-              <strong>10 Units per order</strong>
-              <p>Sold in multiples of 10 · Carton of 100 units</p>
+              <strong>{{ $moq }} {{ Str::plural('Unit', $moq) }} per order</strong>
             </div>
             <span class="moq-tag"><i class="fa-solid fa-store"></i> Retailers Only</span>
           </div>
 
-          <!-- BULK PRICING -->
-          <div class="info-tiers">
-            <div class="tiers-head">
-              <h3>Bulk Pricing</h3>
-              <small>Price per unit · Buy more, pay less</small>
-            </div>
-
-            <div class="swiper-wrap">
-              <div class="swiper commanSlider" data-mob="2.2" data-sm="3.2" data-lg="4" data-xl="4">
-                <div class="swiper-wrapper">
-                  <div class="swiper-slide">
-                    <button type="button" class="tier-card active" data-min="10">
-                      <i class="tier-check fa-solid fa-check"></i>
-                      <em class="tier-tag">Base</em>
-                      <span class="tier-range">10 – 49 units</span>
-                      <strong class="tier-price">₹349</strong>
-                      <span class="tier-meta">Margin ₹450</span>
-                    </button>
-                  </div>
-                  <div class="swiper-slide">
-                    <button type="button" class="tier-card" data-min="50">
-                      <i class="tier-check fa-solid fa-check"></i>
-                      <em class="tier-tag">Save ₹20</em>
-                      <span class="tier-range">50 – 99 units</span>
-                      <strong class="tier-price">₹329</strong>
-                      <span class="tier-meta">Margin ₹470</span>
-                    </button>
-                  </div>
-                  <div class="swiper-slide">
-                    <button type="button" class="tier-card" data-min="100">
-                      <i class="tier-check fa-solid fa-check"></i>
-                      <em class="tier-tag">Save ₹40</em>
-                      <span class="tier-range">100 – 249 units</span>
-                      <strong class="tier-price">₹309</strong>
-                      <span class="tier-meta">Margin ₹490</span>
-                    </button>
-                  </div>
-                  <div class="swiper-slide">
-                    <button type="button" class="tier-card" data-min="250">
-                      <i class="tier-check fa-solid fa-check"></i>
-                      <em class="tier-tag">Save ₹60</em>
-                      <span class="tier-range">250+ units</span>
-                      <strong class="tier-price">₹289</strong>
-                      <span class="tier-meta">Margin ₹510</span>
-                    </button>
+          @if ($slabs->isNotEmpty())
+            <div class="info-tiers">
+              <div class="tiers-head">
+                <h3>Bulk Pricing</h3>
+                <small>Price per unit · Buy more, pay less</small>
+              </div>
+              <div class="swiper-wrap">
+                <div class="swiper commanSlider" data-mob="2.2" data-sm="3.2" data-lg="4" data-xl="4">
+                  <div class="swiper-wrapper">
+                    @foreach ($slabs as $slab)
+                      <div class="swiper-slide">
+                        <button type="button" class="tier-card {{ $loop->first ? 'active' : '' }}"
+                          data-min="{{ $slab->min_qty }}">
+                          <i class="tier-check fa-solid fa-check"></i>
+                          <em
+                            class="tier-tag">{{ $loop->first ? 'Base' : 'Save ₹' . number_format(max(0, $slabs->first()->price - $slab->price)) }}</em>
+                          <span
+                            class="tier-range">{{ $slab->max_qty ? $slab->min_qty . ' – ' . $slab->max_qty : $slab->min_qty . '+' }}
+                            units</span>
+                          <strong class="tier-price">₹{{ number_format($slab->price) }}</strong>
+                          @if ($product->mrp > $slab->price)<span class="tier-meta">Margin
+                          ₹{{ number_format($product->mrp - $slab->price) }}</span>@endif
+                        </button>
+                      </div>
+                    @endforeach
                   </div>
                 </div>
+                <div class="swiper-group">
+                  <button type="button" class="btn-prev" aria-label="Previous"><i
+                      class="fa-solid fa-chevron-left"></i></button>
+                  <button type="button" class="btn-next" aria-label="Next"><i
+                      class="fa-solid fa-chevron-right"></i></button>
+                </div>
               </div>
-              <div class="swiper-group">
-                <button type="button" class="btn-prev" aria-label="Previous">
-                  <i class="fa-solid fa-chevron-left"></i>
-                </button>
-                <button type="button" class="btn-next" aria-label="Next">
-                  <i class="fa-solid fa-chevron-right"></i>
-                </button>
-              </div>
+              <p class="tier-hint"><i class="fa-solid fa-arrow-trend-down"></i><span id="tierHint"></span></p>
             </div>
+          @endif
 
-            <p class="tier-hint">
-              <i class="fa-solid fa-arrow-trend-down"></i><span id="tierHint">Add 40 more units to get ₹329 per
-                unit.</span>
-            </p>
-          </div>
-
-          <p class="info-desc">
-            A compact 20W fast charger with a Type-C port, built for
-            everyday use. Fills compatible phones quickly and stays cool,
-            which makes it a dependable repeat-sell for your counter.
-          </p>
+          @if ($product->short_description)
+          <p class="info-desc">{{ $product->short_description }}</p>@endif
 
           <ul class="info-facts">
             <li><small>Brand</small><b>Goolie</b></li>
-            <li><small>Output</small><b>20W Fast Charging</b></li>
-            <li><small>Port</small><b>Type-C</b></li>
-            <li><small>Min. Order</small><b>10 Units</b></li>
+            @foreach ($factList->take(2) as $fact)
+              <li><small>{{ $fact['name'] }}</small><b>{{ $fact['value'] }}</b></li>
+            @endforeach
+            <li><small>Min. Order</small><b>{{ $moq }} {{ Str::plural('Unit', $moq) }}</b></li>
           </ul>
 
-          <div class="opt-group">
-            <div class="opt-head">
-              <span>Colour</span><b class="opt-value" id="colorName">White</b>
+          @foreach ($options as $o)
+            <div class="opt-group js-group" data-attr="{{ $o['id'] }}" @if ($o['parent']) data-parent="{{ $o['parent'] }}"
+            data-when="{{ json_encode($o['when']) }}" @endif>
+              <div class="opt-head">
+                <span>{{ $o['name'] }}</span><b class="opt-value">{{ $o['values']->first()->value }}</b>
+              </div>
+              <div class="{{ $o['type'] === 'color_swatch' ? 'opt-swatches' : 'opt-sizes' }}">
+                @foreach ($o['values'] as $value)
+                  <label class="{{ $o['type'] === 'color_swatch' ? 'opt-swatch' : 'opt-size' }}" title="{{ $value->value }}">
+                    <input type="radio" class="js-option" name="option[{{ $o['id'] }}]" value="{{ $value->id }}"
+                      data-name="{{ $value->value }}" {{ $loop->first ? 'checked' : '' }} />
+                    @if ($o['type'] !== 'color_swatch')
+                      <span>{{ $value->value }}</span>
+                    @elseif ($value->image)
+                      <span
+                        style="background-image: url('{{ asset('storage/' . $value->image) }}'); background-size: cover"></span>
+                    @else
+                      <span style="--c: {{ $value->hex_code ?: '#cccccc' }}"></span>
+                    @endif
+                  </label>
+                @endforeach
+              </div>
             </div>
-            <div class="opt-swatches">
-              <label class="opt-swatch" title="White"><input type="radio" name="color" value="white" data-name="White"
-                  checked /><span style="--c: #ffffff"></span></label>
-              <label class="opt-swatch" title="Black"><input type="radio" name="color" value="black"
-                  data-name="Black" /><span style="--c: #222222"></span></label>
-              <label class="opt-swatch" title="Powder Blue"><input type="radio" name="color" value="blue"
-                  data-name="Powder Blue" /><span style="--c: #b9d3ea"></span></label>
-            </div>
-          </div>
+          @endforeach
 
-          <div class="opt-group">
-            <div class="opt-head">
-              <span>Variant</span><b class="opt-value" id="sizeName">Charger Only</b>
-              <button type="button" class="size-guide" data-model=".size-pop">
-                <i class="fa-solid fa-circle-question"></i> Compatibility
-                Guide
-              </button>
-            </div>
-            <div class="opt-sizes">
-              <label class="opt-size"><input type="radio" name="size" value="charger" checked /><span>Charger
-                  Only</span></label>
-              <label class="opt-size"><input type="radio" name="size" value="cable" /><span>Charger + Cable</span></label>
-              <label class="opt-size"><input type="radio" name="size" value="dual" disabled /><span>Dual
-                  Port</span></label>
-            </div>
-            <p class="opt-note">
-              <i class="fa-solid fa-circle-info"></i> Total order quantity
-              must meet the 10-unit minimum.
-            </p>
-          </div>
+          @if ($product->compatibility_guide)
+            <button type="button" class="size-guide" data-model=".size-pop">
+              <i class="fa-solid fa-circle-question"></i> Compatibility Guide
+            </button>
+          @endif
 
-          <!-- BUY BOX -->
+          @if ($moq > 1)
+            <p class="opt-note"><i class="fa-solid fa-circle-info"></i> Total order quantity must meet the {{ $moq }}-unit
+              minimum.</p>
+          @endif
+
+
+
           <div class="info-actions">
-            <p class="info-stock">
-              <i class="fa-solid fa-circle"></i><b>In Stock</b><em>Bulk stock available</em>
+            <p class="info-stock"><i class="fa-solid fa-circle"></i><b id="stockText">In Stock</b><em id="stockNote"></em>
             </p>
-
             <div class="act-top">
               <div class="qty-box">
-                <button type="button" class="qty-minus" aria-label="Decrease quantity">
-                  <i class="fa-solid fa-minus"></i>
-                </button>
-                <input type="text" class="qty-input" value="10" data-moq="10" inputmode="numeric" aria-label="Quantity" />
-                <button type="button" class="qty-plus" aria-label="Increase quantity">
-                  <i class="fa-solid fa-plus"></i>
-                </button>
+                <button type="button" class="qty-minus" aria-label="Decrease quantity"><i
+                    class="fa-solid fa-minus"></i></button>
+                <input type="text" class="qty-input" value="{{ $moq }}" data-moq="{{ $moq }}" inputmode="numeric"
+                  aria-label="Quantity" />
+                <button type="button" class="qty-plus" aria-label="Increase quantity"><i
+                    class="fa-solid fa-plus"></i></button>
               </div>
               <div class="order-total">
                 <small>Order Value</small>
-                <strong id="orderTotal">₹3,490</strong>
-                <em id="orderUnits">10 units × ₹349</em>
+                <strong id="orderTotal"></strong>
+                <em id="orderUnits"></em>
               </div>
             </div>
-
-            <p class="moq-note">
-              <i class="fa-solid fa-triangle-exclamation"></i> Minimum order
-              is 10 units. Quantity changes in steps of 10.
-            </p>
-
+            @if ($moq > 1)
+              <p class="moq-note"><i class="fa-solid fa-triangle-exclamation"></i> Minimum order is {{ $moq }} units.</p>
+            @endif
             <div class="act-btns">
-              <button type="button" data-id="SKU-G1" data-qty="10" data-price="349"
-                data-name="Goolie 20W Fast Charger with Type-C Port" data-toast-title="Added to Cart"
-                data-toast-text="Goolie 20W Fast Charger (10 units) has been added to your cart."
-                data-toast-type="success" class="btn btn-outline-black">
-                Add to Cart
-              </button>
-              <a href="cart.html" class="btn btn-black">Buy Now</a>
+              <button type="button" class="btn btn-outline-black js-cart">Add to Cart</button>
+              <button type="button" class="btn btn-black js-buy">Buy Now</button>
             </div>
-            <button type="button" class="wish-link">
-              <i class="fa-regular fa-heart"></i> Save for Later
+            @php $wished = \App\Models\Wishlist::current()->where('product_id', $product->id)->exists(); @endphp
+            <button type="button" class="wish-link js-wish {{ $wished ? 'active' : '' }}" data-id="{{ $product->id }}"
+              aria-pressed="{{ $wished ? 'true' : 'false' }}">
+              <i class="{{ $wished ? 'fa-solid' : 'fa-regular' }} fa-heart"></i> Save for Later
             </button>
           </div>
 
-          <!-- DELIVERY -->
           <div class="info-delivery">
-            <div class="del-head">
-              <i class="fa-solid fa-location-dot"></i><b>Check Delivery</b>
-            </div>
-            <form class="pin-form" action="#" method="post">
+            <div class="del-head"><i class="fa-solid fa-location-dot"></i><b>Check Delivery</b></div>
+            <form class="pin-form" action="{{ url('pincode/check') }}" method="post">
+              @csrf
               <input type="text" name="pincode" inputmode="numeric" maxlength="6" placeholder="Enter your pincode"
                 aria-label="Pincode" />
               <button type="submit">Check</button>
             </form>
-            <p class="pin-result">
-              <i class="fa-solid fa-circle-info"></i><span>Enter your pincode to see delivery time for bulk
-                orders.</span>
-            </p>
+            <p class="pin-result"><i class="fa-solid fa-circle-info"></i><span>Enter your pincode to see delivery time for
+                bulk orders.</span></p>
             <ul class="del-points">
-              <li>
-                <i class="fa-solid fa-truck-fast"></i> Bulk orders shipped
-                across India
-              </li>
-              <li>
-                <i class="fa-solid fa-file-invoice"></i> GST invoice with
-                every order
-              </li>
-              <li>
-                <i class="fa-solid fa-box-open"></i> Packed in retail-ready
-                cartons
-              </li>
+              @if ($product->delivery_time)
+              <li><i class="fa-solid fa-clock"></i> Dispatch time: {{ $product->delivery_time }}</li>@endif
+              <li><i class="fa-solid fa-truck-fast"></i> Bulk orders shipped across India</li>
+              <li><i class="fa-solid fa-file-invoice"></i> GST invoice with every order</li>
+              <li><i class="fa-solid fa-box-open"></i> Packed in retail-ready cartons</li>
             </ul>
           </div>
 
-          <!-- RETAILER BENEFITS -->
           <div class="info-offers">
             <div class="offers-head">
               <h3>Retailer Benefits</h3>
             </div>
-            <div class="offer-row">
-              <span class="offer-ico"><i class="fa-solid fa-percent"></i></span>
-              <div class="offer-text">
-                <b>Bulk Pricing</b>
+            <div class="offer-row"><span class="offer-ico"><i class="fa-solid fa-percent"></i></span>
+              <div class="offer-text"><b>Bulk Pricing</b>
                 <p>Better rate per unit as your quantity grows.</p>
               </div>
             </div>
-            <div class="offer-row">
-              <span class="offer-ico"><i class="fa-solid fa-rotate"></i></span>
-              <div class="offer-text">
-                <b>Easy Reorders</b>
+            <div class="offer-row"><span class="offer-ico"><i class="fa-solid fa-rotate"></i></span>
+              <div class="offer-text"><b>Easy Reorders</b>
                 <p>Repeat your last order in a few taps.</p>
               </div>
             </div>
-            <div class="offer-row">
-              <span class="offer-ico"><i class="fa-solid fa-headset"></i></span>
-              <div class="offer-text">
-                <b>Retailer Support</b>
+            <div class="offer-row"><span class="offer-ico"><i class="fa-solid fa-headset"></i></span>
+              <div class="offer-text"><b>Retailer Support</b>
                 <p>Talk to our team about bulk requirements.</p>
               </div>
             </div>
           </div>
 
-          <!-- HELP -->
           <div class="info-help">
-            <div class="help-text">
-              <b>Need a bigger quantity?</b>
-              <p>
-                Talk to our team for custom bulk quotes and repeat orders.
-              </p>
+            <div class="help-text"><b>Need a bigger quantity?</b>
+              <p>Talk to our team for custom bulk quotes and repeat orders.</p>
             </div>
-            <div class="help-links">
-              <a href="javascript:void(0)" class="help-link"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
-              <a href="javascript:void(0)" class="help-link"><i class="fa-solid fa-phone"></i> Call Us</a>
-            </div>
+            @if ($general->whatsapp_url || $general->phone)
+              <div class="help-links">
+                @if ($general->whatsapp_url)
+                  <a href="{{ $general->whatsapp_url }}" target="_blank" rel="noopener" class="help-link"><i
+                      class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+                @endif
+                @if ($general->phone)
+                  <a href="tel:{{ preg_replace('/[^0-9+]/', '', $general->phone) }}" class="help-link"><i
+                      class="fa-solid fa-phone"></i> Call Us</a>
+                @endif
+              </div>
+            @endif
           </div>
 
-          <!-- ACCORDION -->
           <div class="accordion-wrapper">
             <div class="accordion-item active">
               <button type="button" class="accordion-header">
-                <h3>Product Details</h3>
-                <span class="accordion-icon">+</span>
+                <h3>Product Details</h3><span class="accordion-icon">+</span>
               </button>
               <div class="accordion-content">
                 <ul class="spec-list">
                   <li><span>Brand</span><b>Goolie</b></li>
-                  <li><span>Output</span><b>20W Fast Charging</b></li>
-                  <li><span>Port</span><b>Type-C</b></li>
-                  <li>
-                    <span>Compatibility</span><b>Type-C phones and accessories</b>
-                  </li>
-                  <li>
-                    <span>Colours</span><b>White, Black, Powder Blue</b>
-                  </li>
-                  <li>
-                    <span>Minimum Order Quantity</span><b>10 Units</b>
-                  </li>
+                  @foreach ($factList as $fact)
+                    <li><span>{{ $fact['name'] }}</span><b>{{ $fact['value'] }}</b></li>
+                  @endforeach
+                  @foreach ($options as $o)
+                    <li><span>{{ $o['name'] }}</span><b>{{ $o['values']->pluck('value')->implode(', ') }}</b></li>
+                  @endforeach
+                  @if ($product->deviceModels->isNotEmpty() || $product->deviceBrands->isNotEmpty())
+                    <li>
+                      <span>Compatibility</span><b>{{ ($product->deviceModels->isNotEmpty() ? $product->deviceModels : $product->deviceBrands)->pluck('name')->implode(', ') }}</b>
+                    </li>
+                  @endif
+                  <li><span>Minimum Order Quantity</span><b>{{ $moq }} {{ Str::plural('Unit', $moq) }}</b></li>
                 </ul>
-                <button type="button" class="policy-link" data-model=".size-pop">
-                  Open Compatibility Guide
-                  <i class="fa-solid fa-arrow-right-long"></i>
+                @if ($product->compatibility_guide)
+                  <button type="button" class="policy-link" data-model=".size-pop">
+                    Open Compatibility Guide <i class="fa-solid fa-arrow-right-long"></i>
+                  </button>
+                @endif
+              </div>
+            </div>
+            @if ($slabs->count() > 1)
+              <div class="accordion-item">
+                <button type="button" class="accordion-header">
+                  <h3>Bulk Order Details</h3><span class="accordion-icon">+</span>
                 </button>
+                <div class="accordion-content">
+                  <ul class="info-points">
+                    <li>Minimum Order Quantity is {{ $moq }} units per order.</li>
+                    @foreach ($slabs->skip(1) as $slab)
+                      <li>₹{{ number_format($slab->price) }} per unit from {{ $slab->min_qty }} units.</li>
+                    @endforeach
+                  </ul>
+                </div>
               </div>
-            </div>
-            <div class="accordion-item">
-              <button type="button" class="accordion-header">
-                <h3>Bulk Order Details</h3>
-                <span class="accordion-icon">+</span>
-              </button>
-              <div class="accordion-content">
-                <ul class="info-points">
-                  <li>Minimum Order Quantity is 10 units per order.</li>
-                  <li>Quantity increases in multiples of 10.</li>
-                  <li>Per unit price drops at 50, 100 and 250 units.</li>
-                  <li>One carton holds 100 units.</li>
-                </ul>
+            @endif
+            @if ($product->size_fit)
+              <div class="accordion-item">
+                <button type="button" class="accordion-header">
+                  <h3>What's in the Box</h3><span class="accordion-icon">+</span>
+                </button>
+                <div class="accordion-content">
+                  {!! $product->size_fit !!}
+                </div>
               </div>
-            </div>
-            <div class="accordion-item">
-              <button type="button" class="accordion-header">
-                <h3>What's in the Box</h3>
-                <span class="accordion-icon">+</span>
-              </button>
-              <div class="accordion-content">
-                <ul class="info-points">
-                  <li>1 Goolie 20W Fast Charger.</li>
-                  <li>Charger + Cable variant includes a Type-C cable.</li>
-                  <li>User manual.</li>
-                </ul>
+            @endif
+            @if ($product->shipping_delivery)
+              <div class="accordion-item">
+                <button type="button" class="accordion-header">
+                  <h3>Shipping &amp; Delivery</h3><span class="accordion-icon">+</span>
+                </button>
+                <div class="accordion-content">
+                  {!! $product->shipping_delivery !!}
+                </div>
               </div>
-            </div>
-            <div class="accordion-item">
-              <button type="button" class="accordion-header">
-                <h3>Shipping &amp; Delivery</h3>
-                <span class="accordion-icon">+</span>
-              </button>
-              <div class="accordion-content">
-                <ul class="info-points">
-                  <li>
-                    Dispatch and delivery timelines are shown at checkout.
-                  </li>
-                  <li>
-                    Bulk orders are packed in cartons for safe transit.
-                  </li>
-                  <li>A tracking link is shared by email and SMS.</li>
-                </ul>
+            @endif
+            @if ($product->returns_exchange || $product->care_instructions)
+              <div class="accordion-item">
+                <button type="button" class="accordion-header">
+                  <h3>Returns &amp; Warranty</h3><span class="accordion-icon">+</span>
+                </button>
+                <div class="accordion-content">
+                  {!! $product->returns_exchange !!}
+                  {!! $product->care_instructions !!}
+                </div>
               </div>
-            </div>
-            <div class="accordion-item">
-              <button type="button" class="accordion-header">
-                <h3>Returns &amp; Warranty</h3>
-                <span class="accordion-icon">+</span>
-              </button>
-              <div class="accordion-content">
-                <p>
-                  Return, replacement and warranty terms for retailer orders
-                  will be listed here once confirmed.
-                </p>
-              </div>
-            </div>
+            @endif
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ================= SECTION B ================= -->
   <section class="detail-secB">
     <div class="container">
       <div class="craft-grid">
@@ -453,65 +363,51 @@
           <div class="heading">
             <span>Built for Retail</span>
             <h3>Easy to Stock,<br /><span>Easy to Sell</span></h3>
-            <p>
-              A fast moving everyday accessory that your customers already
-              ask for.
-            </p>
+            <p>A fast moving everyday accessory that your customers already ask for.</p>
           </div>
-
           <ol class="rt-steps">
-            <li>
-              <span class="rt-ico"><i class="fa-solid fa-boxes-stacked"></i></span>
-              <div>
-                <small>Step 01</small><b>Order from 10 Units</b>
-                <p>
-                  Start small, then scale up as the product sells at your
-                  counter.
-                </p>
+            <li><span class="rt-ico"><i class="fa-solid fa-boxes-stacked"></i></span>
+              <div><small>Step 01</small><b>Order from 10 Units</b>
+                <p>Start small, then scale up as the product sells at your counter.</p>
               </div>
             </li>
-            <li>
-              <span class="rt-ico"><i class="fa-solid fa-box-open"></i></span>
-              <div>
-                <small>Step 02</small><b>Packed Retail Ready</b>
-                <p>
-                  Each charger comes boxed, so it can go straight onto your
-                  shelf.
-                </p>
+            <li><span class="rt-ico"><i class="fa-solid fa-box-open"></i></span>
+              <div><small>Step 02</small><b>Packed Retail Ready</b>
+                <p>Each charger comes boxed, so it can go straight onto your shelf.</p>
               </div>
             </li>
-            <li>
-              <span class="rt-ico"><i class="fa-solid fa-truck-fast"></i></span>
-              <div>
-                <small>Step 03</small><b>Delivered Across India</b>
+            <li><span class="rt-ico"><i class="fa-solid fa-truck-fast"></i></span>
+              <div><small>Step 03</small><b>Delivered Across India</b>
                 <p>Tracked shipping with a GST invoice on every order.</p>
               </div>
             </li>
           </ol>
-
           <ul class="craft-stats">
             <li><b>10</b><small>Minimum units</small></li>
             <li><b>3</b><small>Bulk price slabs</small></li>
             <li><b>20W</b><small>Fast charging</small></li>
           </ul>
         </div>
-
         <div class="craft-visual">
           <figure class="craft-photo">
             <img src="{{ asset('assets/images/home/why.png') }}" alt="Goolie chargers packed for retail" loading="lazy" />
-            <figcaption class="craft-cap">
-              <i class="fa-solid fa-bolt"></i> Goolie by Shyamo Digital
-            </figcaption>
+            <figcaption class="craft-cap"><i class="fa-solid fa-bolt"></i> Goolie by Shyamo Digital</figcaption>
           </figure>
-          <div class="craft-badge">
-            <small>Carton Pack</small><b>100 units per carton</b>
-          </div>
+          <div class="craft-badge"><small>Carton Pack</small><b>100 units per carton</b></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ================= SECTION C : REVIEWS ================= -->
+  @php
+    $total = $reviewTabs[1][1];
+    $avg = (float) $product->avg_rating;
+    $pct = fn($n) => $total ? round($n / $total * 100) : 0;
+    $good = $pct(($ratingCounts[5] ?? 0) + ($ratingCounts[4] ?? 0));
+    $mid = $pct($ratingCounts[3] ?? 0);
+    $bad = $pct(($ratingCounts[2] ?? 0) + ($ratingCounts[1] ?? 0));
+  @endphp
+
   <section class="detail-secC" id="reviews">
     <div class="container">
       <div class="heading">
@@ -522,919 +418,223 @@
 
       <div class="review-summary">
         <div class="rs-score">
-          <b>4.6</b><span>/ 5</span>
+          <b>{{ number_format($avg, 1) }}</b><span>/ 5</span>
           <div class="rs-stars">
-            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
-              class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            @for ($i = 1; $i <= 5; $i++)<i class="{{ $i <= round($avg) ? 'fa-solid' : 'fa-regular' }} fa-star"></i>@endfor
           </div>
-          <p>Based on 1,248 reviews</p>
+          <p>Based on {{ number_format($total) }} {{ Str::plural('review', $total) }}</p>
         </div>
-
         <ul class="rs-bars">
-          <li>
-            <span>5 <i class="fa-solid fa-star"></i></span>
-            <div class="bar"><i style="width: 72%"></i></div>
-            <em>898</em>
-          </li>
-          <li>
-            <span>4 <i class="fa-solid fa-star"></i></span>
-            <div class="bar"><i style="width: 18%"></i></div>
-            <em>225</em>
-          </li>
-          <li>
-            <span>3 <i class="fa-solid fa-star"></i></span>
-            <div class="bar"><i style="width: 6%"></i></div>
-            <em>75</em>
-          </li>
-          <li>
-            <span>2 <i class="fa-solid fa-star"></i></span>
-            <div class="bar"><i style="width: 3%"></i></div>
-            <em>37</em>
-          </li>
-          <li>
-            <span>1 <i class="fa-solid fa-star"></i></span>
-            <div class="bar"><i style="width: 1%"></i></div>
-            <em>13</em>
-          </li>
+          @foreach ([5, 4, 3, 2, 1] as $star)
+            <li>
+              <span>{{ $star }} <i class="fa-solid fa-star"></i></span>
+              <div class="bar"><i style="width: {{ $pct($ratingCounts[$star] ?? 0) }}%"></i></div>
+              <em>{{ number_format($ratingCounts[$star] ?? 0) }}</em>
+            </li>
+          @endforeach
         </ul>
-
         <div class="rs-fit">
           <h3>How does it perform?</h3>
-          <div class="fit-meter">
-            <i style="width: 86%"></i><i style="width: 9%"></i><i style="width: 5%"></i>
-          </div>
+          <div class="fit-meter"><i style="width: {{ $good }}%"></i><i style="width: {{ $mid }}%"></i><i
+              style="width: {{ $bad }}%"></i></div>
           <ul class="fit-legend">
-            <li><span></span>As described <em>86%</em></li>
-            <li><span></span>Average <em>9%</em></li>
-            <li><span></span>Needs work <em>5%</em></li>
+            <li><span></span>As described <em>{{ $good }}%</em></li>
+            <li><span></span>Average <em>{{ $mid }}%</em></li>
+            <li><span></span>Needs work <em>{{ $bad }}%</em></li>
           </ul>
-          <div class="rs-btns">
-            <button type="button" class="btn btn-black" data-model=".review-pop">
-              Write a Review
-            </button>
+          <div class="rs-btns"><button type="button" class="btn btn-black"
+              data-model="{{ $customer ? '.review-pop' : '.login-pop' }}">Write a Review</button></div>
+        </div>
+      </div>
+
+      @if ($reviewPhotos->isNotEmpty())
+        <div class="review-photos">
+          <h3>Customer Photos <span>({{ $reviewPhotos->count() }})</span></h3>
+          <div class="rp-grid">
+            @foreach ($reviewPhotos->take(6) as $photo)
+              @php $more = $loop->iteration === 6 && $reviewPhotos->count() > 6; @endphp
+              <a href="{{ asset('storage/' . $photo->image) }}" class="rp-item {{ $more ? 'more' : '' }} glightbox"
+                data-gallery="customer-photos"><img src="{{ asset('storage/' . $photo->image) }}"
+                  alt="Customer photo {{ $loop->iteration }}"
+                  loading="lazy" />@if ($more)<span>+{{ $reviewPhotos->count() - 6 }}</span>@endif</a>
+            @endforeach
           </div>
         </div>
-      </div>
+      @endif
 
-      <div class="review-photos">
-        <h3>Customer Photos <span>(38)</span></h3>
-        <div class="rp-grid">
-          <a href="{{ asset('assets/images/home/cat1.jpg') }}" class="rp-item glightbox" data-gallery="customer-photos"><img
-              src="{{ asset('assets/images/home/cat1.jpg') }}" alt="Customer photo 1" loading="lazy" /></a>
-          <a href="{{ asset('assets/images/home/cat2.jpg') }}" class="rp-item glightbox" data-gallery="customer-photos"><img
-              src="{{ asset('assets/images/home/cat2.jpg') }}" alt="Customer photo 2" loading="lazy" /></a>
-          <a href="{{ asset('assets/images/home/cat3.jpg') }}" class="rp-item glightbox" data-gallery="customer-photos"><img
-              src="{{ asset('assets/images/home/cat3.jpg') }}" alt="Customer photo 3" loading="lazy" /></a>
-          <a href="{{ asset('assets/images/home/cat4.jpg') }}" class="rp-item glightbox" data-gallery="customer-photos"><img
-              src="{{ asset('assets/images/home/cat4.jpg') }}" alt="Customer photo 4" loading="lazy" /></a>
-          <a href="{{ asset('assets/images/home/cat2.jpg') }}" class="rp-item glightbox" data-gallery="customer-photos"><img
-              src="{{ asset('assets/images/home/cat2.jpg') }}" alt="Customer photo 5" loading="lazy" /></a>
-          <a href="{{ asset('assets/images/home/cat6.jpg') }}" class="rp-item more glightbox" data-gallery="customer-photos"><img
-              src="{{ asset('assets/images/home/cat6.jpg') }}" alt="More customer photos" loading="lazy" /><span>+33</span></a>
+      @if ($total)
+        <div class="review-bar">
+          <ul class="tab-nav">
+            @foreach ($reviewTabs as $key => [$label, $count, $list])
+              <li class="{{ $loop->first ? 'active' : '' }}" data-tab="{{ $key }}">{{ $label }} ({{ number_format($count) }})
+              </li>
+            @endforeach
+          </ul>
+          <div class="review-sort">
+            <select aria-label="Sort reviews" id="reviewSort">
+              @foreach (['recent' => 'Most Recent', 'featured' => 'Most Helpful', 'high' => 'Highest Rating', 'low' => 'Lowest Rating'] as $value => $label)
+                <option value="{{ $value }}" {{ $reviewSort === $value ? 'selected' : '' }}>{{ $label }}</option>
+              @endforeach
+            </select>
+          </div>
         </div>
-      </div>
 
-      <div class="review-bar">
-        <ul class="tab-nav">
-          <li class="active" data-tab="1">All (1,248)</li>
-          <li data-tab="2">Retailers (86)</li>
-          <li data-tab="3">5 Star (898)</li>
-        </ul>
-        <div class="review-sort">
-          <select aria-label="Sort reviews">
-            <option>Most Recent</option>
-            <option>Most Helpful</option>
-            <option>Highest Rating</option>
-            <option>Lowest Rating</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="tab-nav-content">
-        <!-- TAB 1 -->
-        <div class="tabs active" data-tab="1">
-          <div class="swiper-wrap">
-            <div class="swiper commanSlider" data-mob="1.1" data-sm="2.2" data-lg="3" data-xl="3">
-              <div class="swiper-wrapper">
-                <div class="swiper-slide">
-                  <div class="rev-card">
-                    <div class="rev-top">
-                      <span class="rev-avatar">RS</span>
-                      <div>
-                        <h5>Rohit Sharma</h5>
-                        <span class="rev-verified"><i class="fa-solid fa-circle-check"></i> Verified
-                          Purchase</span>
+        <div class="tab-nav-content">
+          @foreach ($reviewTabs as $key => [$label, $count, $list])
+            <div class="tabs {{ $loop->first ? 'active' : '' }}" data-tab="{{ $key }}">
+              <div class="swiper-wrap">
+                <div class="swiper commanSlider" data-mob="1.1" data-sm="2.2" data-lg="3" data-xl="3">
+                  <div class="swiper-wrapper">
+                    @foreach ($list as $review)
+                      @php
+                        $name = $review->customer->name ?? 'Customer';
+                        $initials = collect(explode(' ', $name))->filter()->take(2)->map(fn($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('');
+                      @endphp
+                      <div class="swiper-slide">
+                        <div class="rev-card">
+                          <div class="rev-top">
+                            <span class="rev-avatar">{{ $initials }}</span>
+                            <div>
+                              <h5>{{ $name }}</h5>
+                              @if ($review->verified_purchase)<span class="rev-verified"><i
+                              class="fa-solid fa-circle-check"></i> Verified Purchase</span>@endif
+                            </div>
+                          </div>
+                          <div class="rev-stars">
+                            @for ($i = 1; $i <= 5; $i++)<i
+                            class="{{ $i <= $review->rating ? 'fa-solid' : 'fa-regular' }} fa-star"></i>@endfor
+                          </div>
+                          <h6>{{ $review->title }}</h6>
+                          <p>{{ $review->review }}</p>
+                          @if ($review->orderItem?->quantity)
+                            <ul class="rev-meta">
+                              <li>Qty: {{ $review->orderItem->quantity }}</li>
+                          </ul>@endif
+                          @if ($review->images->isNotEmpty())
+                            <div class="rev-photos">
+                              @foreach ($review->images as $photo)
+                                <a href="{{ asset('storage/' . $photo->image) }}" class="glightbox"
+                                  data-gallery="rv-{{ $key }}-{{ $review->id }}"><img src="{{ asset('storage/' . $photo->image) }}"
+                                    alt="Review photo" loading="lazy" /></a>
+                              @endforeach
+                            </div>
+                          @endif
+                          <div class="rev-foot"><span class="rev-date">{{ $review->created_at?->format('F Y') }}</span></div>
+                        </div>
                       </div>
-                    </div>
-                    <div class="rev-stars">
-                      <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
-                        class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
-                    </div>
-                    <h6>Charges fast and stays cool</h6>
-                    <p>
-                      Goes from 20% to 70% in about half an hour. Build
-                      feels solid and it has worked daily without any issue.
-                    </p>
-                    <ul class="rev-meta">
-                      <li>Qty: 1</li>
-                      <li>Colour: White</li>
-                      <li>Charger Only</li>
-                    </ul>
-                    <div class="rev-photos">
-                      <a href="{{ asset('assets/images/home/cat1.jpg') }}" class="glightbox" data-gallery="rv-a1"><img
-                          src="{{ asset('assets/images/home/cat1.jpg') }}" alt="Review photo" loading="lazy" /></a>
-                      <a href="{{ asset('assets/images/home/cat4.jpg') }}" class="glightbox" data-gallery="rv-a1"><img
-                          src="{{ asset('assets/images/home/cat4.jpg') }}" alt="Review photo" loading="lazy" /></a>
-                    </div>
-                    <div class="rev-foot">
-                      <span class="rev-date">November 2026</span><button type="button" class="rv-helpful">
-                        <i class="fa-regular fa-thumbs-up"></i> Helpful (14)
-                      </button>
-                    </div>
+                    @endforeach
                   </div>
                 </div>
-
-                <div class="swiper-slide">
-                  <div class="rev-card">
-                    <div class="rev-top">
-                      <span class="rev-avatar">AM</span>
-                      <div>
-                        <h5>Amit Mobile Point</h5>
-                        <span class="rev-verified"><i class="fa-solid fa-circle-check"></i> Verified
-                          Retailer</span>
-                      </div>
-                    </div>
-                    <div class="rev-stars">
-                      <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
-                        class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
-                    </div>
-                    <h6>Sells out every week</h6>
-                    <p>
-                      Ordered 50 units for my shop. Packaging is neat and
-                      customers pick it up quickly at this price.
-                    </p>
-                    <ul class="rev-meta">
-                      <li>Qty: 50</li>
-                      <li>Colour: Black</li>
-                      <li>Retailer</li>
-                    </ul>
-                    <div class="rev-photos">
-                      <a href="{{ asset('assets/images/home/cat2.jpg') }}" class="glightbox" data-gallery="rv-a2"><img
-                          src="{{ asset('assets/images/home/cat2.jpg') }}" alt="Review photo" loading="lazy" /></a>
-                      <a href="{{ asset('assets/images/home/cat3.jpg') }}" class="glightbox" data-gallery="rv-a2"><img
-                          src="{{ asset('assets/images/home/cat3.jpg') }}" alt="Review photo" loading="lazy" /></a>
-                      <a href="{{ asset('assets/images/home/cat6.jpg') }}" class="glightbox" data-gallery="rv-a2"><img
-                          src="{{ asset('assets/images/home/cat6.jpg') }}" alt="Review photo" loading="lazy" /></a>
-                    </div>
-                    <div class="rev-foot">
-                      <span class="rev-date">November 2026</span><button type="button" class="rv-helpful">
-                        <i class="fa-regular fa-thumbs-up"></i> Helpful (22)
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="swiper-slide">
-                  <div class="rev-card">
-                    <div class="rev-top">
-                      <span class="rev-avatar">PV</span>
-                      <div>
-                        <h5>Priya Verma</h5>
-                        <span class="rev-verified"><i class="fa-solid fa-circle-check"></i> Verified
-                          Purchase</span>
-                      </div>
-                    </div>
-                    <div class="rev-stars">
-                      <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
-                        class="fa-solid fa-star"></i><i class="fa-regular fa-star"></i>
-                    </div>
-                    <h6>Good for the price</h6>
-                    <p>
-                      Works well with my phone and the size is handy for
-                      travel. Delivery was a day later than expected.
-                    </p>
-                    <ul class="rev-meta">
-                      <li>Qty: 1</li>
-                      <li>Colour: Blue</li>
-                      <li>Charger + Cable</li>
-                    </ul>
-                    <div class="rev-photos">
-                      <a href="{{ asset('assets/images/home/cat3.jpg') }}" class="glightbox" data-gallery="rv-a3"><img
-                          src="{{ asset('assets/images/home/cat3.jpg') }}" alt="Review photo" loading="lazy" /></a>
-                    </div>
-                    <div class="rev-foot">
-                      <span class="rev-date">October 2026</span><button type="button" class="rv-helpful">
-                        <i class="fa-regular fa-thumbs-up"></i> Helpful (6)
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="swiper-slide">
-                  <div class="rev-card">
-                    <div class="rev-top">
-                      <span class="rev-avatar">SG</span>
-                      <div>
-                        <h5>Shree Gadgets</h5>
-                        <span class="rev-verified"><i class="fa-solid fa-circle-check"></i> Verified
-                          Retailer</span>
-                      </div>
-                    </div>
-                    <div class="rev-stars">
-                      <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
-                        class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
-                    </div>
-                    <h6>Reordered within a month</h6>
-                    <p>
-                      Very few complaints from customers. The bulk slabs
-                      help with margins, so I moved up to 100 units.
-                    </p>
-                    <ul class="rev-meta">
-                      <li>Qty: 100</li>
-                      <li>Colour: White</li>
-                      <li>Retailer</li>
-                    </ul>
-                    <div class="rev-photos">
-                      <a href="{{ asset('assets/images/home/cat1.jpg') }}" class="glightbox" data-gallery="rv-a4"><img
-                          src="{{ asset('assets/images/home/cat1.jpg') }}" alt="Review photo" loading="lazy" /></a>
-                      <a href="{{ asset('assets/images/home/cat2.jpg') }}" class="glightbox" data-gallery="rv-a4"><img
-                          src="{{ asset('assets/images/home/cat2.jpg') }}" alt="Review photo" loading="lazy" /></a>
-                    </div>
-                    <div class="rev-foot">
-                      <span class="rev-date">October 2026</span><button type="button" class="rv-helpful">
-                        <i class="fa-regular fa-thumbs-up"></i> Helpful (18)
-                      </button>
-                    </div>
-                  </div>
+                <div class="swiper-group">
+                  <button type="button" class="btn-prev" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M15 5l-7 7 7 7" />
+                    </svg></button>
+                  <button type="button" class="btn-next" aria-label="Next"><svg viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M9 5l7 7-7 7" />
+                    </svg></button>
                 </div>
               </div>
             </div>
-            <div class="swiper-group">
-              <button type="button" class="btn-prev" aria-label="Previous">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-                  stroke-linejoin="round">
-                  <path d="M15 5l-7 7 7 7" />
-                </svg>
-              </button>
-              <button type="button" class="btn-next" aria-label="Next">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-                  stroke-linejoin="round">
-                  <path d="M9 5l7 7-7 7" />
-                </svg>
-              </button>
-            </div>
-          </div>
+          @endforeach
         </div>
-
-        <!-- TAB 2 -->
-        <div class="tabs" data-tab="2">
-          <div class="swiper-wrap">
-            <div class="swiper commanSlider" data-mob="1.1" data-sm="2.2" data-lg="3" data-xl="3">
-              <div class="swiper-wrapper">
-                <div class="swiper-slide">
-                  <div class="rev-card">
-                    <div class="rev-top">
-                      <span class="rev-avatar">AM</span>
-                      <div>
-                        <h5>Amit Mobile Point</h5>
-                        <span class="rev-verified"><i class="fa-solid fa-circle-check"></i> Verified
-                          Retailer</span>
-                      </div>
-                    </div>
-                    <div class="rev-stars">
-                      <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
-                        class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
-                    </div>
-                    <h6>Sells out every week</h6>
-                    <p>
-                      Ordered 50 units for my shop. Packaging is neat and
-                      customers pick it up quickly at this price.
-                    </p>
-                    <ul class="rev-meta">
-                      <li>Qty: 50</li>
-                      <li>Colour: Black</li>
-                      <li>Retailer</li>
-                    </ul>
-                    <div class="rev-photos">
-                      <a href="{{ asset('assets/images/home/cat2.jpg') }}" class="glightbox" data-gallery="rv-b1"><img
-                          src="{{ asset('assets/images/home/cat2.jpg') }}" alt="Review photo" loading="lazy" /></a>
-                      <a href="{{ asset('assets/images/home/cat3.jpg') }}" class="glightbox" data-gallery="rv-b1"><img
-                          src="{{ asset('assets/images/home/cat3.jpg') }}" alt="Review photo" loading="lazy" /></a>
-                      <a href="{{ asset('assets/images/home/cat6.jpg') }}" class="glightbox" data-gallery="rv-b1"><img
-                          src="{{ asset('assets/images/home/cat6.jpg') }}" alt="Review photo" loading="lazy" /></a>
-                    </div>
-                    <div class="rev-foot">
-                      <span class="rev-date">November 2026</span><button type="button" class="rv-helpful">
-                        <i class="fa-regular fa-thumbs-up"></i> Helpful (22)
-                      </button>
-                    </div>
-                  </div>
-                </div>
-                <div class="swiper-slide">
-                  <div class="rev-card">
-                    <div class="rev-top">
-                      <span class="rev-avatar">SG</span>
-                      <div>
-                        <h5>Shree Gadgets</h5>
-                        <span class="rev-verified"><i class="fa-solid fa-circle-check"></i> Verified
-                          Retailer</span>
-                      </div>
-                    </div>
-                    <div class="rev-stars">
-                      <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
-                        class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
-                    </div>
-                    <h6>Reordered within a month</h6>
-                    <p>
-                      Very few complaints from customers. The bulk slabs
-                      help with margins, so I moved up to 100 units.
-                    </p>
-                    <ul class="rev-meta">
-                      <li>Qty: 100</li>
-                      <li>Colour: White</li>
-                      <li>Retailer</li>
-                    </ul>
-                    <div class="rev-photos">
-                      <a href="{{ asset('assets/images/home/cat1.jpg') }}" class="glightbox" data-gallery="rv-b2"><img
-                          src="{{ asset('assets/images/home/cat1.jpg') }}" alt="Review photo" loading="lazy" /></a>
-                      <a href="{{ asset('assets/images/home/cat2.jpg') }}" class="glightbox" data-gallery="rv-b2"><img
-                          src="{{ asset('assets/images/home/cat2.jpg') }}" alt="Review photo" loading="lazy" /></a>
-                    </div>
-                    <div class="rev-foot">
-                      <span class="rev-date">October 2026</span><button type="button" class="rv-helpful">
-                        <i class="fa-regular fa-thumbs-up"></i> Helpful (18)
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="swiper-group">
-              <button type="button" class="btn-prev" aria-label="Previous">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-                  stroke-linejoin="round">
-                  <path d="M15 5l-7 7 7 7" />
-                </svg>
-              </button>
-              <button type="button" class="btn-next" aria-label="Next">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-                  stroke-linejoin="round">
-                  <path d="M9 5l7 7-7 7" />
-                </svg>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 3 -->
-        <div class="tabs" data-tab="3">
-          <div class="swiper-wrap">
-            <div class="swiper commanSlider" data-mob="1.1" data-sm="2.2" data-lg="3" data-xl="3">
-              <div class="swiper-wrapper">
-                <div class="swiper-slide">
-                  <div class="rev-card">
-                    <div class="rev-top">
-                      <span class="rev-avatar">RS</span>
-                      <div>
-                        <h5>Rohit Sharma</h5>
-                        <span class="rev-verified"><i class="fa-solid fa-circle-check"></i> Verified
-                          Purchase</span>
-                      </div>
-                    </div>
-                    <div class="rev-stars">
-                      <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
-                        class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
-                    </div>
-                    <h6>Charges fast and stays cool</h6>
-                    <p>
-                      Goes from 20% to 70% in about half an hour. Build
-                      feels solid and it has worked daily without any issue.
-                    </p>
-                    <ul class="rev-meta">
-                      <li>Qty: 1</li>
-                      <li>Colour: White</li>
-                      <li>Charger Only</li>
-                    </ul>
-                    <div class="rev-photos">
-                      <a href="{{ asset('assets/images/home/cat1.jpg') }}" class="glightbox" data-gallery="rv-c1"><img
-                          src="{{ asset('assets/images/home/cat1.jpg') }}" alt="Review photo" loading="lazy" /></a>
-                      <a href="{{ asset('assets/images/home/cat4.jpg') }}" class="glightbox" data-gallery="rv-c1"><img
-                          src="{{ asset('assets/images/home/cat4.jpg') }}" alt="Review photo" loading="lazy" /></a>
-                    </div>
-                    <div class="rev-foot">
-                      <span class="rev-date">November 2026</span><button type="button" class="rv-helpful">
-                        <i class="fa-regular fa-thumbs-up"></i> Helpful (14)
-                      </button>
-                    </div>
-                  </div>
-                </div>
-                <div class="swiper-slide">
-                  <div class="rev-card">
-                    <div class="rev-top">
-                      <span class="rev-avatar">AM</span>
-                      <div>
-                        <h5>Amit Mobile Point</h5>
-                        <span class="rev-verified"><i class="fa-solid fa-circle-check"></i> Verified
-                          Retailer</span>
-                      </div>
-                    </div>
-                    <div class="rev-stars">
-                      <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
-                        class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
-                    </div>
-                    <h6>Sells out every week</h6>
-                    <p>
-                      Ordered 50 units for my shop. Packaging is neat and
-                      customers pick it up quickly at this price.
-                    </p>
-                    <ul class="rev-meta">
-                      <li>Qty: 50</li>
-                      <li>Colour: Black</li>
-                      <li>Retailer</li>
-                    </ul>
-                    <div class="rev-photos">
-                      <a href="{{ asset('assets/images/home/cat2.jpg') }}" class="glightbox" data-gallery="rv-c2"><img
-                          src="{{ asset('assets/images/home/cat2.jpg') }}" alt="Review photo" loading="lazy" /></a>
-                      <a href="{{ asset('assets/images/home/cat3.jpg') }}" class="glightbox" data-gallery="rv-c2"><img
-                          src="{{ asset('assets/images/home/cat3.jpg') }}" alt="Review photo" loading="lazy" /></a>
-                    </div>
-                    <div class="rev-foot">
-                      <span class="rev-date">November 2026</span><button type="button" class="rv-helpful">
-                        <i class="fa-regular fa-thumbs-up"></i> Helpful (22)
-                      </button>
-                    </div>
-                  </div>
-                </div>
-                <div class="swiper-slide">
-                  <div class="rev-card">
-                    <div class="rev-top">
-                      <span class="rev-avatar">SG</span>
-                      <div>
-                        <h5>Shree Gadgets</h5>
-                        <span class="rev-verified"><i class="fa-solid fa-circle-check"></i> Verified
-                          Retailer</span>
-                      </div>
-                    </div>
-                    <div class="rev-stars">
-                      <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i
-                        class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
-                    </div>
-                    <h6>Reordered within a month</h6>
-                    <p>
-                      Very few complaints from customers. The bulk slabs
-                      help with margins, so I moved up to 100 units.
-                    </p>
-                    <ul class="rev-meta">
-                      <li>Qty: 100</li>
-                      <li>Colour: White</li>
-                      <li>Retailer</li>
-                    </ul>
-                    <div class="rev-photos">
-                      <a href="{{ asset('assets/images/home/cat1.jpg') }}" class="glightbox" data-gallery="rv-c3"><img
-                          src="{{ asset('assets/images/home/cat1.jpg') }}" alt="Review photo" loading="lazy" /></a>
-                      <a href="{{ asset('assets/images/home/cat2.jpg') }}" class="glightbox" data-gallery="rv-c3"><img
-                          src="{{ asset('assets/images/home/cat2.jpg') }}" alt="Review photo" loading="lazy" /></a>
-                    </div>
-                    <div class="rev-foot">
-                      <span class="rev-date">October 2026</span><button type="button" class="rv-helpful">
-                        <i class="fa-regular fa-thumbs-up"></i> Helpful (18)
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="swiper-group">
-              <button type="button" class="btn-prev" aria-label="Previous">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-                  stroke-linejoin="round">
-                  <path d="M15 5l-7 7 7 7" />
-                </svg>
-              </button>
-              <button type="button" class="btn-next" aria-label="Next">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-                  stroke-linejoin="round">
-                  <path d="M9 5l7 7-7 7" />
-                </svg>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+      @else
+        <p>No reviews yet. Be the first to review this product.</p>
+      @endif
     </div>
   </section>
 
-  <!-- ================= SECTION D ================= -->
-  <section class="detail-secD">
-    <div class="container">
-      <div class="heading">
-        <span>Curated for You</span>
-        <h3>You May <span>Also Like</span></h3>
-        <p>Add these to the same order and save on shipping.</p>
-      </div>
-      <div class="swiper-wrap">
-        <div class="swiper commanSlider" data-mob="2" data-sm="2.5" data-lg="3.5" data-xl="4">
-          <div class="swiper-wrapper">
-            <div class="swiper-slide">
-              <article class="prod_card">
-                <div class="pc-media">
-                  <span class="pc-badge">Best Seller</span>
-                  <div class="pc-actions">
-                    <button type="button" class="pc-act wish-btn" aria-label="Add to wishlist">
-                      <i class="fa-regular fa-heart"></i>
-                    </button>
-                    <button type="button" class="pc-act" data-quick-view aria-label="Quick view">
-                      <i class="fa-regular fa-eye"></i>
-                    </button>
-                  </div>
-                  <a href="product-detail.html" class="pc-link"><img src="{{ asset('assets/images/home/cat4.jpg') }}"
-                      alt="Goolie USB-C Fast Charging Cable" loading="lazy" /></a>
-                </div>
-                <div class="pc-body">
-                  <div class="pc-meta">
-                    <span class="pc-brand">Goolie</span><span class="pc-rate"><i class="fa-solid fa-star"></i>4.7
-                      <small>(2,031)</small></span>
-                  </div>
-                  <h4 class="pc-name">
-                    <a href="product-detail.html">Goolie USB-C Braided Fast Charging Cable, 1 m</a>
-                  </h4>
-                  <div class="pc-price">
-                    <strong class="price-now">₹249</strong><del class="price-old">₹499</del><span class="pc-off">50%
-                      OFF</span>
-                  </div>
-                  <p class="pc-save">You save ₹250</p>
-                  <div class="pc-btns">
-                    <button type="button" class="pc-cart" data-id="SKU-CAB-USBC"
-                      data-name="Goolie USB-C Braided Fast Charging Cable, 1 m" data-toast-title="Added to Cart"
-                      data-toast-text="Goolie USB-C Braided Fast Charging Cable, 1 m has been added to your cart."
-                      data-toast-type="success">
-                      Add to Cart</button><a href="product-detail.html" class="pc-buy">Buy Now</a>
-                  </div>
-                </div>
-              </article>
-            </div>
-
-            <div class="swiper-slide">
-              <article class="prod_card">
-                <div class="pc-media">
-                  <span class="pc-badge">Top Rated</span>
-                  <div class="pc-actions">
-                    <button type="button" class="pc-act wish-btn" aria-label="Add to wishlist">
-                      <i class="fa-regular fa-heart"></i>
-                    </button>
-                    <button type="button" class="pc-act" data-quick-view aria-label="Quick view">
-                      <i class="fa-regular fa-eye"></i>
-                    </button>
-                  </div>
-                  <a href="product-detail.html" class="pc-link"><img src="{{ asset('assets/images/home/cat2.jpg') }}"
-                      alt="Goolie 33W GaN Wall Adapter" loading="lazy" /></a>
-                </div>
-                <div class="pc-body">
-                  <div class="pc-meta">
-                    <span class="pc-brand">Goolie</span><span class="pc-rate"><i class="fa-solid fa-star"></i>4.5
-                      <small>(734)</small></span>
-                  </div>
-                  <h4 class="pc-name">
-                    <a href="product-detail.html">Goolie 33W GaN Wall Adapter with Dual Port</a>
-                  </h4>
-                  <div class="pc-price">
-                    <strong class="price-now">₹899</strong><del class="price-old">₹1,499</del><span class="pc-off">40%
-                      OFF</span>
-                  </div>
-                  <p class="pc-save">You save ₹600</p>
-                  <div class="pc-btns">
-                    <button type="button" class="pc-cart" data-id="SKU-CHG-33W"
-                      data-name="Goolie 33W GaN Wall Adapter with Dual Port" data-toast-title="Added to Cart"
-                      data-toast-text="Goolie 33W GaN Wall Adapter with Dual Port has been added to your cart."
-                      data-toast-type="success">
-                      Add to Cart</button><a href="product-detail.html" class="pc-buy">Buy Now</a>
-                  </div>
-                </div>
-              </article>
-            </div>
-
-            <div class="swiper-slide">
-              <article class="prod_card">
-                <div class="pc-media">
-                  <span class="pc-badge">New</span>
-                  <div class="pc-actions">
-                    <button type="button" class="pc-act wish-btn" aria-label="Add to wishlist">
-                      <i class="fa-regular fa-heart"></i>
-                    </button>
-                    <button type="button" class="pc-act" data-quick-view aria-label="Quick view">
-                      <i class="fa-regular fa-eye"></i>
-                    </button>
-                  </div>
-                  <a href="product-detail.html" class="pc-link"><img src="{{ asset('assets/images/home/cat2.jpg') }}"
-                      alt="Goolie 10000mAh Power Bank" loading="lazy" /></a>
-                </div>
-                <div class="pc-body">
-                  <div class="pc-meta">
-                    <span class="pc-brand">Goolie</span><span class="pc-rate"><i class="fa-solid fa-star"></i>4.4
-                      <small>(517)</small></span>
-                  </div>
-                  <h4 class="pc-name">
-                    <a href="product-detail.html">Goolie 10000mAh Slim Power Bank with Dual Output</a>
-                  </h4>
-                  <div class="pc-price">
-                    <strong class="price-now">₹1,299</strong><del class="price-old">₹1,999</del><span class="pc-off">35%
-                      OFF</span>
-                  </div>
-                  <p class="pc-save">You save ₹700</p>
-                  <div class="pc-btns">
-                    <button type="button" class="pc-cart" data-id="SKU-PB-10K"
-                      data-name="Goolie 10000mAh Slim Power Bank with Dual Output" data-toast-title="Added to Cart"
-                      data-toast-text="Goolie 10000mAh Slim Power Bank with Dual Output has been added to your cart."
-                      data-toast-type="success">
-                      Add to Cart</button><a href="product-detail.html" class="pc-buy">Buy Now</a>
-                  </div>
-                </div>
-              </article>
-            </div>
-
-            <div class="swiper-slide">
-              <article class="prod_card">
-                <div class="pc-media">
-                  <span class="pc-badge">Best Seller</span>
-                  <div class="pc-actions">
-                    <button type="button" class="pc-act wish-btn" aria-label="Add to wishlist">
-                      <i class="fa-regular fa-heart"></i>
-                    </button>
-                    <button type="button" class="pc-act" data-quick-view aria-label="Quick view">
-                      <i class="fa-regular fa-eye"></i>
-                    </button>
-                  </div>
-                  <a href="product-detail.html" class="pc-link"><img src="{{ asset('assets/images/home/cat6.jpg') }}"
-                      alt="Goolie Shockproof Back Cover" loading="lazy" /></a>
-                </div>
-                <div class="pc-body">
-                  <div class="pc-meta">
-                    <span class="pc-brand">Goolie</span><span class="pc-rate"><i class="fa-solid fa-star"></i>4.6
-                      <small>(1,576)</small></span>
-                  </div>
-                  <h4 class="pc-name">
-                    <a href="product-detail.html">Goolie Shockproof Back Cover for iPhone 16 Pro</a>
-                  </h4>
-                  <div class="pc-price">
-                    <strong class="price-now">₹299</strong><del class="price-old">₹599</del><span class="pc-off">50%
-                      OFF</span>
-                  </div>
-                  <p class="pc-save">You save ₹300</p>
-                  <div class="pc-btns">
-                    <button type="button" class="pc-cart" data-id="SKU-COV-IP16P"
-                      data-name="Goolie Shockproof Back Cover for iPhone 16 Pro" data-toast-title="Added to Cart"
-                      data-toast-text="Goolie Shockproof Back Cover for iPhone 16 Pro has been added to your cart."
-                      data-toast-type="success">
-                      Add to Cart</button><a href="product-detail.html" class="pc-buy">Buy Now</a>
-                  </div>
-                </div>
-              </article>
+  @if ($alsoLike->isNotEmpty())
+    <section class="detail-secD">
+      <div class="container">
+        <div class="heading">
+          <span>Curated for You</span>
+          <h3>You May <span>Also Like</span></h3>
+          <p>Add these to the same order and save on shipping.</p>
+        </div>
+        <div class="swiper-wrap">
+          <div class="swiper commanSlider" data-mob="2" data-sm="2.5" data-lg="3.5" data-xl="4">
+            <div class="swiper-wrapper">
+              @foreach ($alsoLike as $item)
+                <div class="swiper-slide">@include('partials.product-card', ['product' => $item])</div>
+              @endforeach
             </div>
           </div>
-        </div>
-        <div class="swiper-group">
-          <button type="button" class="btn-prev" aria-label="Previous">
-            <i class="fa-solid fa-chevron-left"></i>
-          </button>
-          <button type="button" class="btn-next" aria-label="Next">
-            <i class="fa-solid fa-chevron-right"></i>
-          </button>
-        </div>
-      </div>
-      <div class="sec-foot">
-        <a href="all-product-listing.html" class="btn btn-outline-black">Explore All Products</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= SECTION E ================= -->
-  <section class="detail-secE">
-    <div class="container">
-      <div class="heading">
-        <span>Picked by You</span>
-        <h3>Still on Your <span>Mind?</span></h3>
-        <p>
-          Revisit the products that caught your eye and pick up where you
-          left off.
-        </p>
-      </div>
-      <div class="swiper-wrap">
-        <div class="swiper commanSlider" data-mob="2" data-sm="2.5" data-lg="3.5" data-xl="4">
-          <div class="swiper-wrapper">
-            <div class="swiper-slide">
-              <article class="prod_card">
-                <div class="pc-media">
-                  <span class="pc-badge">Top Rated</span>
-                  <div class="pc-actions">
-                    <button type="button" class="pc-act wish-btn" aria-label="Add to wishlist">
-                      <i class="fa-regular fa-heart"></i>
-                    </button>
-                    <button type="button" class="pc-act" data-quick-view aria-label="Quick view">
-                      <i class="fa-regular fa-eye"></i>
-                    </button>
-                  </div>
-                  <a href="product-detail.html" class="pc-link"><img src="{{ asset('assets/images/home/cat2.jpg') }}"
-                      alt="Goolie Wireless Earbuds" loading="lazy" /></a>
-                </div>
-                <div class="pc-body">
-                  <div class="pc-meta">
-                    <span class="pc-brand">Goolie</span><span class="pc-rate"><i class="fa-solid fa-star"></i>4.5
-                      <small>(986)</small></span>
-                  </div>
-                  <h4 class="pc-name">
-                    <a href="product-detail.html">Goolie Bluetooth Wireless Earbuds with Charging
-                      Case</a>
-                  </h4>
-                  <div class="pc-price">
-                    <strong class="price-now">₹1,499</strong><del class="price-old">₹2,999</del><span class="pc-off">50%
-                      OFF</span>
-                  </div>
-                  <p class="pc-save">You save ₹1,500</p>
-                  <div class="pc-btns">
-                    <button type="button" class="pc-cart" data-id="SKU-EAR-TWS"
-                      data-name="Goolie Bluetooth Wireless Earbuds with Charging Case" data-toast-title="Added to Cart"
-                      data-toast-text="Goolie Bluetooth Wireless Earbuds with Charging Case has been added to your cart."
-                      data-toast-type="success">
-                      Add to Cart</button><a href="product-detail.html" class="pc-buy">Buy Now</a>
-                  </div>
-                </div>
-              </article>
-            </div>
-
-            <div class="swiper-slide">
-              <article class="prod_card">
-                <div class="pc-media">
-                  <div class="pc-actions">
-                    <button type="button" class="pc-act wish-btn" aria-label="Add to wishlist">
-                      <i class="fa-regular fa-heart"></i>
-                    </button>
-                    <button type="button" class="pc-act" data-quick-view aria-label="Quick view">
-                      <i class="fa-regular fa-eye"></i>
-                    </button>
-                  </div>
-                  <a href="product-detail.html" class="pc-link"><img src="{{ asset('assets/images/home/cat3.jpg') }}"
-                      alt="Goolie Wired Earphones" loading="lazy" /></a>
-                </div>
-                <div class="pc-body">
-                  <div class="pc-meta">
-                    <span class="pc-brand">Goolie</span><span class="pc-rate"><i class="fa-solid fa-star"></i>4.3
-                      <small>(642)</small></span>
-                  </div>
-                  <h4 class="pc-name">
-                    <a href="product-detail.html">Goolie Wired Earphones with Mic and Deep Bass</a>
-                  </h4>
-                  <div class="pc-price">
-                    <strong class="price-now">₹399</strong><del class="price-old">₹699</del><span class="pc-off">43%
-                      OFF</span>
-                  </div>
-                  <p class="pc-save">You save ₹300</p>
-                  <div class="pc-btns">
-                    <button type="button" class="pc-cart" data-id="SKU-EAR-WIRED"
-                      data-name="Goolie Wired Earphones with Mic and Deep Bass" data-toast-title="Added to Cart"
-                      data-toast-text="Goolie Wired Earphones with Mic and Deep Bass has been added to your cart."
-                      data-toast-type="success">
-                      Add to Cart</button><a href="product-detail.html" class="pc-buy">Buy Now</a>
-                  </div>
-                </div>
-              </article>
-            </div>
-
-            <div class="swiper-slide">
-              <article class="prod_card">
-                <div class="pc-media">
-                  <span class="pc-badge">New</span>
-                  <div class="pc-actions">
-                    <button type="button" class="pc-act wish-btn" aria-label="Add to wishlist">
-                      <i class="fa-regular fa-heart"></i>
-                    </button>
-                    <button type="button" class="pc-act" data-quick-view aria-label="Quick view">
-                      <i class="fa-regular fa-eye"></i>
-                    </button>
-                  </div>
-                  <a href="product-detail.html" class="pc-link"><img src="{{ asset('assets/images/home/cat4.jpg') }}"
-                      alt="Goolie 30W Type-C PD Wall Charger" loading="lazy" /></a>
-                </div>
-                <div class="pc-body">
-                  <div class="pc-meta">
-                    <span class="pc-brand">Goolie</span><span class="pc-rate"><i class="fa-solid fa-star"></i>4.7
-                      <small>(1,096)</small></span>
-                  </div>
-                  <h4 class="pc-name">
-                    <a href="product-detail.html">Goolie 30W Type-C PD Wall Charger</a>
-                  </h4>
-                  <div class="pc-price">
-                    <strong class="price-now">₹799</strong><del class="price-old">₹1,299</del><span class="pc-off">38%
-                      OFF</span>
-                  </div>
-                  <p class="pc-save">You save ₹500</p>
-                  <div class="pc-btns">
-                    <button type="button" class="pc-cart" data-id="SKU-CHG-30W"
-                      data-name="Goolie 30W Type-C PD Wall Charger" data-toast-title="Added to Cart"
-                      data-toast-text="Goolie 30W Type-C PD Wall Charger has been added to your cart."
-                      data-toast-type="success">
-                      Add to Cart</button><a href="product-detail.html" class="pc-buy">Buy Now</a>
-                  </div>
-                </div>
-              </article>
-            </div>
-
-            <div class="swiper-slide">
-              <article class="prod_card">
-                <div class="pc-media">
-                  <span class="pc-badge">Best Seller</span>
-                  <div class="pc-actions">
-                    <button type="button" class="pc-act wish-btn" aria-label="Add to wishlist">
-                      <i class="fa-regular fa-heart"></i>
-                    </button>
-                    <button type="button" class="pc-act" data-quick-view aria-label="Quick view">
-                      <i class="fa-regular fa-eye"></i>
-                    </button>
-                  </div>
-                  <a href="product-detail.html" class="pc-link"><img src="{{ asset('assets/images/home/cat1.jpg') }}"
-                      alt="Goolie 20W Charger and Braided Cable Kit" loading="lazy" /></a>
-                </div>
-                <div class="pc-body">
-                  <div class="pc-meta">
-                    <span class="pc-brand">Goolie</span><span class="pc-rate"><i class="fa-solid fa-star"></i>4.5
-                      <small>(905)</small></span>
-                  </div>
-                  <h4 class="pc-name">
-                    <a href="product-detail.html">Goolie 20W Charger + Braided Cable Kit</a>
-                  </h4>
-                  <div class="pc-price">
-                    <strong class="price-now">₹599</strong><del class="price-old">₹899</del><span class="pc-off">33%
-                      OFF</span>
-                  </div>
-                  <p class="pc-save">You save ₹300</p>
-                  <div class="pc-btns">
-                    <button type="button" class="pc-cart" data-id="SKU-KIT-20W-CAB"
-                      data-name="Goolie 20W Charger + Braided Cable Kit" data-toast-title="Added to Cart"
-                      data-toast-text="Goolie 20W Charger + Braided Cable Kit has been added to your cart."
-                      data-toast-type="success">
-                      Add to Cart</button><a href="product-detail.html" class="pc-buy">Buy Now</a>
-                  </div>
-                </div>
-              </article>
-            </div>
+          <div class="swiper-group">
+            <button type="button" class="btn-prev" aria-label="Previous"><i class="fa-solid fa-chevron-left"></i></button>
+            <button type="button" class="btn-next" aria-label="Next"><i class="fa-solid fa-chevron-right"></i></button>
           </div>
         </div>
-        <div class="swiper-group">
-          <button type="button" class="btn-prev" aria-label="Previous">
-            <i class="fa-solid fa-chevron-left"></i>
-          </button>
-          <button type="button" class="btn-next" aria-label="Next">
-            <i class="fa-solid fa-chevron-right"></i>
-          </button>
+        <div class="sec-foot">
+          <a href="{{ url('products') }}" class="btn btn-outline-black">Explore All Products</a>
         </div>
       </div>
-      <div class="sec-foot">
-        <a href="all-product-listing.html" class="btn btn-outline-black">View All</a>
+    </section>
+  @endif
+
+  @if ($recent->isNotEmpty())
+    <section class="detail-secE">
+      <div class="container">
+        <div class="heading">
+          <span>Picked by You</span>
+          <h3>Still on Your <span>Mind?</span></h3>
+          <p>Revisit the products that caught your eye and pick up where you left off.</p>
+        </div>
+        <div class="swiper-wrap">
+          <div class="swiper commanSlider" data-mob="2" data-sm="2.5" data-lg="3.5" data-xl="4">
+            <div class="swiper-wrapper">
+              @foreach ($recent as $item)
+                <div class="swiper-slide">@include('partials.product-card', ['product' => $item])</div>
+              @endforeach
+            </div>
+          </div>
+          <div class="swiper-group">
+            <button type="button" class="btn-prev" aria-label="Previous"><i class="fa-solid fa-chevron-left"></i></button>
+            <button type="button" class="btn-next" aria-label="Next"><i class="fa-solid fa-chevron-right"></i></button>
+          </div>
+        </div>
+        <div class="sec-foot">
+          <a href="{{ url('products') }}" class="btn btn-outline-black">View All</a>
+        </div>
       </div>
-    </div>
-  </section>
-  <!-- ================= STICKY BAR ================= -->
+    </section>
+  @endif
+
   <div class="detail-sticky" aria-hidden="true">
     <div class="ds-product">
-      <img src="{{ asset('assets/images/home/cat1.jpg') }}" alt="Goolie 20W Fast Charger" loading="lazy" />
+      <img src="{{ $images->first() }}" alt="{{ $product->name }}" loading="lazy" />
       <div class="ds-text">
-        <b>Goolie 20W Fast Charger with Type-C Port</b>
-        <span><strong id="stickyPrice">₹349</strong><em>MOQ 10 Units</em></span>
+        <b>{{ $product->name }}</b>
+        <span><strong id="stickyPrice">₹{{ number_format($product->price) }}</strong><em>MOQ {{ $moq }}
+            {{ Str::plural('Unit', $moq) }}</em></span>
       </div>
     </div>
     <div class="ds-actions">
       <div class="qty-box">
-        <button type="button" class="qty-minus" aria-label="Decrease quantity">
-          <i class="fa-solid fa-minus"></i>
-        </button>
-        <input type="text" class="qty-input" value="10" data-moq="10" inputmode="numeric" aria-label="Quantity" />
-        <button type="button" class="qty-plus" aria-label="Increase quantity">
-          <i class="fa-solid fa-plus"></i>
-        </button>
+        <button type="button" class="qty-minus" aria-label="Decrease quantity"><i class="fa-solid fa-minus"></i></button>
+        <input type="text" class="qty-input" value="{{ $moq }}" data-moq="{{ $moq }}" inputmode="numeric"
+          aria-label="Quantity" />
+        <button type="button" class="qty-plus" aria-label="Increase quantity"><i class="fa-solid fa-plus"></i></button>
       </div>
-      <button type="button" data-id="SKU-G1" data-qty="10" data-price="349"
-        data-name="Goolie 20W Fast Charger with Type-C Port" data-toast-title="Added to Cart"
-        data-toast-text="Goolie 20W Fast Charger (10 units) has been added to your cart." data-toast-type="success"
-        class="btn btn-outline-black">
-        Add to Cart
-      </button>
-      <a href="cart.html" class="btn btn-black">Buy Now</a>
+      <button type="button" class="btn btn-outline-black js-cart">Add to Cart</button>
+      <button type="button" class="btn btn-black js-buy">Buy Now</button>
     </div>
   </div>
 
-
-  <!-- ===================== REVIEW POP ===================== -->
   <div class="model review-pop">
-    <button type="button" class="close" aria-label="Close review">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <button type="button" class="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round">
         <path d="M5 5l14 14M19 5L5 19" />
-      </svg>
-    </button>
+      </svg></button>
     <div class="model-body">
       <div class="title">
         <h4>Write a Review</h4>
-        <p>Goolie 20W Fast Charger with Type-C Port</p>
+        <p>{{ $product->name }}</p>
       </div>
-      <form class="form review-form" action="#" method="post" enctype="multipart/form-data">
+      <form class="form review-form" action="{{ url('product/' . $product->id . '/review') }}" method="post"
+        enctype="multipart/form-data">
+        @csrf
         <div class="rf-rate">
           <span>Your Rating</span>
           <div class="rate-input">
@@ -1446,27 +646,21 @@
                 class="fa-solid fa-star"></i></label>
             <input type="radio" name="rating" id="rate2" value="2" /><label for="rate2" aria-label="2 stars"><i
                 class="fa-solid fa-star"></i></label>
-            <input type="radio" name="rating" id="rate1" value="1" /><label for="rate1" aria-label="1 star"><i
+            <input type="radio" name="rating" id="rate1" value="1" /><label for="rate1" aria-label="1 stars"><i
                 class="fa-solid fa-star"></i></label>
           </div>
         </div>
-        <div class="form-group">
-          <input type="text" id="rvTitle" name="title" placeholder=" " required />
-          <label for="rvTitle">Review Title</label>
-        </div>
-        <div class="form-group">
-          <textarea id="rvText" name="review" placeholder=" " required></textarea>
-          <label for="rvText">Tell us about charging speed, build and value</label>
-        </div>
+        <div class="form-group"><input type="text" id="rvTitle" name="title" placeholder=" " required /><label
+            for="rvTitle">Review Title</label></div>
+        <div class="form-group"><textarea id="rvText" name="review" placeholder=" " required></textarea><label
+            for="rvText">Tell us about quality and value</label></div>
         <div class="rf-row">
-          <div class="form-group">
-            <input type="text" id="rvName" name="name" placeholder=" " required />
-            <label for="rvName">Your Name</label>
-          </div>
-          <div class="form-group">
-            <input type="email" id="rvEmail" name="email" placeholder=" " required />
-            <label for="rvEmail">Email Address</label>
-          </div>
+          <div class="form-group"><input type="text" id="rvName" name="name" placeholder=" "
+              value="{{ $customer->name ?? '' }}" {{ $customer ? 'readonly' : '' }} /><label for="rvName">Your
+              Name</label></div>
+          <div class="form-group"><input type="email" id="rvEmail" name="email" placeholder=" "
+              value="{{ $customer->email ?? '' }}" {{ $customer ? 'readonly' : '' }} /><label for="rvEmail">Email
+              Address</label></div>
         </div>
         <div class="rf-upload">
           <label class="upload-box" for="rvPhotos">
@@ -1479,8 +673,8 @@
         </div>
         <div class="rf-submit">
           <button type="submit" class="btn btn-black">Submit Review</button>
-          <p>
-            Your email will not be published. Reviews appear after approval.
+          <p class="rf-message">
+            {{ $customer ? 'Your email will not be published. Reviews appear after approval.' : 'Please log in to write a review.' }}
           </p>
         </div>
       </form>
@@ -1488,226 +682,190 @@
   </div>
 
   <!-- ===================== COMPATIBILITY GUIDE (size-pop) ===================== -->
-  <div class="model size-pop">
-    <button type="button" class="close" aria-label="Close guide">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-        <path d="M5 5l14 14M19 5L5 19" />
-      </svg>
-    </button>
-    <div class="model-body">
-      <div class="title">
-        <h4>Compatibility Guide</h4>
-        <p>See how the Goolie 20W charger works with different devices.</p>
+  @if ($product->compatibility_guide)
+    <div class="model size-pop">
+      <button type="button" class="close" aria-label="Close guide">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M5 5l14 14M19 5L5 19" />
+        </svg>
+      </button>
+      <div class="model-body">
+        <div class="title">
+          <h4>Compatibility Guide</h4>
+          <p>{{ $product->name }}</p>
+        </div>
+        <div class="size-table-wrap">{!! $product->compatibility_guide !!}</div>
       </div>
-      <div class="size-table-wrap">
-        <table class="size-table">
-          <thead>
-            <tr>
-              <th>Device</th>
-              <th>With 20W</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Phones with 18–20W charging</td>
-              <td><span class="st st-ok">Full speed</span></td>
-            </tr>
-            <tr>
-              <td>Phones with 25W+ charging</td>
-              <td><span class="st st-mid">Works, up to 20W</span></td>
-            </tr>
-            <tr>
-              <td>Earbuds &amp; smartwatches</td>
-              <td><span class="st st-ok">Safe, normal speed</span></td>
-            </tr>
-            <tr>
-              <td>Tablets</td>
-              <td><span class="st st-mid">Works, slower</span></td>
-            </tr>
-            <tr>
-              <td>Laptops</td>
-              <td><span class="st st-no">Not suitable</span></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <ul class="size-tips">
-        <li>
-          <b>Port:</b> this charger has a Type-C port, so use a Type-C cable.
-        </li>
-        <li>
-          <b>Cable:</b> "Charger Only" does not include a cable. Choose
-          "Charger + Cable" if your customers need one.
-        </li>
-        <li>
-          <b>Speed:</b> charging speed depends on the phone's own maximum
-          supported wattage.
-        </li>
-        <li>
-          Not sure which device it suits? Message our team on WhatsApp before
-          ordering.
-        </li>
-      </ul>
     </div>
-  </div>
+  @endif
 
 @endsection
 
 @push('scripts')
-
   <script>
     $(window).on("load", function () {
-      setInterval(function () {
-        $("header").addClass("header-fixed");
-      }, 100);
+      setInterval(function () { $("header").addClass("header-fixed"); }, 100);
     });
-  </script>
-  <script>
-    $(function () {
-      var pad = function (n) {
-        return ("0" + n).slice(-2);
-      };
 
-      /* ---------- GALLERY ---------- */
+    $(function () {
+      var data = @json($jsData);
+      var pad = function (n) { return ("0" + n).slice(-2); };
+      var inr = function (n) { return "₹" + Math.round(n).toLocaleString("en-IN"); };
+
       var main = new Swiper(".detailMain", {
         speed: 600,
         navigation: { nextEl: ".g-next", prevEl: ".g-prev" },
-        pagination: {
-          el: ".gallery-counter",
-          type: "fraction",
-          formatFractionCurrent: pad,
-          formatFractionTotal: pad,
-        },
+        pagination: { el: ".gallery-counter", type: "fraction", formatFractionCurrent: pad, formatFractionTotal: pad },
       });
-
       main.on("slideChange", function () {
-        $(".thumb-list button")
-          .removeClass("active")
-          .eq(main.activeIndex)
-          .addClass("active");
+        $(".thumb-list button").removeClass("active").eq(main.activeIndex).addClass("active");
       });
+      $(".thumb-list button").on("click", function () { main.slideTo($(this).index()); });
 
-      $(".thumb-list button").on("click", function () {
-        main.slideTo($(this).index());
-      });
-
-      /* ---------- OPTIONS ---------- */
-      $(".opt-swatch input").on("change", function () {
-        $("#colorName").text($(this).data("name"));
-      });
-      $(".opt-size input").on("change", function () {
-        $("#sizeName").text($(this).next().text());
-      });
-
-      /* ---------- MOQ + BULK PRICING ---------- */
-      var MOQ = 10,
-        STEP = 10,
-        MAX = 10000,
-        MRP = 799;
-      var TIERS = [
-        { min: 10, price: 349 },
-        { min: 50, price: 329 },
-        { min: 100, price: 309 },
-      ];
-      var inr = function (n) {
-        return "₹" + n.toLocaleString("en-IN");
-      };
-      var unitFor = function (q) {
-        var p = TIERS[0].price;
-        TIERS.forEach(function (t) {
-          if (q >= t.min) p = t.price;
+      function applyConditions() {
+        $(".js-group[data-parent]").each(function () {
+          var when = $(this).data("when") || [];
+          var picked = +$('.js-group[data-attr="' + $(this).data("parent") + '"] .js-option:checked:not(:disabled)').val();
+          var show = when.length ? when.indexOf(picked) > -1 : picked > 0;
+          $(this).toggle(show).find(".js-option").prop("disabled", !show);
         });
-        return p;
-      };
-      var normalize = function (v) {
-        v = parseInt(String(v).replace(/\D/g, ""), 10) || MOQ;
-        v = Math.min(MAX, Math.max(MOQ, v));
-        return Math.ceil(v / STEP) * STEP;
-      };
-
-      function render(q) {
-        var price = unitFor(q);
-        var off = Math.round(((MRP - price) / MRP) * 100);
-
-        $(".qty-input").val(q);
-        $(".qty-minus").prop("disabled", q <= MOQ);
-        $("#unitPrice, #stickyPrice").text(inr(price));
-        $("#unitOff").text(off + "% OFF MRP");
-        $("#orderTotal").text(inr(q * price));
-        $("#orderUnits").text(q + " units × " + inr(price));
-
-        // active tier card
-        var active = 0;
-        TIERS.forEach(function (t, i) {
-          if (q >= t.min) active = i;
-        });
-        $(".tier-card").removeClass("active").eq(active).addClass("active");
-
-        // hint
-        var next = TIERS[active + 1];
-        $("#tierHint").text(
-          next
-            ? "Add " +
-            (next.min - q) +
-            " more units to get " +
-            inr(next.price) +
-            " per unit."
-            : "Best rate unlocked: " + inr(price) + " per unit.",
-        );
-
-        // cart buttons
-        $("[data-id='SKU-G1']")
-          .attr("data-qty", q)
-          .attr("data-price", price)
-          .attr(
-            "data-toast-text",
-            "Goolie 20W Fast Charger (" +
-            q +
-            " units) has been added to your cart.",
-          );
       }
 
-      // purane qty handlers hata ke naye lagao
+      function selection() {
+        applyConditions();
+        var ids = $(".js-option:checked:not(:disabled)").map(function () { return +this.value; }).get();
+        var found = {};
+        data.variants.forEach(function (v) {
+          if (v.values.length && v.values.every(function (id) { return ids.indexOf(id) > -1; })) found[v.type] = v;
+        });
+        return found;
+      }
+
+      var qty = data.moq;
+
+      function render(value) {
+        var v = selection();
+        var stock = v.stock ? v.stock.stock : data.stock;
+        var offered = Object.keys(v).every(function (k) { return v[k].available; });
+        var canBuy = offered && stock >= data.moq;
+
+        qty = parseInt(value, 10) || data.moq;
+        qty = Math.max(data.moq, canBuy ? Math.min(qty, stock) : data.moq);
+
+        var mrp = v.price && v.price.mrp ? v.price.mrp : data.mrp;
+        var price = v.price && v.price.price ? v.price.price : data.price;
+        var active = 0;
+        data.slabs.forEach(function (s, i) { if (qty >= s.min) active = i; });
+        if (data.slabs.length) price = data.slabs[active].price; // ranges apply to the whole product
+
+        $(".qty-input").val(qty);
+        $(".qty-minus").prop("disabled", qty <= data.moq);
+        $("#unitPrice, #stickyPrice").text(inr(price));
+        $("#mrpOld, #mrpText").text(inr(mrp));
+        $("#mrpOld, .price-tax").toggle(mrp > price);
+        $("#unitOff").text(mrp > price ? Math.round((mrp - price) / mrp * 100) + "% OFF MRP" : "");
+        $("#orderTotal").text(inr(qty * price));
+        $("#orderUnits").text(qty + " units × " + inr(price));
+
+        $(".tier-card").removeClass("active").eq(active).addClass("active");
+        var next = data.slabs[active + 1];
+        $("#tierHint").text(next
+          ? "Add " + (next.min - qty) + " more units to get " + inr(next.price) + " per unit."
+          : "Best rate unlocked: " + inr(price) + " per unit.");
+
+        var sku = v.sku && v.sku.sku ? v.sku.sku : data.sku;
+        $("#skuText").text(sku ? "SKU: " + sku : "");
+        $("#stockText").text(!offered ? "Not Available" : canBuy ? "In Stock" : "Out of Stock");
+        $("#stockNote").text(canBuy ? "" : "Please choose another option or contact us");
+
+        $(".js-cart, .js-buy").prop("disabled", !canBuy);
+      }
+
+      $(".js-option").on("change", function () {
+        $(this).closest(".opt-group").find(".opt-value").text($(this).data("name"));
+        var image = selection().image;
+        if (image && image.slide !== null) main.slideTo(image.slide);
+        render(qty);
+      });
+
+      // replace the theme's quantity handlers
       $(document).off("click", ".qty-plus, .qty-minus");
-      $(document).on("click", ".qty-plus, .qty-minus", function () {
-        var cur = normalize($(this).siblings(".qty-input").val());
-        render(
-          normalize($(this).hasClass("qty-plus") ? cur + STEP : cur - STEP),
-        );
+      $(document).on("click", ".info-actions .qty-plus, .info-actions .qty-minus, .detail-sticky .qty-plus, .detail-sticky .qty-minus", function () {
+        render(qty + ($(this).hasClass("qty-plus") ? 1 : -1));
+      });
+      $(document).on("input", ".qty-input", function () { this.value = this.value.replace(/\D/g, ""); });
+      $(document).on("change", ".qty-input", function () { render(this.value); });
+      $(document).on("click", ".tier-card", function () { render($(this).data("min")); });
+
+      $(document).off("click", ".js-cart, .js-buy").on("click", ".js-cart, .js-buy", function () {
+        var buyNow = $(this).hasClass("js-buy");
+        var v = selection();
+        var payload = {
+          _token: "{{ csrf_token() }}",
+          product_id: {{ $product->id }},
+          quantity: qty,
+          selected_values: $(".js-option:checked:not(:disabled)").map(function () { return +this.value; }).get()
+        };
+
+        $.each(["price", "image", "stock", "sku"], function (i, type) {
+          if (v[type]) payload[type + "_variant_id"] = v[type].id;
+        });
+
+        $(".js-cart, .js-buy").prop("disabled", true);
+
+        $.ajax({ url: "{{ url('cart/add') }}", method: "POST", data: payload, headers: { Accept: "application/json" } })
+          .done(function (r) {
+            if (!r.status) return showToast("Not Added", r.message, "error");
+            if (buyNow) return window.location = "{{ route('checkout') }}";
+
+            updateMiniCart(r);
+            showToast("Added to Cart", data.name + " (" + qty + " units)", "success");
+          })
+          .fail(function (x) {
+            showToast("Not Added", (x.responseJSON && x.responseJSON.message) || "Please try again.", "error");
+          })
+          .always(function () { render(qty); });
       });
 
-      $(document).on("input", ".qty-input", function () {
-        this.value = this.value.replace(/\D/g, "");
-      });
-      $(document).on("change blur", ".qty-input", function () {
-        render(normalize(this.value));
-      });
+      render(data.moq);
 
-      // tier card click = qty us slab par jump
-      $(document).on("click", ".tier-card", function () {
-        render(normalize($(this).data("min")));
-      });
-
-      render(MOQ);
-
-      /* ---------- STICKY BAR ---------- */
       var bar = document.querySelector(".detail-sticky");
       var target = document.querySelector(".info-actions");
       if (bar && target) {
         new IntersectionObserver(function (e) {
-          bar.classList.toggle(
-            "show",
-            !e[0].isIntersecting && e[0].boundingClientRect.top < 0,
-          );
+          bar.classList.toggle("show", !e[0].isIntersecting && e[0].boundingClientRect.top < 0);
         }).observe(target);
       }
 
-      GLightbox({
-        selector: ".glightbox",
-        touchNavigation: true,
-        loop: true,
+      // pincode check
+      $(".pin-form").off("submit").on("submit", function (e) {
+        e.preventDefault();
+        var out = $(".pin-result span").text("Checking...");
+        $.get(this.action, { pincode: $(this).find('[name="pincode"]').val() })
+          .done(function (r) {
+            if (!r.status) return out.text(r.message);
+            var place = [r.district, r.state].filter(Boolean).join(", ");
+            out.text("Delivery available to " + (place || r.pincode) + (r.eta_date ? " by " + r.eta_date + " (" + r.eta + ")" : "") + ".");
+          })
+          .fail(function (x) {
+            out.text(x.status === 422 ? "Please enter a valid 6 digit pincode." : "Could not check right now. Please try again.");
+          });
       });
+
+      $("#reviewSort").on("change", function () {
+        window.location = "{{ url('product/' . $product->slug) }}?review_sort=" + this.value + "#reviews";
+      });
+
+      $(".review-form").off("submit").on("submit", function (e) {
+        e.preventDefault();
+        var form = this, msg = $(form).find(".rf-message"), btn = $(form).find("[type=submit]").prop("disabled", true);
+        $.ajax({ url: form.action, method: "POST", data: new FormData(form), processData: false, contentType: false, headers: { Accept: "application/json" } })
+          .done(function (r) { msg.text(r.message); form.reset(); $(form).find(".upload-preview").empty(); })
+          .fail(function (x) { msg.text((x.responseJSON && x.responseJSON.message) || "Could not submit. Please try again."); })
+          .always(function () { btn.prop("disabled", false); });
+      });
+
+      GLightbox({ selector: ".glightbox", touchNavigation: true, loop: true });
     });
   </script>
-
 @endpush

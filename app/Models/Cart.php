@@ -56,8 +56,23 @@ class Cart extends Model
         );
     }
 
+    private function applySlabPrices(): void
+    {
+        $items = $this->items()->with('product.priceSlabs', 'addons')->get()
+            ->filter(fn($i) => $i->product?->price_type === 'slab');
+
+        foreach ($items->groupBy('product_id') as $lines) {
+            $unit = $lines->first()->product->unitPriceFor((int) $lines->sum('quantity'));
+
+            foreach ($lines as $item) {
+                $item->update(['price' => $unit, 'total' => $item->quantity * ($unit + $item->addons->sum('price'))]);
+            }
+        }
+    }
+
     public function recalculateTotals()
     {
+        $this->applySlabPrices();
         $subtotal = (float) $this->items()->sum('total');
         $discount = (float) ($this->discount ?? 0);
         $taxableAmount = max($subtotal - $discount, 0);

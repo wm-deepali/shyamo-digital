@@ -36,8 +36,8 @@ return new class extends Migration
             $table->string('pincode', 20);
 
             $table->enum('address_type', [
-                'home',
-                'office',
+                'shop',
+                'warehouse',
                 'other'
             ])->default('home');
 

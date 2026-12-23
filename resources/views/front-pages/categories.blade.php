@@ -63,7 +63,7 @@
 
             <div class="ca-grid">
                 @forelse ($categories as $category)
-                    <a href="{{ route('category', $category->slug) }}" class="ca-card">
+                    <a href="{{ route('category.show', $category->slug) }}" class="ca-card">
                         <span class="ca-pic">
                             <img src="{{ $category->image_url }}" alt="{{ $category->name }}" loading="lazy" />
                             <i class="ca-go fa-solid fa-arrow-right"></i>

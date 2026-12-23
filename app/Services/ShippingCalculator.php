@@ -6,7 +6,7 @@ use App\Models\Cart;
 use App\Models\CustomerAddress;
 use App\Models\InvoiceSetting;
 use App\Models\ShippingSetting;
-use App\Models\ShippingSlab;
+use Illuminate\Support\Collection;
 
 class ShippingCalculator
 {
@@ -44,14 +44,18 @@ class ShippingCalculator
         $zone = self::zone($address);
 
         // load(), not loadMissing(): items may have just changed in this request
-        $cart->load('items.product');
+        $cart->load('items.product.category', 'items.product.subcategory');
 
-        $charge = match ($s->shipping_type) {
-            ShippingSetting::TYPE_ORDER_VALUE => self::byOrderValue($payable, $zone),
-            ShippingSetting::TYPE_WEIGHT => self::byWeight($s, $cart, $zone),
-            ShippingSetting::TYPE_PCS => self::byPcs($s, $cart, $zone),
-            default => 0,
-        };
+        // sub category type, then category type, then the default from settings
+        $groups = $cart->items
+            ->filter(fn($i) => $i->product)
+            ->groupBy(fn($i) => $i->product->subcategory?->shipping_type
+                ?: $i->product->category?->shipping_type
+                ?: $s->shipping_type);
+
+        $charge = self::byWeight($s, $groups->get(ShippingSetting::TYPE_WEIGHT, collect()), $zone)
+            + self::byDimension($s, $groups->get(ShippingSetting::TYPE_DIMENSION, collect()), $zone)
+            + self::byPcs($s, $groups->get(ShippingSetting::TYPE_PCS, collect()), $zone);
 
         return self::result($charge, true, false, $zone);
     }
@@ -63,34 +67,61 @@ class ShippingCalculator
         if (!$company || !$company->company_state) {
             return 'state';
         }
+
         if ((int) $address->state_id !== (int) $company->company_state) {
             return 'inter';
         }
+
         return (int) $address->city_id === (int) $company->company_city ? 'local' : 'state';
     }
 
-    protected static function byOrderValue(float $payable, string $zone): float
+    protected static function byWeight(ShippingSetting $s, Collection $items, string $zone): float
     {
-        $slab = ShippingSlab::forSubtotal($payable)->first();
+        if ($items->isEmpty()) {
+            return 0;
+        }
 
-        return $slab ? (float) $slab->{$zone . '_charge'} : 0;
+        $grams = $items->sum(fn($i) => (int) $i->product->weight * $i->quantity);
+
+        return self::stepped($s, 'weight', $zone, $grams - (int) $s->min_weight, (int) $s->weight_step);
     }
 
-    protected static function byWeight(ShippingSetting $s, Cart $cart, string $zone): float
+    protected static function byDimension(ShippingSetting $s, Collection $items, string $zone): float
     {
-        $grams = $cart->items->sum(fn($i) => (int) ($i->product->weight ?? 0) * $i->quantity);
-        $extra = max(0, $grams - (int) $s->min_weight);
-        $steps = $s->weight_step > 0 ? (int) ceil($extra / $s->weight_step) : 0;
+        if ($items->isEmpty()) {
+            return 0;
+        }
 
-        return (float) $s->{"weight_{$zone}_charge"} + $steps * (float) $s->{"weight_{$zone}_extra"};
+        $divisor = $s->dim_divisor ?: 5000;
+
+        // per piece: the higher of volumetric weight and actual weight
+        $grams = $items->sum(function ($i) use ($divisor) {
+            $p = $i->product;
+            $volumetric = (float) $p->length * (float) $p->width * (float) $p->height / $divisor * 1000;
+
+            return max($volumetric, (int) $p->weight) * $i->quantity;
+        });
+
+        return self::stepped($s, 'dim', $zone, $grams - (int) $s->min_dim_weight, (int) $s->dim_step);
     }
 
-    protected static function byPcs(ShippingSetting $s, Cart $cart, string $zone): float
+    protected static function byPcs(ShippingSetting $s, Collection $items, string $zone): float
     {
-        $pcs = (int) $cart->items->sum('quantity');
-        $extra = max(0, $pcs - (int) $s->min_pcs);
+        if ($items->isEmpty()) {
+            return 0;
+        }
 
-        return (float) $s->{"pcs_{$zone}_charge"} + $extra * (float) $s->{"pcs_{$zone}_extra"};
+        $extra = (int) $items->sum('quantity') - (int) $s->min_pcs;
+
+        return self::stepped($s, 'pcs', $zone, $extra, 1);
+    }
+
+    // base charge plus one extra charge for every started step above the minimum
+    protected static function stepped(ShippingSetting $s, string $type, string $zone, float $extra, int $step): float
+    {
+        $steps = $step > 0 ? (int) ceil(max(0, $extra) / $step) : 0;
+
+        return (float) $s->{"{$type}_{$zone}_charge"} + $steps * (float) $s->{"{$type}_{$zone}_extra"};
     }
 
     protected static function result(float $charge, bool $known, bool $free = false, ?string $zone = null): array

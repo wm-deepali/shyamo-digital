@@ -6,6 +6,10 @@
 @endpush
 
 @section('content')
+  @php
+    $inr = fn($n) => '₹' . number_format($n, fmod(round($n, 2), 1) ? 2 : 0);
+    $items = $cart->items->filter(fn($i) => $i->product);
+  @endphp
 
   <section class="payment-secA">
     <div class="container">
@@ -13,13 +17,13 @@
       <div class="pay-top">
         <ol class="pay-steps" aria-label="Checkout progress">
           <li class="step is-done">
-            <a href="cart.html" class="step-link">
+            <a href="{{ route('cart') }}" class="step-link">
               <span class="step-icon"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
               <span class="step-label">Bag</span>
             </a>
           </li>
           <li class="step is-done">
-            <a href="checkout.html" class="step-link">
+            <a href="{{ route('checkout') }}" class="step-link">
               <span class="step-icon"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
               <span class="step-label">Address</span>
             </a>
@@ -37,7 +41,7 @@
 
       <!-- HEAD -->
       <div class="pay-head">
-        <a href="checkout.html" class="back-link">
+        <a href="{{ route('checkout') }}" class="back-link">
           <i class="fa-solid fa-arrow-left-long" aria-hidden="true"></i>
           Back to address
         </a>
@@ -48,27 +52,27 @@
         </div>
       </div>
 
-      <!-- Payment failed: remove the hidden attribute to show -->
+      <!-- Payment failed: shown from script -->
       <div class="pay-alert" role="alert" hidden>
         <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
         <p>
-          <strong>Payment failed.</strong> Your payment of ₹30,978 could not
+          <strong>Payment failed.</strong> Your payment of {{ $inr($summary['total']) }} could not
           be completed. Please try again.
         </p>
         <a href="#pmTabs" class="alert-link">Try again</a>
       </div>
 
-      <form class="pay-layout form" id="payForm" action="/checkout/payment/confirm" method="post" novalidate>
+      <form class="pay-layout form" id="payForm" novalidate>
         <div class="pay-card">
           <!-- Row 1 : Deliver to -->
           <div class="pay-sec ship-to">
             <span class="ship-icon"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></span>
             <p class="ship-text">
-              <strong>Deliver to Ananya Kapoor, 122001</strong>
-              <small>Kapoor Mobile Hub, Shop 12, Sadar Bazar Market, Gurugram ·
-                Tracked delivery</small>
+              <strong>Deliver to {{ $shipTo['name'] }}, {{ $shipTo['pincode'] }}</strong>
+              <small>{{ collect([$shipTo['business'] ?? null, $shipTo['address_line_1'], $shipTo['address_line_2'] ?? null, $cityName])->filter()->implode(', ') }}
+                · Tracked delivery</small>
             </p>
-            <a href="checkout.html" class="ship-change">Change</a>
+            <a href="{{ route('checkout') }}" class="ship-change">Change</a>
           </div>
 
           <!-- Row 2 : Payment method -->
@@ -76,7 +80,9 @@
             <h4 class="sec-label">Choose how to pay</h4>
 
             <input type="radio" name="payment" id="pmOnline" class="pm-radio" value="online" checked />
-            <input type="radio" name="payment" id="pmCod" class="pm-radio" value="cod" />
+            @if ($codEnabled)
+              <input type="radio" name="payment" id="pmCod" class="pm-radio" value="cod" />
+            @endif
 
             <div class="pm-tabs" id="pmTabs" role="radiogroup" aria-label="Choose a payment method">
               <label for="pmOnline" class="pm-tab">
@@ -89,16 +95,17 @@
                 <span class="pm-badge">Instant confirmation</span>
               </label>
 
-              <!-- Cash on Delivery for bulk orders: confirm with client before publishing, or remove this tile and the .pm-cod line below -->
-              <label for="pmCod" class="pm-tab">
-                <span class="pm-icon"><i class="fa-solid fa-indian-rupee-sign" aria-hidden="true"></i></span>
-                <span class="pm-text">
-                  <strong>Cash on Delivery</strong>
-                  <small>Pay when your order arrives</small>
-                </span>
-                <span class="radio-dot" aria-hidden="true"></span>
-                <span class="pm-badge">Pay at the door</span>
-              </label>
+              @if ($codEnabled)
+                <label for="pmCod" class="pm-tab">
+                  <span class="pm-icon"><i class="fa-solid fa-indian-rupee-sign" aria-hidden="true"></i></span>
+                  <span class="pm-text">
+                    <strong>Cash on Delivery</strong>
+                    <small>Pay when your order arrives</small>
+                  </span>
+                  <span class="radio-dot" aria-hidden="true"></span>
+                  <span class="pm-badge">Pay at the door</span>
+                </label>
+              @endif
             </div>
 
             <p class="pm-info pm-online">
@@ -111,12 +118,14 @@
                 </span>
               </span>
             </p>
-            <p class="pm-info pm-cod">
-              <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
-              <span>Cash on Delivery availability is checked for your PIN code.
-                Please keep the exact amount ready for our delivery
-                partner.</span>
-            </p>
+            @if ($codEnabled)
+              <p class="pm-info pm-cod">
+                <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                <span>Cash on Delivery availability is checked for your PIN code.
+                  Please keep the exact amount ready for our delivery
+                  partner.</span>
+              </p>
+            @endif
           </div>
 
           <!-- Row 3 : Billing -->
@@ -169,66 +178,82 @@
           <div class="box">
             <div class="mini-row">
               <ul class="mini-imgs">
-                <li>
-                  <img src="{{ asset('assets/images/home/cat1.jpg') }}" alt="Goolie 20W Fast Charger" width="44" height="44"
-                    loading="lazy" />
-                </li>
-                <li>
-                  <img src="{{ asset('assets/images/home/cat4.jpg') }}" alt="Goolie USB-C Braided Cable" width="44" height="44"
-                    loading="lazy" />
-                </li>
-                <li>
-                  <img src="{{ asset('assets/images/home/cat2.jpg') }}" alt="Goolie 10000mAh Power Bank" width="44" height="44"
-                    loading="lazy" />
-                </li>
+                @foreach ($items->take(3) as $item)
+                  <li>
+                    <img src="{{ $item->display_image }}" alt="{{ $item->product->name }}" width="44" height="44"
+                      loading="lazy" />
+                  </li>
+                @endforeach
               </ul>
               <p class="mini-text">
                 <strong>Order Summary</strong>
-                <small>3 items · 80 units</small>
+                <small>{{ $items->count() }} {{ Str::plural('item', $items->count()) }} · {{ $summary['count'] }} units</small>
               </p>
-              <a href="cart.html" class="mini-edit">Edit bag</a>
+              <a href="{{ route('cart') }}" class="mini-edit">Edit bag</a>
             </div>
 
             <dl class="rows">
               <div class="row">
                 <dt>Total MRP</dt>
-                <dd>₹69,920</dd>
+                <dd>{{ $inr($summary['total_mrp']) }}</dd>
               </div>
-              <div class="row is-green">
-                <dt>Wholesale Discount</dt>
-                <dd>−₹35,500</dd>
-              </div>
-              <div class="row is-green">
-                <dt>Coupon (GOOLIE10)</dt>
-                <dd>−₹3,442</dd>
-              </div>
+              @if ($summary['mrp_discount'] > 0)
+                <div class="row is-green">
+                  <dt>Wholesale Discount</dt>
+                  <dd>−{{ $inr($summary['mrp_discount']) }}</dd>
+                </div>
+              @endif
+              @foreach ($summary['addons'] as $label => $amount)
+                <div class="row">
+                  <dt>{{ $label }}</dt>
+                  <dd>{{ $inr($amount) }}</dd>
+                </div>
+              @endforeach
+              @if ($summary['coupon'] > 0)
+                <div class="row is-green">
+                  <dt>Coupon ({{ $summary['coupon_code'] }})</dt>
+                  <dd>−{{ $inr($summary['coupon']) }}</dd>
+                </div>
+              @endif
+              @if ($summary['tax'] > 0)
+                <div class="row">
+                  <dt>GST</dt>
+                  <dd>{{ $inr($summary['tax']) }}</dd>
+                </div>
+              @endif
               <div class="row">
                 <dt>Shipping Fee</dt>
-                <dd class="is-green"><del>₹149</del> Free</dd>
+                @if (!$summary['shipping_known'])
+                  <dd>Calculated after login</dd>
+                @elseif ($summary['shipping'] > 0)
+                  <dd>{{ $inr($summary['shipping']) }}</dd>
+                @else
+                  <dd class="is-green">Free</dd>
+                @endif
               </div>
               <div class="row row-total">
                 <dt>Amount Payable</dt>
-                <dd>₹30,978</dd>
+                <dd>{{ $inr($summary['total']) }}</dd>
               </div>
             </dl>
 
             <p class="save-chip">
-              <i class="fa-solid fa-piggy-bank" aria-hidden="true"></i> You
-              are saving ₹38,942 · GST invoice on every order
+              <i class="fa-solid fa-piggy-bank" aria-hidden="true"></i>
+              @if ($summary['saved'] > 0) You are saving {{ $inr($summary['saved']) }} · @endif GST invoice on every order
             </p>
 
-            <a href="order-confirmed.html" class="btn btn-black place-btn pay-btn">
+            <a href="#" class="btn btn-black place-btn pay-btn js-pay">
               <i class="fa-solid fa-lock" aria-hidden="true"></i> Pay
-              ₹30,978 Securely
+              {{ $inr($summary['total']) }} Securely
             </a>
-            <button type="submit" class="btn btn-black place-btn cod-btn">
+            <button type="button" class="btn btn-black place-btn cod-btn js-pay">
               Place Order
               <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
             </button>
             <p class="terms-note">
               By continuing, you agree to our
               <a href="javascript:void(0)">Terms</a> and
-              <a href="javascript:void(0)">Privacy Policy</a>.
+              <a href="{{ route('privacy.policy') }}">Privacy Policy</a>.
             </p>
           </div>
 
@@ -249,19 +274,9 @@
         </aside>
 
         <datalist id="stateList">
-          <option value="Andhra Pradesh"></option>
-          <option value="Delhi"></option>
-          <option value="Gujarat"></option>
-          <option value="Haryana"></option>
-          <option value="Karnataka"></option>
-          <option value="Kerala"></option>
-          <option value="Maharashtra"></option>
-          <option value="Punjab"></option>
-          <option value="Rajasthan"></option>
-          <option value="Tamil Nadu"></option>
-          <option value="Telangana"></option>
-          <option value="Uttar Pradesh"></option>
-          <option value="West Bengal"></option>
+          @foreach ($states as $state)
+            <option value="{{ $state->name }}"></option>
+          @endforeach
         </datalist>
       </form>
 
@@ -269,27 +284,145 @@
       <div class="pay-bar">
         <div class="bar-total">
           <span>Amount Payable</span>
-          <strong>₹30,978</strong>
+          <strong>{{ $inr($summary['total']) }}</strong>
         </div>
-        <a href="order-confirmed.html" class="btn btn-black bar-pay">
+        <a href="#" class="btn btn-black bar-pay js-pay">
           <i class="fa-solid fa-lock" aria-hidden="true"></i> Pay Securely
         </a>
-        <button type="submit" form="payForm" class="btn btn-black bar-cod">
+        <button type="button" class="btn btn-black bar-cod js-pay">
           Place Order
           <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i>
         </button>
       </div>
     </div>
   </section>
-
 @endsection
 
 @push('scripts')
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <script>
     $(window).on("load", function () {
-      setInterval(function () {
-        $("header").addClass("header-fixed");
-      }, 100);
+      setInterval(function () { $("header").addClass("header-fixed"); }, 100);
+    });
+
+    $(function () {
+      var loggedIn = @json((bool) $customer);
+      var token = "{{ csrf_token() }}";
+      var busy = false;
+
+      function post(url, data) {
+        data._token = token;
+        return $.ajax({ url: url, method: "POST", data: data, headers: { Accept: "application/json" } });
+      }
+
+      function formData(form) {
+        var data = {};
+        form.serializeArray().forEach(function (f) { data[f.name] = f.value; });
+        return data;
+      }
+
+      function error(x) {
+        var r = x.responseJSON || x;
+        var msg = r.errors ? Object.values(r.errors)[0][0] : (r.message || "Please try again.");
+        showToast("Oops", msg, "error");
+        busy = false;
+      }
+
+      function orderData() {
+        var data = formData($("#payForm"));
+        data.payment_method = $("#pmCod").is(":checked") ? "cod" : "razorpay";
+        data.billing_same = $("#billSame").is(":checked") ? 1 : 0;
+        data.expected_total = @json($summary['total']);
+        return data;
+      }
+
+      function placeOrder() {
+        if (busy) return;
+        busy = true;
+
+        post("{{ route('checkout.place-order') }}", orderData()).done(function (res) {
+          if (!res.success) {
+            error(res);
+            if (res.changed) setTimeout(function () { location.reload(); }, 2000);
+            return;
+          }
+
+          if (res.type === "cod") {
+            location.href = res.redirect_url;
+            return;
+          }
+
+          new Razorpay({
+            key: res.key,
+            amount: res.amount,
+            currency: "INR",
+            order_id: res.razorpay_order_id,
+            prefill: { name: res.customer_name, email: res.customer_email, contact: res.customer_phone },
+            handler: function (pay) {
+              pay.order_id = res.order_id;
+              post("{{ route('checkout.razorpay.success') }}", pay)
+                .done(function (r) { location.href = r.redirect_url; })
+                .fail(error);
+            },
+            modal: {
+              ondismiss: function () {
+                busy = false;
+                $(".pay-alert").prop("hidden", false);
+              }
+            }
+          }).open();
+        }).fail(error);
+      }
+
+      $(".js-pay").on("click", function (e) {
+        e.preventDefault();
+        if (loggedIn) return placeOrder();
+        $(".am-login").trigger("click"); // opens the existing login popup
+      });
+
+      $("#payForm").on("submit", function (e) { e.preventDefault(); });
+
+      function afterAuth(res) {
+        loggedIn = true;
+        token = res.csrf_token; // session changed on login
+        $('meta[name="csrf-token"]').attr("content", token);
+        $(".login-pop .close").trigger("click");
+        placeOrder();
+      }
+
+      $(".login-pop .tabs[data-tab='pop-login'] form").off("submit").on("submit", function (e) {
+        e.preventDefault();
+        post("{{ route('checkout.ajax-login') }}", formData($(this))).done(afterAuth).fail(error);
+      });
+
+      $(".login-pop .tabs[data-tab='pop-register'] form").off("submit").on("submit", function (e) {
+        e.preventDefault();
+        var data = formData($(this));
+        data.name = data.full_name;
+        post("{{ route('checkout.ajax-register') }}", data).done(afterAuth).fail(error);
+      });
+
+      // Google leaves the page, so remember the click and resume on return
+      $(".login-pop .pop-google").off("click").on("click", function () {
+        sessionStorage.setItem("pendingPay", JSON.stringify(orderData()));
+        location.href = "{{ route('user.google.login', ['redirect' => route('payment')]) }}";
+      });
+
+      var pending = JSON.parse(sessionStorage.getItem("pendingPay") || "null");
+
+      if (pending && loggedIn) {
+        sessionStorage.removeItem("pendingPay");
+        $(pending.payment_method === "cod" ? "#pmCod" : "#pmOnline").prop("checked", true);
+        $("#billSame").prop("checked", pending.billing_same == 1).trigger("change");
+        $("#payForm input[type=text]").each(function () { $(this).val(pending[this.name] || ""); });
+        // send the total seen before leaving, so a changed amount is not charged silently
+        var seen = pending.expected_total;
+        if (Math.abs(seen - @json($summary['total'])) > 0.01) {
+          showToast("Total updated", "Please check the new total and pay again.", "error");
+        } else {
+          placeOrder();
+        }
+      }
     });
   </script>
 @endpush

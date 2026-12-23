@@ -15,6 +15,7 @@
         'care_instructions' => ['Warranty', 'Warranty terms. Hidden if left empty.'],
         'shipping_delivery' => ['Shipping', 'One point per line. Hidden if left empty.'],
         'returns_exchange' => ['Returns', 'One point per line. Hidden if left empty.'],
+        'compatibility_guide' => ['Compatibility Guide', 'Shown in a popup on the product page. Hidden if left empty.'],
     ];
 @endphp
 
@@ -291,7 +292,7 @@
                         <div class="section-card" id="shipping-card">
                             <div class="section-card-header"><h5>Shipping Details</h5></div>
                             <div class="section-card-body">
-                                <div class="ship-weight">
+                                <div class="ship-weight" style="margin-bottom:16px">
                                     <label class="field-label">Weight (grams)</label>
                                     <input type="number" min="1" name="weight" class="field-input" value="{{ old('weight', $product->weight) }}">
                                 </div>
@@ -506,7 +507,8 @@ $(document).on('click', '.slab-remove', function () { $(this).closest('.slab-row
 function toggleShipping() {
     const type = shippingTypes[$('#subcategory_id').val() || $('#category_id').val()];
     $('#shipping-card').toggle(!!type);
-    ['weight', 'dimension', 'pcs'].forEach(t => $('.ship-' + t).toggle(t === type));
+    $('.ship-weight, .ship-dimension').toggle(!!type && type !== 'pcs');
+    $('.ship-pcs').toggle(type === 'pcs');
 }
 function setGst() {
     $('#tax_class_id').val(gstMap[$('#subcategory_id').val()] || gstMap[$('#category_id').val()] || '');

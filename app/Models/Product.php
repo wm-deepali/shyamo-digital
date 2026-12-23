@@ -26,6 +26,7 @@ class Product extends Model
         'care_instructions', // "Warranty"
         'shipping_delivery',
         'returns_exchange',
+        'compatibility_guide',
 
         'price_type',        // single | slab
         'mrp',
@@ -186,7 +187,7 @@ class Product extends Model
 
         return $img
             ? asset('storage/' . ($img->thumb ?? $img->image))
-            : asset('assets/images/home/pro2.png');
+            : asset('assets/images/home/cat1.jpg');
     }
 
     public function getHoverImageAttribute(): ?string

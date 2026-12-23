@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\{Attribute, Category, CategoryAttribute, Collection, DeviceBrand, Product};
+use App\Models\{Attribute, Category, CategoryAttribute, Collection, DeviceBrand, Product, ProductReview, ProductReviewImage};
 use Illuminate\Http\Request;
 
 class FrontController extends Controller
@@ -98,7 +98,7 @@ class FrontController extends Controller
             ->limit(8)
             ->get();
 
-        return view('front-pages.category-listing', [
+        return view('front-pages.category', [
             'category' => $category,
             'subCategories' => $subCategories,
             'activeSub' => $activeSub,
@@ -207,6 +207,140 @@ class FrontController extends Controller
             'alsoLike' => $this->cards()->inRandomOrder()->limit(8)->get(),
             'deviceBrands' => DeviceBrand::where('status', 1)->orderBy('sort_order')->orderBy('name')->get(),
             'offers' => Collection::where('status', 1)->orderBy('sort_order')->get(),
+        ]);
+    }
+
+    public function product(Request $request, string $slug)
+    {
+        $product = Product::where('status', 1)->where('slug', $slug)
+            ->with([
+                'images',
+                'category',
+                'subcategory',
+                'priceSlabs',
+                'deviceModels',
+                'deviceBrands',
+                'collections',
+                'attributeValues.attribute',
+                'attributeValues.value',
+                'variants.values',
+                'variants.images'
+            ])
+            ->firstOrFail();
+
+        $product->loadCount('approvedReviews')->loadAvg('approvedReviews as avg_rating', 'rating');
+
+        $variantAttributeIds = CategoryAttribute::whereIn('category_id', array_filter([$product->category_id, $product->subcategory_id]))
+            ->where('used_for_variant', 1)
+            ->pluck('attribute_id')
+            ->all();
+        $grouped = $product->attributeValues->toBase()
+            ->filter(fn($v) => $v->attribute && $v->value)
+            ->groupBy('attribute_id');
+
+        $options = CategoryAttribute::with('parent')
+            ->whereIn('category_id', array_filter([$product->category_id, $product->subcategory_id]))
+            ->where('status', 1)
+            ->where('is_selectable', 1)
+            ->get()
+            ->toBase()
+            ->sortBy(fn($c) => $c->category_id == $product->subcategory_id ? 0 : 1)
+            ->unique('attribute_id')
+            ->sortBy('sort_order')
+            ->map(function ($c) use ($grouped) {
+                $rows = $grouped->get($c->attribute_id);
+
+                if (!$rows) {
+                    return null;
+                }
+
+                return [
+                    'id' => $c->attribute_id,
+                    'name' => $rows->first()->attribute->name,
+                    'type' => $rows->first()->attribute->type,
+                    'values' => $rows->map(fn($r) => $r->value)->where('status', 1)->sortBy('sort_order')->values(),
+                    'parent' => $c->parent?->attribute_id,
+                    'when' => array_map('intval', $c->show_when_value_ids ?? []),
+                ];
+            })
+            ->filter(fn($o) => $o && $o['values']->isNotEmpty())
+            ->values();
+
+        $facts = $grouped->except($options->pluck('id')->all());
+
+        $slabs = $product->price_type === 'slab' ? $product->priceSlabs->whereNull('variant_id')->values() : collect();
+        $moq = max(1, (int) $product->min_qty, (int) ($slabs->first()->min_qty ?? 1));
+
+        // images: default first, then variant images
+        $gallery = $product->images->sortByDesc('is_default')->pluck('image')
+            ->merge($product->variants->flatMap(fn($v) => $v->images->pluck('image')))
+            ->unique()->values();
+
+        $jsData = [
+            'name' => $product->name,
+            'sku' => $product->sku,
+            'price' => (float) $product->price,
+            'mrp' => (float) $product->mrp,
+            'stock' => (int) $product->stock,
+            'moq' => $moq,
+            'slabs' => $slabs->map(fn($s) => ['min' => (int) $s->min_qty, 'price' => (float) $s->price])->all(),
+            'variants' => $product->variants->map(fn($v) => [
+                'id' => $v->id,
+                'type' => $v->type,
+                'values' => $v->values->pluck('attribute_value_id')->map(fn($id) => (int) $id)->all(),
+                'available' => (bool) $v->is_available,
+                'price' => (float) $v->price,
+                'mrp' => (float) $v->mrp,
+                'stock' => (int) $v->stock,
+                'sku' => $v->sku,
+                'slide' => ($img = $v->images->first()) ? $gallery->search($img->image) : null,
+            ])->values()->all(),
+        ];
+
+        Product::trackView($product->id);
+
+        $approved = fn() => ProductReview::approved()->where('product_id', $product->id);
+        $ratingCounts = $approved()->selectRaw('rating, count(*) as total')->groupBy('rating')->pluck('total', 'rating');
+        $reviewSort = $request->query('review_sort', 'recent');
+
+        $reviewList = fn($filter = null) => $approved()
+            ->with(['customer', 'images', 'orderItem'])
+            ->when($filter, $filter)
+            ->when($reviewSort === 'featured', fn($q) => $q->orderByDesc('featured'))
+            ->when($reviewSort === 'high', fn($q) => $q->orderByDesc('rating'))
+            ->when($reviewSort === 'low', fn($q) => $q->orderBy('rating'))
+            ->latest()
+            ->limit(12)
+            ->get();
+
+        $photos = ProductReviewImage::whereIn('product_review_id', $approved()->select('id'))->latest()->get();
+
+        $guard = config('auth.guards.customer') ? 'customer' : 'web';
+
+        $recentIds = array_values(array_diff(session('recently_viewed', []), [$product->id]));
+
+        return view('front-pages.product-detail', [
+            'ratingCounts' => $ratingCounts,
+            'reviewSort' => $reviewSort,
+            'reviewTabs' => [
+                1 => ['All', $approved()->count(), $reviewList()],
+                2 => ['Verified', $approved()->where('verified_purchase', true)->count(), $reviewList(fn($q) => $q->where('verified_purchase', true))],
+                3 => ['5 Star', (int) ($ratingCounts[5] ?? 0), $reviewList(fn($q) => $q->where('rating', 5))],
+            ],
+            'reviewPhotos' => $photos,
+            'customer' => auth($guard)->user(),
+            'product' => $product,
+            'options' => $options,
+            'facts' => $facts,
+            'slabs' => $slabs,
+            'moq' => $moq,
+            'gallery' => $gallery,
+            'jsData' => $jsData,
+            'alsoLike' => $this->cards()->where('category_id', $product->category_id)
+                ->where('id', '!=', $product->id)->inRandomOrder()->limit(8)->get(),
+            'recent' => $recentIds
+                ? $this->cards()->whereIn('id', $recentIds)->get()->sortBy(fn($p) => array_search($p->id, $recentIds))->values()
+                : collect(),
         ]);
     }
 

@@ -6,6 +6,7 @@ use Carbon\Carbon;
 use App\Models\Cart;
 use App\Models\Order;
 use App\Models\State;
+use App\Models\Product;
 use App\Models\Wishlist;
 use Illuminate\Http\Request;
 use App\Models\InvoiceSetting;
@@ -24,6 +25,8 @@ class UserDashboardController extends Controller
         $with = [
             'items.product',
             'items.imageVariant',
+            'items.product.images',
+            'items.imageVariant.images',
             'items.skuVariant',
             'items.addons',
             'courier',
@@ -60,7 +63,7 @@ class UserDashboardController extends Controller
             'closed' => ($counts['cancelled'] ?? 0) + ($counts['rto'] ?? 0),
         ];
 
-        $recentOrders = Order::with(['items.product', 'items.imageVariant'])
+        $recentOrders = Order::with(['items.product.images', 'items.imageVariant.images'])
             ->where('customer_id', $customerId)
             ->latest()
             ->take(3)
@@ -110,6 +113,10 @@ class UserDashboardController extends Controller
             ->latest()
             ->get();
 
+        $recommended = Product::visible()->forCard()
+            ->withCount('approvedReviews')
+            ->latest()->take(4)->get();
+
         return view('front-pages.dashboard', compact(
             'customer',
             'stats',
@@ -120,7 +127,8 @@ class UserDashboardController extends Controller
             'trackError',
             'addresses',
             'states',
-            'wishlist'
+            'wishlist',
+            'recommended'
         ));
     }
 
@@ -206,7 +214,7 @@ class UserDashboardController extends Controller
             'state_id' => 'required|exists:states,id',
             'city_id' => ['required', Rule::exists('cities', 'id')->where('state_id', $request->state_id)],
             'pincode' => ['required', 'regex:/^\d{6}$/'],
-            'address_type' => 'nullable|in:home,office,other',
+            'address_type' => 'nullable|in:home,office,shop,warehouse,other',
         ];
     }
 

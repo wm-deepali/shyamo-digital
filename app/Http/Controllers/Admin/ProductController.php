@@ -281,7 +281,7 @@ class ProductController extends Controller
         $data = $request->only([
             'category_id', 'subcategory_id', 'tax_class_id', 'name', 'short_description', 'description',
             'size_fit', 'care_instructions', 'shipping_delivery', 'returns_exchange', 'sku', 'delivery_time',
-            'meta_title', 'meta_description', 'price_type', 'weight', 'length', 'width', 'height',
+            'meta_title', 'meta_description', 'price_type', 'weight', 'length', 'width', 'height','compatibility_guide',
         ]);
 
         $data['subcategory_id'] = $request->subcategory_id ?: null;
