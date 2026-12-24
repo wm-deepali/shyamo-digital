@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\{
     CustomerController,
     CategoryController,
     PageHeroController,
+    HomeItemController,
     TaxReportController,
     AboutPageController,
     SystemLogController,
@@ -25,12 +26,12 @@ use App\Http\Controllers\Admin\{
     NdrReportController,
     AttributeController,
     HomeBannerController,
+    HomeHeadingController,
     StoredCartController,
     CreditNoteController,
     CollectionController,
     OfferModalController,
     DynamicPageController,
-    HomeContentController,
     FaqCategoryController,
     StockAlertsController,
     DeviceBrandController,
@@ -70,6 +71,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\CustomerAuthController;
 use App\Http\Controllers\ProductReviewController;
+use App\Http\Controllers\ReturnRequestController;
 use App\Http\Controllers\UserDashboardController;
 use App\Http\Controllers\RazorpayWebhookController;
 
@@ -82,6 +84,8 @@ Route::middleware('maintenance.mode')->group(function () {
         Route::get('/products', 'products')->name('products');
         Route::get('/product/{slug}', 'product')->name('product.show');
         Route::get('search/suggestions', 'suggestions')->name('search.suggestions');
+        Route::get('/quick-view/{id}', 'quickView')->whereNumber('id')->name('quick.view');
+        Route::post('/recently-viewed/clear', 'clearRecentlyViewed')->name('recently.clear');
 
         Route::view('/about', 'front-pages.about')->name('about');
         Route::view('/blogs', 'front-pages.blogs')->name('blogs');
@@ -138,6 +142,8 @@ Route::middleware('maintenance.mode')->group(function () {
         Route::put('/profile/address/{address}', [UserDashboardController::class, 'updateAddress'])->name('account.address.update');
         Route::delete('/profile/address/{address}', [UserDashboardController::class, 'deleteAddress'])->name('account.address.delete');
         Route::delete('/wishlist/{id}', [UserDashboardController::class, 'removeWishlist'])->name('account.wishlist.remove');
+        Route::post('/my-orders/items/{orderItem}/return', [ReturnRequestController::class, 'store'])->middleware('throttle:10,1')->name('account.returns.store');
+        Route::get('/user/orders/{order}', fn() => redirect()->to(route('user.dashboard.index') . '#tab-3'))->name('user.order-detail');
         Route::post('/user/logout', [CustomerAuthController::class, 'logout'])->name('user.logout');
     });
 
@@ -201,17 +207,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('banners', HomeBannerController::class)->except('show')->names('home.banners');
         Route::post('banners/{banner}/toggle', [HomeBannerController::class, 'toggle'])->name('home.banners.toggle');
 
-        Route::controller(HomeContentController::class)->prefix('home-content')->name('home.content.')->group(function () {
-            Route::get('section/{key}', 'editSection')->name('section.edit');
-            Route::put('section/{key}', 'updateSection')->name('section.update');
-            Route::get('items/{section}', 'items')->name('items.index');
-            Route::get('items/{section}/create', 'create')->name('items.create');
-            Route::post('items/{section}', 'store')->name('items.store');
-            Route::get('items/{section}/{item}/edit', 'edit')->name('items.edit');
-            Route::put('items/{section}/{item}', 'update')->name('items.update');
-            Route::post('items/{section}/{item}/toggle', 'toggle')->name('items.toggle');
-            Route::delete('items/{section}/{item}', 'destroy')->name('items.destroy');
-        });
+        Route::resource('home-items', HomeItemController::class)
+            ->except('show')->parameters(['home-items' => 'item'])->names('home.items');
+        Route::post('home-items/{item}/toggle', [HomeItemController::class, 'toggle'])->name('home.items.toggle');
+
+        Route::get('home/headings', [HomeHeadingController::class, 'edit'])->name('home.headings.edit');
+        Route::put('home/headings', [HomeHeadingController::class, 'update'])->name('home.headings.update');
 
         Route::get('subscribers', [NewsletterSubscriberController::class, 'index'])->name('subscribers.index');
         Route::get('subscribers/export', [NewsletterSubscriberController::class, 'export'])->name('subscribers.export');
@@ -301,6 +302,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::patch('order-returns/{orderReturn}/approve', [OrderReturnController::class, 'approve'])->name('order-returns.approve');
         Route::patch('order-returns/{orderReturn}/reject', [OrderReturnController::class, 'reject'])->name('order-returns.reject');
         Route::post('order-returns/{orderReturn}/refund', [OrderReturnController::class, 'refund'])->name('order-returns.refund');
+        Route::patch('order-returns/{orderReturn}/replaced', [OrderReturnController::class, 'markReplaced'])->name('order-returns.replaced');
         Route::patch('order-returns/{orderReturn}/mark-refund-failed', [OrderReturnController::class, 'markRefundFailed'])->name('order-returns.mark-refund-failed');
 
         Route::get('refunds', [RefundController::class, 'index'])->name('refunds.index');

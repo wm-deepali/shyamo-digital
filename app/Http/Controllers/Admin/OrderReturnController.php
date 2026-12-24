@@ -154,6 +154,7 @@ class OrderReturnController extends Controller
      */
     public function refund(Request $request, OrderReturn $orderReturn)
     {
+        abort_if($orderReturn->type === 'exchange', 422, 'Replacement requests cannot be refunded.');
         abort_if($orderReturn->status !== 'approved', 422, 'Return must be approved before processing refund.');
 
         $request->validate([
@@ -287,6 +288,15 @@ class OrderReturnController extends Controller
         return redirect()
             ->route('admin.order-returns.show', $orderReturn->id)
             ->with('success', 'Refund marked as failed. Return is reopened for retry.');
+    }
+
+    public function markReplaced(OrderReturn $orderReturn)
+    {
+        abort_if($orderReturn->type !== 'exchange' || $orderReturn->status !== 'approved', 422);
+
+        $orderReturn->update(['status' => 'completed']);
+
+        return back()->with('success', 'Replacement marked as completed.');
     }
 
     /**

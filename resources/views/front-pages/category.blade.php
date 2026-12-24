@@ -53,7 +53,8 @@
         <li data-tab="1" data-sub="" class="{{ $activeSub ? '' : 'active' }}">All {{ $category->name }}</li>
         @foreach ($subCategories as $sub)
           <li data-tab="1" data-sub="{{ $sub->slug }}" class="{{ $activeSub?->id === $sub->id ? 'active' : '' }}">
-            {{ $sub->name }}</li>
+            {{ $sub->name }}
+          </li>
         @endforeach
       </ul>
 
@@ -258,41 +259,7 @@
     </section>
   @endif
 
-  <section class="home-secQ">
-    <div class="container">
-      <div class="nl-grid">
-        <div class="nl-left">
-          <div class="heading">
-            <span>Newsletter</span>
-            <h3>Stay Connected <br /><span>with Goolie.</span></h3>
-            <p>Subscribe to get updates on new arrivals, exclusive deals and the latest collections.</p>
-          </div>
-          <ul class="nl-points">
-            <li><i class="fa-solid fa-bolt"></i>New Arrivals</li>
-            <li><i class="fa-solid fa-tags"></i>Exclusive Deals</li>
-            <li><i class="fa-solid fa-wand-magic-sparkles"></i>Latest Collections</li>
-          </ul>
-        </div>
-        <div class="nl-card">
-          <span class="nl-arch"></span>
-          <form class="form nl-form" action="javascript:void(0)">
-            <div class="nl-row">
-              <div class="form-group">
-                <input type="email" id="nlEmail" name="email" placeholder=" " required />
-                <label for="nlEmail">Enter your email address</label>
-              </div>
-              <button type="submit" class="btn btn-black">Subscribe Now</button>
-            </div>
-            <label class="nl-consent" for="nlConsent">
-              <input type="checkbox" id="nlConsent" name="consent" required />
-              <span>I agree to receive emails from Goolie about offers and new products. You can unsubscribe anytime. Read
-                our <a href="javascript:void(0)">Privacy Policy</a>.</span>
-            </label>
-          </form>
-        </div>
-      </div>
-    </div>
-  </section>
+  @include('partials.newsletter')
 
   <div class="model filter-pop">
     <button type="button" class="close" aria-label="Close filter">

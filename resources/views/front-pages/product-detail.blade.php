@@ -11,6 +11,7 @@
     $images = $gallery->isNotEmpty() ? $gallery->map(fn($i) => asset('storage/' . $i)) : collect([asset('assets/images/home/cat1.jpg')]);
     $badge = $product->collectionBadge();
     $factList = $facts->map(fn($rows) => ['name' => $rows->first()->attribute->name, 'value' => $rows->map(fn($r) => $r->value->value)->implode(', ')])->values();
+    $brand = ($general->brand_name ?? null) ?: 'Goolie';
   @endphp
 
   <section class="detail-secA">
@@ -141,7 +142,7 @@
           <p class="info-desc">{{ $product->short_description }}</p>@endif
 
           <ul class="info-facts">
-            <li><small>Brand</small><b>Goolie</b></li>
+            <li><small>Brand</small><b>{{ $brand }}</b></li>
             @foreach ($factList->take(2) as $fact)
               <li><small>{{ $fact['name'] }}</small><b>{{ $fact['value'] }}</b></li>
             @endforeach
@@ -283,7 +284,7 @@
               </button>
               <div class="accordion-content">
                 <ul class="spec-list">
-                  <li><span>Brand</span><b>Goolie</b></li>
+                  <li><span>Brand</span><b>{{ $brand }}</b></li>
                   @foreach ($factList as $fact)
                     <li><span>{{ $fact['name'] }}</span><b>{{ $fact['value'] }}</b></li>
                   @endforeach
@@ -363,17 +364,20 @@
           <div class="heading">
             <span>Built for Retail</span>
             <h3>Easy to Stock,<br /><span>Easy to Sell</span></h3>
-            <p>A fast moving everyday accessory that your customers already ask for.</p>
           </div>
           <ol class="rt-steps">
             <li><span class="rt-ico"><i class="fa-solid fa-boxes-stacked"></i></span>
-              <div><small>Step 01</small><b>Order from 10 Units</b>
-                <p>Start small, then scale up as the product sells at your counter.</p>
+              <div><small>Step 01</small><b>Order from {{ $moq }} {{ Str::plural('Unit', $moq) }}</b>
+                <p>
+                  {{ $slabs->count() > 1 ? 'Buy more to get a better rate per unit.' : 'Order the quantity that suits your counter.' }}
+                </p>
               </div>
             </li>
             <li><span class="rt-ico"><i class="fa-solid fa-box-open"></i></span>
               <div><small>Step 02</small><b>Packed Retail Ready</b>
-                <p>Each charger comes boxed, so it can go straight onto your shelf.</p>
+                <p>
+                  {{ $product->delivery_time ? 'Dispatch time: ' . $product->delivery_time : 'Packed securely for your shelf.' }}
+                </p>
               </div>
             </li>
             <li><span class="rt-ico"><i class="fa-solid fa-truck-fast"></i></span>
@@ -383,17 +387,21 @@
             </li>
           </ol>
           <ul class="craft-stats">
-            <li><b>10</b><small>Minimum units</small></li>
-            <li><b>3</b><small>Bulk price slabs</small></li>
-            <li><b>20W</b><small>Fast charging</small></li>
+            <li><b>{{ $moq }}</b><small>Minimum units</small></li>
+            @if ($slabs->count() > 1)
+              <li><b>{{ $slabs->count() }}</b><small>Bulk price slabs</small></li>
+            @endif
+            @if ($fact = $factList->first())
+              <li><b>{{ $fact['value'] }}</b><small>{{ $fact['name'] }}</small></li>
+            @endif
           </ul>
         </div>
         <div class="craft-visual">
           <figure class="craft-photo">
-            <img src="{{ asset('assets/images/home/why.png') }}" alt="Goolie chargers packed for retail" loading="lazy" />
-            <figcaption class="craft-cap"><i class="fa-solid fa-bolt"></i> Goolie by Shyamo Digital</figcaption>
+            <img src="{{ $images->get(1) ?? $images->first() }}" alt="{{ $product->name }}" loading="lazy" />
+            <figcaption class="craft-cap"><i class="fa-solid fa-bolt"></i> {{ $brand }} by {{ $general->site_name }}
+            </figcaption>
           </figure>
-          <div class="craft-badge"><small>Carton Pack</small><b>100 units per carton</b></div>
         </div>
       </div>
     </div>
@@ -413,7 +421,7 @@
       <div class="heading">
         <span>Customer Reviews</span>
         <h3>What Buyers <span>Say About It</span></h3>
-        <p>Honest words from people who use and sell Goolie.</p>
+        <p>Honest words from people who use and sell {{ $brand }}.</p>
       </div>
 
       <div class="review-summary">

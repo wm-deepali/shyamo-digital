@@ -10,6 +10,8 @@ class Setting extends Model
 {
     protected $fillable = [
         'site_name',
+        'brand_name',
+        'brand_logo',
         'tagline',
         'header_logo',
         'footer_logo',
@@ -73,6 +75,11 @@ class Setting extends Model
         return Str::startsWith($path, ['http://', 'https://']) ? $path : asset('storage/' . ltrim($path, '/'));
     }
 
+    public function getBrandLogoUrlAttribute(): string
+    {
+        return $this->fileUrl($this->brand_logo, 'assets/images/logo2.png');
+    }
+
     public function getHeaderLogoUrlAttribute(): string
     {
         return $this->fileUrl($this->header_logo, 'assets/images/logo.png');
@@ -80,7 +87,7 @@ class Setting extends Model
 
     public function getFooterLogoUrlAttribute(): string
     {
-        return $this->fileUrl($this->footer_logo, 'assets/images/logo.jpeg');
+        return $this->fileUrl($this->footer_logo, 'assets/images/logo.png');
     }
 
     public function getFaviconUrlAttribute(): ?string

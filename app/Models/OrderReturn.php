@@ -85,16 +85,11 @@ class OrderReturn extends Model
             return 0;
         }
 
-        $addonsTotal = $item->addons->sum('price');
-        $itemCostWithAddons = $item->total + $addonsTotal;
+        $share = $order->subtotal > 0 ? $item->total / $order->subtotal : 0;
+        $tax = $order->tax_inclusive ? 0 : $share * $order->tax_amount;
 
-        if ((float) $order->subtotal <= 0) {
-            return round($itemCostWithAddons, 2);
-        }
-
-        $itemShare = $item->total / $order->subtotal;
-        $proratedTax = $itemShare * $order->tax_amount;
-
-        return round($itemCostWithAddons + $proratedTax, 2);
+        return round($item->total + $item->addons->sum('price') - $share * $order->discount + $tax, 2);
     }
+
+
 }

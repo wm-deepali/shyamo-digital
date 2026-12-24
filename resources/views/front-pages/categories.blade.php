@@ -107,7 +107,7 @@
                     <div class="swiper-wrapper">
                         @foreach ($deviceBrands as $brand)
                             <div class="swiper-slide">
-                                <a href="{{ url('products') }}?brand={{ $brand->slug }}" class="cb-card">
+                                <a href="{{ url('products') }}?device[]={{ $brand->slug }}#listingMain" class="cb-card">
                                     <span class="cb-logo">
                                         <img src="{{ $brand->logo_url }}" alt="{{ $brand->name }}" />
                                         <strong>{{ $brand->name }}</strong>
@@ -178,198 +178,90 @@
             </svg>
         </button>
 
-        <div class="model-body">
+        <form class="model-body" action="{{ url('products') }}" method="get">
             <div class="title">
                 <h4>Filter By</h4>
             </div>
 
             <div class="f-groups">
-                <details class="f-group" open>
-                    <summary>Category <i class="fa-solid fa-chevron-down"></i></summary>
-                    <ul class="f-list">
-                        @foreach ($categories as $category)
-                            <li><label><input type="checkbox" name="Category" value="{{ $category->slug }}" />
-                                    {{ $category->name }}</label></li>
-                        @endforeach
-                    </ul>
-                </details>
+                @if ($categories->isNotEmpty())
+                    <details class="f-group" open>
+                        <summary>Category <i class="fa-solid fa-chevron-down"></i></summary>
+                        <ul class="f-list">
+                            @foreach ($categories as $category)
+                                <li><label><input type="checkbox" name="category[]" value="{{ $category->slug }}" />
+                                        {{ $category->name }}</label></li>
+                            @endforeach
+                        </ul>
+                    </details>
+                @endif
 
-                <details class="f-group" open>
-                    <summary>
-                        Compatible Device <i class="fa-solid fa-chevron-down"></i>
-                    </summary>
-                    <ul class="f-list">
-                        @foreach ($deviceBrands as $brand)
-                            <li><label><input type="checkbox" name="Device" value="{{ $brand->slug }}" />
-                                    {{ $brand->name }}</label></li>
-                        @endforeach
-                    </ul>
-                </details>
+                @if ($deviceBrands->isNotEmpty())
+                    <details class="f-group" open>
+                        <summary>Compatible Device <i class="fa-solid fa-chevron-down"></i></summary>
+                        <ul class="f-list">
+                            @foreach ($deviceBrands as $brand)
+                                <li><label><input type="checkbox" name="device[]" value="{{ $brand->slug }}" />
+                                        {{ $brand->name }}</label></li>
+                            @endforeach
+                        </ul>
+                    </details>
+                @endif
 
-                <details class="f-group">
-                    <summary>Wattage <i class="fa-solid fa-chevron-down"></i></summary>
-                    <ul class="f-list">
-                        <li>
-                            <label><input type="checkbox" name="Wattage" value="10" /> Up to
-                                10W</label>
-                        </li>
-                        <li>
-                            <label><input type="checkbox" name="Wattage" value="18" />
-                                18W</label>
-                        </li>
-                        <li>
-                            <label><input type="checkbox" name="Wattage" value="20" />
-                                20W</label>
-                        </li>
-                        <li>
-                            <label><input type="checkbox" name="Wattage" value="25" />
-                                25W</label>
-                        </li>
-                        <li>
-                            <label><input type="checkbox" name="Wattage" value="30" />
-                                30W</label>
-                        </li>
-                        <li>
-                            <label><input type="checkbox" name="Wattage" value="33" />
-                                33W</label>
-                        </li>
-                        <li>
-                            <label><input type="checkbox" name="Wattage" value="45" /> 45W &amp;
-                                above</label>
-                        </li>
-                    </ul>
-                </details>
+                @foreach ($attributes as $attribute)
+                    <details class="f-group">
+                        <summary>{{ $attribute->name }} <i class="fa-solid fa-chevron-down"></i></summary>
+                        <ul class="f-list">
+                            @foreach ($attribute->values as $value)
+                                <li><label><input type="checkbox" name="attr[{{ $attribute->id }}][]" value="{{ $value->id }}" />
+                                        {{ $value->value }}</label></li>
+                            @endforeach
+                        </ul>
+                    </details>
+                @endforeach
 
-                <details class="f-group">
-                    <summary>
-                        Port Type <i class="fa-solid fa-chevron-down"></i>
-                    </summary>
-                    <ul class="f-list">
-                        <li>
-                            <label><input type="checkbox" name="Port" value="type-c" />
-                                Type-C</label>
-                        </li>
-                        <li>
-                            <label><input type="checkbox" name="Port" value="lightning" />
-                                Lightning</label>
-                        </li>
-                        <li>
-                            <label><input type="checkbox" name="Port" value="usb-a" />
-                                USB-A</label>
-                        </li>
-                        <li>
-                            <label><input type="checkbox" name="Port" value="micro-usb" /> Micro
-                                USB</label>
-                        </li>
-                        <li>
-                            <label><input type="checkbox" name="Port" value="dual" /> Dual
-                                Port</label>
-                        </li>
-                    </ul>
-                </details>
+                @if ($priceRanges->isNotEmpty())
+                    <details class="f-group">
+                        <summary>Price <i class="fa-solid fa-chevron-down"></i></summary>
+                        <ul class="f-list">
+                            @foreach ($priceRanges as $range => $label)
+                                <li><label><input type="checkbox" name="budget[]" value="{{ $range }}" />
+                                        {{ $label }}</label></li>
+                            @endforeach
+                        </ul>
+                    </details>
+                @endif
 
-                <details class="f-group">
-                    <summary>
-                        Cover Type <i class="fa-solid fa-chevron-down"></i>
-                    </summary>
-                    <ul class="f-list">
-                        <li>
-                            <label><input type="checkbox" name="CoverType" value="transparent" />
-                                Transparent</label>
-                        </li>
-                        <li>
-                            <label><input type="checkbox" name="CoverType" value="minimal" />
-                                Minimal</label>
-                        </li>
-                        <li>
-                            <label><input type="checkbox" name="CoverType" value="printed" />
-                                Printed</label>
-                        </li>
-                        <li>
-                            <label><input type="checkbox" name="CoverType" value="premium" />
-                                Premium</label>
-                        </li>
-                        <li>
-                            <label><input type="checkbox" name="CoverType" value="protective" />
-                                Protective</label>
-                        </li>
-                    </ul>
-                </details>
+                @if ($hasRatings)
+                    <details class="f-group">
+                        <summary>Customer Rating <i class="fa-solid fa-chevron-down"></i></summary>
+                        <ul class="f-list">
+                            @foreach (['4.5', '4', '3.5'] as $rating)
+                                <li><label><input type="radio" name="rating" value="{{ $rating }}" />
+                                        {{ number_format($rating, 1) }} <i class="fa-solid fa-star"></i> &amp; above</label></li>
+                            @endforeach
+                        </ul>
+                    </details>
+                @endif
 
-                <details class="f-group">
-                    <summary>Price <i class="fa-solid fa-chevron-down"></i></summary>
-                    <ul class="f-list">
-                        <li>
-                            <label><input type="checkbox" name="Price" value="0-299" /> Under
-                                ₹299</label>
-                        </li>
-                        <li>
-                            <label><input type="checkbox" name="Price" value="300-499" /> ₹300 –
-                                ₹499</label>
-                        </li>
-                        <li>
-                            <label><input type="checkbox" name="Price" value="500-999" /> ₹500 –
-                                ₹999</label>
-                        </li>
-                        <li>
-                            <label><input type="checkbox" name="Price" value="1000-1499" />
-                                ₹1,000 – ₹1,499</label>
-                        </li>
-                        <li>
-                            <label><input type="checkbox" name="Price" value="1500+" /> Above
-                                ₹1,499</label>
-                        </li>
-                    </ul>
-                </details>
-
-                <details class="f-group">
-                    <summary>
-                        Customer Rating <i class="fa-solid fa-chevron-down"></i>
-                    </summary>
-                    <ul class="f-list">
-                        <li>
-                            <label><input type="checkbox" name="Rating" value="4.5" /> 4.5
-                                <i class="fa-solid fa-star"></i> &amp; above</label>
-                        </li>
-                        <li>
-                            <label><input type="checkbox" name="Rating" value="4" /> 4.0
-                                <i class="fa-solid fa-star"></i> &amp; above</label>
-                        </li>
-                        <li>
-                            <label><input type="checkbox" name="Rating" value="3.5" /> 3.5
-                                <i class="fa-solid fa-star"></i> &amp; above</label>
-                        </li>
-                    </ul>
-                </details>
-
-                <details class="f-group">
-                    <summary>Offers <i class="fa-solid fa-chevron-down"></i></summary>
-                    <ul class="f-list">
-                        <li>
-                            <label><input type="checkbox" name="Offer" value="deal" /> Hot
-                                Deals</label>
-                        </li>
-                        <li>
-                            <label><input type="checkbox" name="Offer" value="combo" /> Combo
-                                Offers</label>
-                        </li>
-                        <li>
-                            <label><input type="checkbox" name="Offer" value="free-shipping" />
-                                Free Shipping</label>
-                        </li>
-                        <li>
-                            <label><input type="checkbox" name="Offer" value="new" /> New
-                                Arrivals</label>
-                        </li>
-                    </ul>
-                </details>
+                @if ($offers->isNotEmpty())
+                    <details class="f-group">
+                        <summary>Offers <i class="fa-solid fa-chevron-down"></i></summary>
+                        <ul class="f-list">
+                            @foreach ($offers as $offer)
+                                <li><label><input type="checkbox" name="offer[]" value="{{ $offer->id }}" />
+                                        {{ $offer->name }}</label></li>
+                            @endforeach
+                        </ul>
+                    </details>
+                @endif
             </div>
 
             <div class="f-foot">
-                <button type="button" class="btn btn-outline-black">Clear All</button>
-                <button type="button" class="btn btn-black">Apply Filters</button>
+                <button type="reset" class="btn btn-outline-black">Clear All</button>
+                <button type="submit" class="btn btn-black">Apply Filters</button>
             </div>
-        </div>
+        </form>
     </div>
 
 @endsection

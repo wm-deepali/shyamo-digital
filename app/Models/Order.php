@@ -163,4 +163,15 @@ class Order extends Model
         return $this->hasOne(\App\Models\OrderPayment::class)->latestOfMany();
     }
 
+    public function canReturn(): bool
+    {
+        if (!in_array($this->status, ['delivered', 'completed'])) {
+            return false;
+        }
+
+        $delivered = $this->statusHistory->firstWhere('status', 'delivered')?->created_at ?? $this->updated_at;
+
+        return now()->lte($delivered->copy()->addDays(config('returns.window_days'))->endOfDay());
+    }
+
 }

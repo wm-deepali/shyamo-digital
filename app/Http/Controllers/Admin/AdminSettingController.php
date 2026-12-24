@@ -239,6 +239,9 @@ class AdminSettingController extends Controller
 
         $validated = $request->validate([
             'site_name' => 'nullable|string|max:255',
+            'brand_name' => 'nullable|string|max:255',
+            'brand_logo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'footer_copyright' => 'nullable|string|max:255',
             'tagline' => 'nullable|string|max:255',
             'admin_email' => 'nullable|email|max:255',
             'support_email' => 'nullable|email|max:255',
@@ -283,6 +286,13 @@ class AdminSettingController extends Controller
                 Storage::disk('public')->delete($general->header_logo);
             }
             $validated['header_logo'] = $request->file('header_logo')->store('settings', 'public');
+        }
+
+        if ($request->hasFile('brand_logo')) {
+            if ($general?->brand_logo) {
+                Storage::disk('public')->delete($general->brand_logo);
+            }
+            $validated['brand_logo'] = $request->file('brand_logo')->store('settings', 'public');
         }
 
         // Footer Logo

@@ -6,35 +6,29 @@ use Illuminate\Database\Eloquent\Model;
 
 class HomeItem extends Model
 {
-    protected $fillable = [
-        'section', 'label', 'title', 'text', 'icon', 'image', 'button_text', 'url',
-        'value', 'coupon_id', 'brand_id', 'sort_order', 'status',
+    public const SECTIONS = [
+        'brand' => ['name' => 'Our Brands', 'fields' => ['label', 'description', 'logo', 'button']],
+        'deal' => ['name' => 'Deal Banner', 'fields' => ['label', 'description', 'button', 'coupon_code', 'badge', 'ends_at']],
+        'lifestyle' => ['name' => 'Lifestyle', 'fields' => ['label', 'description', 'button']],
+        'why' => ['name' => 'Why Goolie', 'fields' => ['description', 'badge']],
+        'reel' => ['name' => 'Reels', 'fields' => ['description', 'video']],
+        'point' => ['name' => 'Banner Points', 'fields' => []],
     ];
 
-    protected $casts = ['status' => 'boolean'];
+    protected $fillable = [
+        'section', 'label', 'title', 'description', 'image', 'logo', 'video',
+        'button_text', 'button_url', 'coupon_code', 'badge', 'ends_at', 'sort_order', 'status',
+    ];
+
+    protected $casts = ['status' => 'boolean', 'ends_at' => 'datetime'];
 
     public function scopeActive($q)
     {
-        return $q->where('status', true);
+        return $q->where('status', 1)->orderBy('sort_order')->orderBy('id');
     }
 
-    public function scopeOrdered($q)
+    public function fileUrl(string $field): ?string
     {
-        return $q->orderBy('sort_order')->orderBy('id');
-    }
-
-    public function brand()
-    {
-        return $this->belongsTo(Brand::class);
-    }
-
-    public function coupon()
-    {
-        return $this->belongsTo(Coupon::class);
-    }
-
-    public function getImageUrlAttribute(): ?string
-    {
-        return HomeSection::mediaUrl($this->image);
+        return $this->$field ? asset('storage/' . $this->$field) : null;
     }
 }

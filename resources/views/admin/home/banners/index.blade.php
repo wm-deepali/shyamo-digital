@@ -15,7 +15,8 @@
                         Hero Banners
                     </div>
                 </div>
-                <a href="{{ route('admin.home.banners.create') }}" class="btn-primary-dash"><i class="fa fa-plus"></i> Add Banner</a>
+                <a href="{{ route('admin.home.banners.create') }}" class="btn-primary-dash"><i class="fa fa-plus"></i>
+                    Add Banner</a>
             </div>
 
             @if (session('success'))
@@ -43,26 +44,35 @@
                                 <td>
                                     <strong>{!! nl2br(e($b->title)) !!}</strong>
                                     @if ($b->eyebrow)
-                                        <div style="font-size:12px;color:var(--text-hint);margin-top:2px">{{ $b->eyebrow }}</div>
+                                        <div style="font-size:12px;color:var(--text-hint);margin-top:2px">{{ $b->eyebrow }}
+                                        </div>
                                     @endif
                                 </td>
                                 <td>{{ $b->sort_order }}</td>
-                                <td><span class="pill {{ $b->status ? 'pill-on' : 'pill-off' }}">{{ $b->status ? 'Active' : 'Hidden' }}</span></td>
+                                <td><span
+                                        class="pill {{ $b->status ? 'pill-on' : 'pill-off' }}">{{ $b->status ? 'Active' : 'Hidden' }}</span>
+                                </td>
                                 <td>
                                     <div class="row-actions">
-                                        <a href="{{ route('admin.home.banners.edit', $b->id) }}" class="icon-btn" title="Edit"><i class="fa fa-pencil"></i></a>
+                                        <a href="{{ route('admin.home.banners.edit', $b->id) }}" class="icon-btn"
+                                            title="Edit"><i class="fa fa-pencil"></i></a>
                                         <form method="POST" action="{{ route('admin.home.banners.toggle', $b->id) }}">
                                             @csrf
-                                            <button type="submit" class="icon-btn" title="{{ $b->status ? 'Hide' : 'Show' }}">
+                                            <button type="submit" class="icon-btn"
+                                                title="{{ $b->status ? 'Hide' : 'Show' }}">
                                                 <i class="fa {{ $b->status ? 'fa-eye-slash' : 'fa-eye' }}"></i>
                                             </button>
                                         </form>
-                                        <button type="button" class="icon-btn danger" title="Delete" onclick="deleteBanner({{ $b->id }})"><i class="fa fa-trash"></i></button>
+                                        <button type="button" class="icon-btn danger" title="Delete"
+                                            onclick="deleteBanner({{ $b->id }})"><i class="fa fa-trash"></i></button>
                                     </div>
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="5" style="text-align:center;color:var(--text-hint);padding:32px">No banners yet. Click "Add Banner".</td></tr>
+                            <tr>
+                                <td colspan="5" style="text-align:center;color:var(--text-hint);padding:32px">No banners
+                                    yet. Click "Add Banner".</td>
+                            </tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -77,7 +87,7 @@
     function deleteBanner(id) {
         if (!confirm('Delete this banner?')) return;
 
-        fetch(@json(url('admin/home/banners')) + '/' + id, {
+        fetch(@json(url('admin/banners')) + '/' + id, {
             method: 'DELETE',
             headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' }
         })

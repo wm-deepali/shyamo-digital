@@ -16,7 +16,7 @@
                 </div>
             </div>
 
-            <form method="POST" action="{{ route('admin.groups.store') }}">
+            <form method="POST" action="{{ route('admin.groups.store') }}" enctype="multipart/form-data">
                 @csrf
                 
                 @include('admin.groups._form')

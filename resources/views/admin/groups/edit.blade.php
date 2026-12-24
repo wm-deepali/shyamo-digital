@@ -16,7 +16,7 @@
                 </div>
             </div>
 
-            <form method="POST" action="{{ route('admin.groups.update', $group->id) }}">
+            <form method="POST" action="{{ route('admin.groups.update', $group->id) }}" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
                 @include('admin.groups._form')

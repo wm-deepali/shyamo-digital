@@ -2,14 +2,148 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\{Attribute, Category, CategoryAttribute, Collection, DeviceBrand, Product, ProductReview, ProductReviewImage};
+use App\Models\{Attribute, Category, CategoryAttribute, Collection, Coupon, DeviceBrand, HomeItem, Product, ProductReview, ProductReviewImage, HomeHeading, ShippingSetting};
 use Illuminate\Http\Request;
 
 class FrontController extends Controller
 {
     public function home()
     {
-        return view('front-pages.home');
+        $hasProducts = fn($q) => $q->where('status', 1)
+            ->whereHas('products', fn($p) => $p->visible());
+
+        $validSale = fn($q) => $q->whereHas('order', fn($o) => $o->whereNotIn('status', ['cancelled', 'rto']));
+
+        $recentIds = session('recently_viewed', []);
+
+        // admin managed sections: brand, deal, lifestyle, why, reel
+        $homeItems = HomeItem::active()->get()->groupBy('section');
+
+        return view('front-pages.home', [
+            'brands' => $homeItems->get('brand', collect()),
+            // first active deal whose offer has not ended
+            'deal' => $homeItems->get('deal', collect())
+                ->first(fn($d) => !$d->ends_at || $d->ends_at->isFuture()),
+            'lifestyles' => $homeItems->get('lifestyle', collect()),
+            'reels' => $homeItems->get('reel', collect())->filter(fn($r) => $r->video)->values(),
+            'banners' => \App\Models\HomeBanner::active()->ordered()->get(),
+            'categories' => Category::active()->parents()->ordered()->get(),
+            // products of the "Hot Deals" collection (slug: hot-deals)
+            'dealProducts' => $this->cards()
+                ->whereHas('collections', fn($q) => $q->where('slug', 'hot-deals')->where('status', 1))
+                ->latest('id')
+                ->limit(8)
+                ->get(),
+            // two coupon tickets, the third one is Free Shipping
+            'coupons' => Coupon::available()->latest('id')->limit(2)->get(),
+            'whys' => $homeItems->get('why', collect()),
+            'phoneBrands' => DeviceBrand::where('status', 1)
+                ->whereHas('models', $hasProducts)
+                ->with(['models' => fn($q) => $hasProducts($q)->latest('id')])
+                ->orderBy('sort_order')->orderBy('name')
+                ->get(),
+            'bestSellers' => $this->cards()
+                ->whereHas('orderDetails', $validSale)
+                ->withSum(['orderDetails as sold_qty' => $validSale], 'quantity')
+                ->orderByDesc('sold_qty')
+                ->limit(8)
+                ->get(),
+            'newArrivals' => $this->cards()->latest()->limit(8)->get(),
+            'budgets' => $this->homeBudgets(),
+            'homeGroups' => $this->homeGroups(),
+            'recent' => $recentIds
+                ? $this->cards()->whereIn('id', $recentIds)->get()
+                    ->sortBy(fn($p) => array_search($p->id, $recentIds))->values()
+                : collect(),
+            'reviews' => ProductReview::approved()
+                ->with('customer')
+                ->whereNotNull('review')
+                ->orderByDesc('featured')
+                ->latest()
+                ->limit(8)
+                ->get(),
+            'faqs' => \App\Models\Faq::where('status', 1)
+                ->where('show_home', 1)
+                ->orderBy('sort_order')
+                ->limit(6)
+                ->get(),
+            'points' => $homeItems->get('point', collect()),
+            'headings' => HomeHeading::allForHome(),
+            'shipping' => ShippingSetting::current(),
+        ]);
+    }
+
+    // price cards: a range is shown only when it has a product
+    private function homeBudgets()
+    {
+        return collect([
+            ['0-299', 'Under', '₹299', 0, 299],
+            ['0-499', 'Under', '₹499', 0, 499],
+            ['0-999', 'Under', '₹999', 0, 999],
+            ['0-1499', 'Under', '₹1,499', 0, 1499],
+            ['1500+', 'Above', '₹1,499', 1500, null],
+        ])->map(function ($row) {
+            [$range, $label, $amount, $min, $max] = $row;
+
+            $product = Product::visible()->with('images')
+                ->where('price', '>=', $min)
+                ->when($max, fn($q) => $q->where('price', '<=', $max))
+                ->latest('id')
+                ->first();
+
+            return $product ? [
+                'label' => $label,
+                'amount' => $amount,
+                'image' => $product->display_image,
+                'url' => route('products', ['budget' => [$range]]) . '#listingMain',
+            ] : null;
+        })->filter()->values();
+    }
+
+    // tabs: groups marked "Show on Home"
+    private function homeGroups()
+    {
+        return \App\Models\Group::where('status', 1)
+            ->where('show_on_home', 1)
+            ->with([
+                'categories' => fn($q) => $q->active()->parents()->ordered()
+                    ->with(['children' => fn($c) => $c->active()->ordered()])
+            ])
+            ->orderBy('sort_order')->orderBy('name')
+            ->get()
+            ->filter(fn($g) => $g->categories->isNotEmpty())
+            ->map(function ($group) {
+                $first = $group->categories->first();
+
+                // a group with one category shows its sub categories
+                $useSubs = $group->categories->count() === 1 && $first->children->isNotEmpty();
+
+                $cards = ($useSubs ? $first->children : $group->categories)->map(fn($c) => [
+                    'name' => $c->name,
+                    'text' => $c->sub_title,
+                    'image' => $c->image_url,
+                    'url' => $useSubs
+                        ? url('category/' . $first->slug) . '?sub=' . $c->slug
+                        : url('category/' . $c->slug),
+                ]);
+
+                return [
+                    'id' => $group->id,
+                    'name' => $group->name,
+                    'text' => $group->sub_title,
+                    'image' => $group->image_url ?? $cards->first()['image'],
+                    'url' => route('products', ['category' => $group->categories->pluck('slug')->all()]) . '#listingMain',
+                    'cards' => $cards,
+                ];
+            })
+            ->values();
+    }
+
+    public function clearRecentlyViewed()
+    {
+        session()->forget('recently_viewed');
+
+        return back();
     }
 
     public function categories()
@@ -17,7 +151,49 @@ class FrontController extends Controller
         $categories = Category::active()->parents()->ordered()->get();
         $deviceBrands = DeviceBrand::where('status', 1)->orderBy('sort_order')->orderBy('name')->get();
 
-        return view('front-pages.categories', compact('categories', 'deviceBrands'));
+        $productIds = Product::visible()->pluck('id');
+
+        // only attribute values that some visible product uses
+        $usedValueIds = \App\Models\ProductAttributeValue::whereIn('product_id', $productIds)
+            ->pluck('attribute_value_id')->filter()->unique();
+
+        $attributes = Attribute::where('status', 1)
+            ->whereHas('values', fn($q) => $q->where('status', 1)->whereIn('id', $usedValueIds))
+            ->with(['values' => fn($q) => $q->where('status', 1)->whereIn('id', $usedValueIds)->orderBy('sort_order')])
+            ->orderBy('name')
+            ->get();
+
+        // show only price ranges that have products
+        $priceRanges = collect([
+            '0-299' => 'Under ₹300',
+            '300-499' => '₹300 – ₹499',
+            '500-999' => '₹500 – ₹999',
+            '1000-1499' => '₹1,000 – ₹1,499',
+            '1500+' => '₹1,500 & above',
+        ])->filter(function ($label, $range) {
+            [$min, $max] = array_pad(explode('-', rtrim($range, '+')), 2, null);
+
+            return Product::visible()
+                ->where('price', '>=', (float) $min)
+                ->when($max !== null, fn($q) => $q->where('price', '<=', (float) $max))
+                ->exists();
+        });
+
+        $offers = Collection::where('status', 1)
+            ->whereIn('id', \DB::table('collection_product')->whereIn('product_id', $productIds)->select('collection_id'))
+            ->orderBy('sort_order')
+            ->get();
+
+        $hasRatings = ProductReview::approved()->whereIn('product_id', $productIds)->exists();
+
+        return view('front-pages.categories', compact(
+            'categories',
+            'deviceBrands',
+            'attributes',
+            'priceRanges',
+            'offers',
+            'hasRatings'
+        ));
     }
 
     public function category(Request $request, string $slug)
@@ -153,6 +329,10 @@ class FrontController extends Controller
 
         if ($devices = array_filter((array) $request->query('device'))) {
             $query->whereHas('deviceBrands', fn($q) => $q->whereIn('slug', $devices));
+        }
+
+        if ($models = array_filter((array) $request->query('model'))) {
+            $query->whereHas('deviceModels', fn($q) => $q->whereIn('slug', $models));
         }
 
         if ($ranges = array_filter((array) $request->query('budget'))) {
@@ -379,6 +559,28 @@ class FrontController extends Controller
             ]);
 
         return response()->json($items);
+    }
+
+    public function quickView(int $id)
+    {
+        $product = $this->cards()->with('priceSlabs')->findOrFail($id);
+
+        $slabs = $product->price_type === 'slab'
+            ? $product->priceSlabs->whereNull('variant_id')
+                ->map(fn($s) => ['min' => (int) $s->min_qty, 'price' => (float) $s->price])
+                ->values()
+            : collect();
+
+        $moq = max(1, (int) $product->min_qty, (int) ($slabs->first()['min'] ?? 1));
+
+        return view('partials.quick-view', [
+            'product' => $product,
+            'card' => $product->toCard(),
+            'slabs' => $slabs,
+            'moq' => $moq,
+            'price' => $product->unitPriceFor($moq),
+            'images' => $product->images->sortByDesc('is_default')->values(),
+        ]);
     }
 
 }

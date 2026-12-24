@@ -36,6 +36,9 @@ class UserDashboardController extends Controller
             'billingCity',
             'invoice',
             'statusHistory',
+            'items.returns.refundTransaction',
+            'refundTransactions'
+
         ];
 
         // status => [label, css class]
@@ -60,7 +63,10 @@ class UserDashboardController extends Controller
             'total' => $counts->sum(),
             'active' => collect(['new', 'pending', 'processing', 'shipped', 'ndr'])->sum(fn($s) => $counts[$s] ?? 0),
             'delivered' => $counts['delivered'] ?? 0,
-            'closed' => ($counts['cancelled'] ?? 0) + ($counts['rto'] ?? 0),
+            'closed' => Order::where('customer_id', $customerId)
+                ->where(fn($q) => $q->whereIn('status', ['cancelled', 'rto'])
+                    ->orWhereHas('returns', fn($r) => $r->where('type', 'return')->where('status', 'completed')))
+                ->count(),
         ];
 
         $recentOrders = Order::with(['items.product.images', 'items.imageVariant.images'])
@@ -117,6 +123,8 @@ class UserDashboardController extends Controller
             ->withCount('approvedReviews')
             ->latest()->take(4)->get();
 
+        $returnReasons = \App\Models\ReturnReason::where('is_active', 1)->orderBy('sort_order')->get();
+
         return view('front-pages.dashboard', compact(
             'customer',
             'stats',
@@ -128,7 +136,8 @@ class UserDashboardController extends Controller
             'addresses',
             'states',
             'wishlist',
-            'recommended'
+            'recommended',
+            'returnReasons'
         ));
     }
 

@@ -23,6 +23,7 @@
         . ($more > 0 ? " + {$more} more " . Str::plural('item', $more) : '');
     };
     $progress = ['new' => 0, 'pending' => 0, 'processing' => 1, 'shipped' => 2, 'ndr' => 2, 'delivered' => 3];
+    $brand = ($general->brand_name ?? null) ?: 'Goolie';
   @endphp
 
   <section class="dash-secA">
@@ -57,9 +58,9 @@
           <div class="tabs active" data-tab="1">
             <div class="welcome">
               <div class="welcome-text">
-                <small class="welcome-tag">Goolie Member since {{ $customer->created_at->format('M Y') }}</small>
+                <small class="welcome-tag">{{ $brand }} Member since {{ $customer->created_at->format('M Y') }}</small>
                 <h3>Welcome back, {{ Str::before($customer->name, ' ') }}!</h3>
-                <p>Track your orders, keep your favourite chargers, earbuds and covers close and update your details in one place.</p>
+                <p>Track your orders, save your favourite products and update your details in one place.</p>
               </div>
               <a href="{{ route('products') }}" class="btn btn-white">Continue Shopping <i class="fa-solid fa-arrow-right-long" aria-hidden="true"></i></a>
             </div>
@@ -248,7 +249,13 @@
                           <h5 class="od-title">Refund details</h5>
                           <div class="od-summary">
                             <p><span>Refund amount</span><span>{{ $inr($order->grand_total) }}</span></p>
-                            <p><span>Refund to</span><span>Original payment method</span></p>
+                                                       @php
+                              $txnRow = $order->refundTransactions->where('status', 'completed')->sortByDesc('id')->first();
+                            @endphp
+                            @if ($txnRow)
+                              <p><span>Refund to</span><span>{{ ['upi' => 'UPI', 'neft_rtgs_imps' => 'Bank Transfer', 'payment_gateway' => 'Payment Gateway'][$txnRow->refund_method] ?? Str::headline($txnRow->refund_method) }}</span></p>
+                              <p><span>Reference</span><span>{{ $txnRow->utr_id }}</span></p>
+                            @endif
                             <p class="total"><span>Status</span><span class="green">{{ $order->payment_status === 'refunded' ? 'Refunded' : 'Refund pending' }}</span></p>
                           </div>
                         @else
@@ -327,9 +334,27 @@
                       @if ($order->invoice)
                         <a href="{{ route('account.orders.invoice', $order) }}" class="btn btn-outline-black btn-sm"><i class="fa-solid fa-file-invoice" aria-hidden="true"></i> Download Invoice</a>
                       @endif
-                      @if ($order->status === 'delivered')
-                        <a href="returns-exchange.html" class="btn btn-outline-black btn-sm"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Return / Replace</a>
-                      @endif
+                      @foreach ($order->items as $item)
+                        @php $ret = $item->returns->first(); @endphp
+                        @if ($ret)
+                                                    @php
+                            $retClass = ['pending' => 'processing', 'approved' => 'shipped', 'completed' => 'delivered', 'rejected' => 'cancelled'][$ret->status] ?? 'processing';
+                            $refund = $ret->refundTransaction;
+                          @endphp
+                          <span class="status {{ $retClass }}">
+                            {{ $ret->type === 'exchange' ? 'Replacement' : 'Return' }} {{ $ret->status }}:
+                            {{ Str::limit($item->product_name, 25) }}
+                            @if ($ret->status === 'completed' && $refund?->status === 'completed')
+                              · Refunded {{ $inr($refund->amount) }} (UTR: {{ $refund->utr_id }})
+                            @endif
+                          </span>
+                        @elseif ($order->canReturn())
+                          <button type="button" class="btn btn-outline-black btn-sm js-return" data-model=".return-pop"
+                            data-url="{{ route('account.returns.store', $item) }}" data-name="{{ $item->product_name }}">
+                            <i class="fa-solid fa-rotate-left"></i> Return / Replace{{ $order->items->count() > 1 ? ': ' . Str::limit($item->product_name, 20) : '' }}
+                          </button>
+                        @endif
+                      @endforeach
                       <a href="{{ route('contact') }}" class="btn btn-outline-black btn-sm"><i class="fa-solid fa-headset" aria-hidden="true"></i> Need Help?</a>
                     </div>
                   </div>
@@ -398,7 +423,7 @@
               <div class="empty-state wish-empty" @if ($wishlist->isEmpty()) style="display:block" @endif>
                 <i class="fa-regular fa-heart" aria-hidden="true"></i>
                 <h4>Your wishlist is empty</h4>
-                <p>Save the chargers, earbuds and covers you love and find them here.</p>
+                <p>Save the products you love and find them here.</p>
                 <a href="{{ route('products') }}" class="btn btn-black">Explore Collection</a>
               </div>
             </div>
@@ -422,7 +447,7 @@
                   </span>
                   <div>
                     <h4>{{ $customer->name }}</h4>
-                    <p>Goolie member since {{ $customer->created_at->format('M Y') }}</p>
+                    <p>{{ $brand }} member since {{ $customer->created_at->format('M Y') }}</p>
                   </div>
                 </div>
                 <div class="detail-list">
@@ -534,6 +559,9 @@
       </div>
     </div>
   </section>
+
+    @include('partials.return-modal')
+    
 @endsection
 
 @push('scripts')
@@ -615,7 +643,7 @@
         request("{{ url('wishlist') }}/" + $(this).data("id"), { _method: "DELETE" }).done(function (res) {
           $card.fadeOut(250, function () {
             $card.remove();
-            $(".wish-count").text("(" + res.count + " items)");
+            $(".wish-count").text("(" + res.count + (res.count === 1 ? " item)" : " items)"));
             $nav.children('li[data-tab="4"]').find(".count").text(res.count);
             if (!res.count) {
               $(".wish-grid").hide();

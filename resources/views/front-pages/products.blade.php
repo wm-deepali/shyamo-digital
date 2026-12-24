@@ -243,6 +243,9 @@
           @if (request('q'))
             <input type="hidden" name="q" value="{{ request('q') }}">
           @endif
+          @foreach (array_diff((array) request('budget'), ['0-299', '300-499', '500-999', '1000-1999', '2000+']) as $range)
+            <input type="hidden" name="budget[]" value="{{ $range }}">
+          @endforeach
           <div class="f-head">
             <div class="f-ttl"><span class="f-icon"><i class="fa-solid fa-sliders"></i></span>
               <h4>Filter By</h4>
@@ -509,41 +512,7 @@
     </section>
   @endif
 
-  <section class="home-secQ">
-    <div class="container">
-      <div class="nl-grid">
-        <div class="nl-left">
-          <div class="heading">
-            <span>Newsletter</span>
-            <h3>Stay Connected <br /><span>with Goolie.</span></h3>
-            <p>Subscribe to get updates on new arrivals, exclusive deals and the latest collections.</p>
-          </div>
-          <ul class="nl-points">
-            <li><i class="fa-solid fa-bolt"></i>New Arrivals</li>
-            <li><i class="fa-solid fa-tags"></i>Exclusive Deals</li>
-            <li><i class="fa-solid fa-wand-magic-sparkles"></i>Latest Collections</li>
-          </ul>
-        </div>
-        <div class="nl-card">
-          <span class="nl-arch"></span>
-          <form class="form nl-form" action="javascript:void(0)">
-            <div class="nl-row">
-              <div class="form-group">
-                <input type="email" id="nlEmail" name="email" placeholder=" " required />
-                <label for="nlEmail">Enter your email address</label>
-              </div>
-              <button type="submit" class="btn btn-black">Subscribe Now</button>
-            </div>
-            <label class="nl-consent" for="nlConsent">
-              <input type="checkbox" id="nlConsent" name="consent" required />
-              <span>I agree to receive emails from Goolie about offers and new products. You can unsubscribe anytime. Read
-                our <a href="javascript:void(0)">Privacy Policy</a>.</span>
-            </label>
-          </form>
-        </div>
-      </div>
-    </div>
-  </section>
+  @include('partials.newsletter')
 
 @endsection
 

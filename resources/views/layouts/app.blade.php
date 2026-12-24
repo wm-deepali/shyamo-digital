@@ -6,6 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="csrf-token" content="{{ csrf_token() }}" />
   <title>@yield('title', $general->site_name ?: 'Shyamo Digital')</title>
+  @if ($general->favicon_url)
+    <link rel="icon" href="{{ $general->favicon_url }}">
+  @endif
   <!-- ================= Google Fonts ================= -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
@@ -40,6 +43,8 @@
     $authUser = auth('customer')->user();
     $wishCount = \App\Models\Wishlist::where($authUser ? 'customer_id' : 'session_id', $authUser->id ?? session()->getId())->count();
     $dash = fn($tab) => $authUser ? route('user.dashboard.index') . '#tab-' . $tab : 'javascript:void(0)';
+    $brand = $general->brand_name ?: 'Goolie';
+    $social = $general->socialLinks();
   @endphp
 
   @include('layouts.tracking-body-top')
@@ -63,31 +68,25 @@
           </ul>
           <div class="swiper announcement-swiper">
             <div class="swiper-wrapper">
-              <div class="swiper-slide">
-                <p>Free Shipping on Orders Above ₹499</p>
-              </div>
-              <div class="swiper-slide">
-                <p>Easy Returns &amp; Secure Payments</p>
-              </div>
-              <div class="swiper-slide">
-                <p>Exclusive Deals on Mobile Accessories</p>
-              </div>
+              @foreach ($announcements as $a)
+                <div class="swiper-slide">
+                  <p>
+                    @if ($a->link)
+                      <a href="{{ $a->link }}">{{ $a->title }}</a>
+                    @else
+                      {{ $a->title }}
+                    @endif
+                  </p>
+                </div>
+              @endforeach
             </div>
           </div>
           <div class="top-right">
             <ul class="top-social">
-              <li>
-                <a href="javascript:void(0)" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-              </li>
-              <li>
-                <a href="javascript:void(0)" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
-              </li>
-              <li>
-                <a href="javascript:void(0)" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a>
-              </li>
-              <li>
-                <a href="javascript:void(0)" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
-              </li>
+              @foreach ($social as $s)
+                <li><a href="{{ $s['url'] }}" target="_blank" rel="noopener" aria-label="{{ $s['label'] }}"><i
+                      class="{{ $s['icon'] }}"></i></a></li>
+              @endforeach
             </ul>
             <button type="button" class="bar-close" aria-label="Close">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"
@@ -106,19 +105,26 @@
         <div class="header-wrapper">
           <div class="colA">
             <div class="brand-main">
-              <a href="{{ route('home') }}" class="logo"><img src="{{ asset('assets/images/logo2.png') }}" alt="Goolie"
-                  title="Goolie" /></a>
+              <a href="{{ route('home') }}" class="logo"><img src="{{ $general->brand_logo_url }}" alt="{{ $brand }}"
+                  title="{{ $brand }}" /></a>
             </div>
-            <span class="sd-logo"><img src="{{ asset('assets/images/logo.png') }}" alt="Shyamo Digital" /></span>
+            <span class="sd-logo"><img src="{{ $general->header_logo_url }}" alt="{{ $general->site_name }}" /></span>
           </div>
 
           <div class="colB">
             <form class="search-form formField" action="{{ url('products') }}" method="get" autocomplete="off">
-              {{-- your .s-ico svg --}}
+              <svg class="s-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                stroke-width="1.6">
+                <circle cx="11" cy="11" r="7.5" />
+                <path d="M16.5 16.5L21 21" />
+              </svg>
               <input type="text" name="q" class="searchInput" value="{{ request('q') }}"
                 placeholder="Search chargers, earbuds, covers & more..." autocomplete="off" />
               <button type="submit" class="search-submit" aria-label="Search">
-                {{-- your button svg --}}
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <circle cx="11" cy="11" r="7.5" />
+                  <path d="M16.5 16.5L21 21" />
+                </svg>
               </button>
               <div class="search-results">
                 <ul class="res-list"></ul>
@@ -336,32 +342,19 @@
         <div class="foot-grid">
           <div class="foot-brand">
             <div class="foot-logos">
-              <a href="{{ route('home') }}" class="foot-logo"><img src="{{ asset('assets/images/logo2.png') }}"
-                  alt="Goolie" /></a>
+              <a href="{{ route('home') }}" class="foot-logo"><img src="{{ $general->brand_logo_url }}"
+                  alt="{{ $brand }}" /></a>
               <span class="foot-sep"></span>
-              <span class="foot-logo sd"><img src="{{ asset('assets/images/logo.png') }}" alt="Shyamo Digital" /></span>
+              <span class="foot-logo sd"><img src="{{ $general->footer_logo_url }}"
+                  alt="{{ $general->site_name }}" /></span>
             </div>
-            <p class="foot-about">
-              Smart mobile accessories and stylish phone covers designed to
-              keep your everyday connected, protected and looking great.
-            </p>
+            <p class="foot-about">{{ $general->footer_description }}</p>
+
             <ul class="foot-social">
-              <li>
-                <a href="javascript:void(0)" target="_blank" rel="noopener" aria-label="Facebook"><i
-                    class="fa-brands fa-facebook-f"></i></a>
-              </li>
-              <li>
-                <a href="javascript:void(0)" target="_blank" rel="noopener" aria-label="Instagram"><i
-                    class="fa-brands fa-instagram"></i></a>
-              </li>
-              <li>
-                <a href="javascript:void(0)" target="_blank" rel="noopener" aria-label="X"><i
-                    class="fa-brands fa-x-twitter"></i></a>
-              </li>
-              <li>
-                <a href="javascript:void(0)" target="_blank" rel="noopener" aria-label="YouTube"><i
-                    class="fa-brands fa-youtube"></i></a>
-              </li>
+              @foreach ($social as $s)
+                <li><a href="{{ $s['url'] }}" target="_blank" rel="noopener" aria-label="{{ $s['label'] }}"><i
+                      class="{{ $s['icon'] }}"></i></a></li>
+              @endforeach
             </ul>
           </div>
 
@@ -422,17 +415,21 @@
           </div>
 
           <ul class="foot-contact">
-            <li>
-              <i class="fa-solid fa-phone"></i><a href="tel:+910000000000">+91 00000 00000</a>
-            </li>
-            <li>
-              <i class="fa-regular fa-envelope"></i><a href="mailto:care@goolie.com">care@goolie.com</a>
-            </li>
+            @if ($general->phone)
+              <li><i class="fa-solid fa-phone"></i><a
+                  href="tel:{{ preg_replace('/[^\d+]/', '', $general->phone) }}">{{ $general->phone }}</a></li>
+            @endif
+            @if ($general->support_email)
+              <li><i class="fa-regular fa-envelope"></i><a
+                  href="mailto:{{ $general->support_email }}">{{ $general->support_email }}</a></li>
+            @endif
           </ul>
         </div>
 
         <div class="bottom-inner">
-          <p class="copyright">&copy; 2026 Goolie. All Rights Reserved.</p>
+          <p class="copyright">
+            {{ $general->footer_copyright ?: '© ' . date('Y') . ' ' . $brand . '. All Rights Reserved.' }}
+          </p>
           <p class="credit">
             Design &amp; Developed by
             <a href="javascript:void(0)" target="_blank" rel="noopener">Web Mingo</a>.
@@ -465,10 +462,10 @@
         </button>
         <div class="ham-logos">
           <a href="{{ route('home') }}" class="ham-logo">
-            <img src="{{ asset('assets/images/logo2.png') }}" alt="Goolie" title="Goolie" />
+            <img src="{{ $general->brand_logo_url }}" alt="{{ $brand }}" />
           </a>
           <span class="ham-sd">
-            <img src="{{ asset('assets/images/logo.png') }}" alt="Shyamo Digital" title="Shyamo Digital" />
+            <img src="{{ $general->header_logo_url }}" alt="{{ $general->site_name }}" />
           </span>
         </div>
         <button class="close close-btn" type="button" aria-label="Close menu">
@@ -602,14 +599,10 @@
                 class="fa-solid fa-truck-fast" aria-hidden="true"></i><span>Track</span></a></li>
         </ul>
         <div class="ham-social">
-          <a href="javascript:void(0)" target="_blank" title="Facebook" aria-label="Facebook"><i
-              class="fa-brands fa-facebook-f"></i></a>
-          <a href="javascript:void(0)" target="_blank" title="Instagram" aria-label="Instagram"><i
-              class="fa-brands fa-instagram"></i></a>
-          <a href="javascript:void(0)" target="_blank" title="X" aria-label="X"><i
-              class="fa-brands fa-x-twitter"></i></a>
-          <a href="javascript:void(0)" target="_blank" title="YouTube" aria-label="YouTube"><i
-              class="fa-brands fa-youtube"></i></a>
+          @foreach ($social as $s)
+            <a href="{{ $s['url'] }}" target="_blank" rel="noopener" aria-label="{{ $s['label'] }}"><i
+                class="{{ $s['icon'] }}"></i></a>
+          @endforeach
         </div>
         <a href="{{ url('products') }}?sort=newest#listingMain" class="btn btn-black header-cta">
           <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
@@ -633,11 +626,11 @@
       <div class="model-body">
         <!-- LOGOS: Goolie first, then Shyamo Digital (same as header) -->
         <div class="pop-logos">
-          <a href="{{ route('home') }}" class="pop-logo pop-logo-brand" aria-label="Goolie Home">
-            <img src="{{ asset('assets/images/logo2.png') }}" alt="Goolie" />
+          <a href="{{ route('home') }}" class="pop-logo pop-logo-brand" aria-label="{{ $brand }} Home">
+            <img src="{{ $general->brand_logo_url }}" alt="{{ $brand }}" />
           </a>
           <span class="pop-logo pop-logo-sd">
-            <img src="{{ asset('assets/images/logo.png') }}" alt="Shyamo Digital" />
+            <img src="{{ $general->header_logo_url }}" alt="{{ $general->site_name }}" />
           </span>
         </div>
 
@@ -760,136 +753,87 @@
       <button class="close close-btn" type="button" aria-label="Close quick view">
         <i class="fa-solid fa-xmark" aria-hidden="true"></i>
       </button>
+      <div class="pvp-ajax"></div>
+    </div>
+  </div>
+  <button type="button" class="pvp-trigger" data-model=".product-view-pop" hidden></button>
 
-      <div class="pvp-grid">
-        <div class="pvp-visual">
-          <img src="{{ asset('assets/images/home/cat1.jpg') }}" alt="Goolie 20W Fast Charger" />
-          <span class="pvp-badge">Best Seller</span>
-        </div>
+  @if ($offerModal->isVisible())
+    <div class="model offer-pop">
+      <div class="model-body">
+        <button class="close close-btn" type="button" aria-label="Close offer">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
 
-        <div class="pvp-content">
-          <div class="pvp-meta">
-            <span class="pvp-cat">Chargers &amp; Adapters</span>
-            <span class="pvp-rate"><i class="fa-solid fa-star"></i> 4.6</span>
+        <div class="op-grid">
+          <div class="op-visual">
+            <img src="{{ $offerModal->image_url ?? asset('assets/images/home/comman1.png') }}"
+              alt="{{ $offerModal->title }}" loading="lazy" />
           </div>
 
-          <h3 class="pvp-title">Goolie 20W Fast Charger with Type-C Port</h3>
+          <div class="op-content">
+            @if ($offerModal->sub_title)
+              <span class="op-eyebrow">{{ $offerModal->sub_title }}</span>
+            @endif
 
-          <div class="pvp-price">
-            <span class="price-now">₹499</span>
-            <del class="price-old">₹799</del>
-            <span class="price-off">38% OFF</span>
-          </div>
+            <h3 class="op-title">{{ $offerModal->title }}</h3>
 
-          <p class="pvp-desc">
-            A compact 20W fast charger with a Type-C port, built for everyday
-            use. Charges compatible phones quickly and stays cool.
-          </p>
+            @if ($offerModal->short_content)
+              <p class="op-desc">{{ $offerModal->short_content }}</p>
+            @endif
 
-          <div class="pvp-size">
-            <span class="pvp-label">Select Variant</span>
-            <div class="pvp-size-list">
-              <input type="radio" name="pvpSize" id="pvpV1" checked />
-              <label for="pvpV1">Charger Only</label>
-              <input type="radio" name="pvpSize" id="pvpV2" />
-              <label for="pvpV2">Charger + Cable</label>
+            @if ($offerModal->coupon_text || $offerModal->coupon_sub_text)
+              <div class="op-price">
+                <span class="op-save">{{ $offerModal->coupon_text }}</span>
+                <span class="op-min">{{ $offerModal->coupon_sub_text }}</span>
+              </div>
+            @endif
+
+            @if ($offerModal->coupon_code)
+              <div class="op-coupon">
+                <span class="op-label">Use Coupon Code</span>
+                <div class="op-code-box">
+                  <span class="op-code">{{ $offerModal->coupon_code }}</span>
+                  <button type="button" class="op-copy coupon-copy" data-code="{{ $offerModal->coupon_code }}">
+                    <span>Copy Code</span>
+                  </button>
+                </div>
+              </div>
+            @endif
+
+            @if ($offerModal->terms_list)
+              <ul class="op-points">
+                @foreach ($offerModal->terms_list as $term)
+                  <li><i class="fa-solid fa-check"></i> {{ $term }}</li>
+                @endforeach
+              </ul>
+            @endif
+
+            <div class="op-btns">
+              <a href="{{ $offerModal->button_link ?: url('products') }}" class="btn btn-black">
+                {{ $offerModal->button_text ?: 'Shop Now' }} <i class="fa-solid fa-arrow-right-long"></i>
+              </a>
+              <a href="{{ url('products') }}?sort=discount#listingMain" class="btn btn-outline-black">View All Offers</a>
             </div>
+
+            <p class="op-note">*Terms &amp; conditions apply.</p>
           </div>
-
-          <div class="pvp-actions">
-            <div class="pvp-qty qty">
-              <button type="button" class="qty-minus" aria-label="Decrease quantity">
-                <i class="fa-solid fa-minus"></i>
-              </button>
-              <input type="text" class="qty-input" value="1" readonly />
-              <button type="button" class="qty-plus" aria-label="Increase quantity">
-                <i class="fa-solid fa-plus"></i>
-              </button>
-            </div>
-
-            <button type="button" data-id="SKU-G1" data-name="Goolie 20W Fast Charger" data-toast-title="Added to Cart"
-              data-toast-text="Goolie 20W Fast Charger has been added to your cart." data-toast-type="success"
-              class="btn btn-outline-black pvp-cart">
-              Add to Cart
-            </button>
-          </div>
-
-          <a href="{{ route('cart') }}" class="btn btn-black pvp-buy">
-            Buy Now <i class="fa-solid fa-arrow-right-long"></i>
-          </a>
         </div>
       </div>
     </div>
-  </div>
+  @endif
 
-  <div class="model offer-pop">
-    <div class="model-body">
-      <button class="close close-btn" type="button" aria-label="Close offer">
-        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-      </button>
-
-      <div class="op-grid">
-        <div class="op-visual">
-          <img src="{{ asset('assets/images/home/comman1.png') }}" alt="Goolie chargers, earbuds and mobile covers"
-            loading="lazy" />
-          <span class="op-badge"><b>10%</b> Off First Order</span>
-        </div>
-
-        <div class="op-content">
-          <span class="op-eyebrow">A Little Welcome from Goolie</span>
-          <h3 class="op-title">Power Up Your First Order</h3>
-          <p class="op-desc">
-            Get a special welcome offer on chargers, earbuds, cables, power
-            banks and mobile covers.
-          </p>
-
-          <div class="op-price">
-            <span class="op-save">Extra 10% Off</span>
-            <span class="op-min">on orders above ₹999</span>
-          </div>
-
-          <div class="op-coupon">
-            <span class="op-label">Use Coupon Code</span>
-            <div class="op-code-box">
-              <span class="op-code">GOOLIE10</span>
-              <button type="button" class="op-copy coupon-copy" data-code="GOOLIE10">
-                <span>Copy Code</span>
-              </button>
-            </div>
-          </div>
-
-          <ul class="op-points">
-            <li>
-              <i class="fa-solid fa-check"></i> Valid on all accessories
-            </li>
-            <li>
-              <i class="fa-solid fa-check"></i> Free shipping above ₹499
-            </li>
-            <li><i class="fa-solid fa-check"></i> Limited time offer</li>
-          </ul>
-
-          <div class="op-btns">
-            <a href="shop.html" class="btn btn-black">
-              Shop Now <i class="fa-solid fa-arrow-right-long"></i>
-            </a>
-            <a href="shop.html" class="btn btn-outline-black">View All Offers</a>
-          </div>
-
-          <p class="op-note">*Terms &amp; conditions apply.</p>
-        </div>
-      </div>
+  @if ($general->whatsapp_url)
+    <div class="fixed-media">
+      <a href="{{ $general->whatsapp_url }}" target="_blank" rel="noopener" class="wts" aria-label="Chat on WhatsApp">
+        <svg viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path
+            d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z">
+          </path>
+        </svg>
+      </a>
     </div>
-  </div>
-
-  <div class="fixed-media">
-    <a href="javascript:void()" target="_blank" rel="noopener" class="wts" aria-label="Chat on WhatsApp">
-      <svg viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path
-          d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z">
-        </path>
-      </svg>
-    </a>
-  </div>
+  @endif
 
   <div class="overlay"></div>
 
@@ -964,7 +908,7 @@
           $(".am-login").trigger("click");
           $(".login-pop .tab-nav li[data-tab='pop-{{ session('open_auth') }}']").trigger("click");
         @endif
-                                      });
+                                                                      });
     </script>
   @endguest
   <script>
@@ -985,7 +929,11 @@
       $.ajax({
         url: isWish ? "{{ route('wishlist.toggle') }}" : "{{ route('cart.add') }}",
         method: "POST",
-        data: { _token: $('meta[name="csrf-token"]').attr("content"), product_id: $el.data("id") },
+        data: {
+          _token: $('meta[name="csrf-token"]').attr("content"),
+          product_id: $el.data("id"),
+          quantity: $el.attr("data-qty") || 1
+        },
         headers: { Accept: "application/json" }
       })
         .done(function (res) {
@@ -1057,6 +1005,58 @@
         window.location = listUrl + '?q=' + encodeURIComponent($input.val().trim()) + '#listingMain';
       });
     });
+  </script>
+  <script>
+    (function () {
+      var request;
+
+      // capture phase, so old static handlers don't also run
+      document.addEventListener("click", function (e) {
+        var el = e.target.closest("[data-quick-view], .pvp-thumb, .pvp-qty .qty-minus, .pvp-qty .qty-plus");
+        if (!el) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+        var $el = $(el);
+
+        if ($el.is("[data-quick-view]")) {
+          var $box = $(".product-view-pop .pvp-ajax").html('<p style="padding:60px;text-align:center">Loading...</p>');
+          $(".pvp-trigger").trigger("click");
+
+          if (request) request.abort();
+          request = $.get("{{ url('quick-view') }}/" + $el.data("id"))
+            .done(function (html) { $box.html(html); })
+            .fail(function (x, status) {
+              if (status !== "abort") $box.html('<p style="padding:60px;text-align:center">Could not load this product.</p>');
+            });
+          return;
+        }
+
+        if ($el.hasClass("pvp-thumb")) {
+          $(".pvp-main-img").attr("src", $el.data("src"));
+          return;
+        }
+
+        var $content = $el.closest(".pvp-content");
+        var $input = $content.find(".qty-input");
+        var qty = parseInt($input.val(), 10) + ($el.hasClass("qty-plus") ? 1 : -1);
+        qty = Math.max($input.data("min"), Math.min($input.data("max"), qty));
+
+        $input.val(qty);
+        $content.find(".js-add-cart, .js-buy-now").attr("data-qty", qty);
+
+        // slab pricing
+        var price = $content.data("base");
+        $.each($content.data("slabs"), function (i, s) {
+          if (qty >= s.min) price = s.price;
+        });
+
+        var mrp = $content.data("mrp");
+        $content.find(".price-now").text("₹" + Math.round(price).toLocaleString("en-IN"));
+        $content.find(".price-old, .price-off").toggle(mrp > price);
+        if (mrp > price) $content.find(".price-off").text(Math.round((mrp - price) / mrp * 100) + "% OFF");
+      }, true);
+    })();
   </script>
   @stack('scripts')
   @include('layouts.tracking-body-bottom')

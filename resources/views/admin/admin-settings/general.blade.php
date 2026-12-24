@@ -77,6 +77,19 @@
                         <span class="field-hint">Used alongside the website header logo.</span>
                     </div>
 
+                    <div class="field-group">
+                        <label class="field-label">Brand Name</label>
+                        <input type="text" name="brand_name" class="field-input"
+                            value="{{ old('brand_name', $general?->brand_name) }}">
+                    </div>
+                    <div class="field-group">
+                        <label class="field-label">Brand Logo</label>
+                        <input type="file" name="brand_logo" class="field-input" accept="image/*">
+                        @if($general?->brand_logo)
+                            <img src="{{ $general->brand_logo_url }}" alt="Brand logo" style="height:40px;margin-top:8px">
+                        @endif
+                    </div>
+
                     <!-- Website Header Logo -->
                     <div class="field-group">
                         <label class="field-label">Website Header Logo</label>
@@ -288,6 +301,12 @@
                         <span class="field-hint">
                             Displayed in the website footer.
                         </span>
+                    </div>
+
+                    <div class="field-group col-full">
+                        <label class="field-label">Footer Copyright</label>
+                        <input type="text" name="footer_copyright" class="field-input"
+                            value="{{ old('footer_copyright', $general?->footer_copyright) }}">
                     </div>
 
                     <div class="field-group">

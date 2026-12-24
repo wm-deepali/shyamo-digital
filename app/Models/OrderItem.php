@@ -114,4 +114,9 @@ class OrderItem extends Model
             : asset('assets/images/home/pro2.png');
     }
 
+    public function returns()
+    {
+        return $this->hasMany(OrderReturn::class);
+    }
+
 }

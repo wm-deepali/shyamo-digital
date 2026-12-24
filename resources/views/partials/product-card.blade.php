@@ -14,7 +14,7 @@
     </div>
     <div class="pc-body">
         <div class="pc-meta">
-            <span class="pc-brand">Goolie</span>
+            <span class="pc-brand">{{ ($general->brand_name ?? null) ?: 'Goolie' }}</span>
             @if($card['rate'])
                 <span class="pc-rate"><i class="fa-solid fa-star"></i>{{ $card['rate'] }}
                     <small>({{ number_format($product->approved_reviews_count) }})</small></span>

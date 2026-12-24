@@ -337,9 +337,29 @@
                     </div>
                 </div>
 
-                <!-- Brand panels, offers, price, occasions, video, handcrafted, why us, instagram -->
-                @include('admin.home.content._cards')
+                @foreach (\App\Models\HomeItem::SECTIONS as $key => $config)
+                    <div class="widget-card">
+                        <div class="widget-head">
+                            <div class="widget-icon wi-accent"><i class="fa fa-th-large"></i></div>
+                            <span class="widget-title">{{ $config['name'] }}</span>
+                        </div>
+                        <div class="widget-actions">
+                            <a href="{{ route('admin.home.items.index', ['section' => $key]) }}" class="btn-manage"><i
+                                    class="fa fa-pencil"></i> Manage</a>
+                        </div>
+                    </div>
+                @endforeach
 
+                <div class="widget-card">
+                    <div class="widget-head">
+                        <div class="widget-icon wi-green"><i class="fa fa-header"></i></div>
+                        <span class="widget-title">Section Headings</span>
+                    </div>
+                    <div class="widget-actions">
+                        <a href="{{ route('admin.home.headings.edit') }}" class="btn-manage"><i
+                                class="fa fa-pencil"></i> Manage</a>
+                    </div>
+                </div>
 
             </div>
 
