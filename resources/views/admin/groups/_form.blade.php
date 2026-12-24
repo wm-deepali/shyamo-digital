@@ -32,49 +32,56 @@
                 <option value="0" {{ !old('status', $group->status ?? 1) ? 'selected' : '' }}>Inactive</option>
             </select>
         </div>
+        <div class="field-group">
+            <label class="field-label">Show in Navbar</label>
+            <select name="show_in_navbar" class="field-select">
+                <option value="0" {{ !old('show_in_navbar', $group->show_in_navbar) ? 'selected' : '' }}>No</option>
+                <option value="1" {{ old('show_in_navbar', $group->show_in_navbar) ? 'selected' : '' }}>Yes</option>
+            </select>
+        </div>
     </div>
 </div>
 
 <script>
-(function () {
-    const nameInput = document.getElementById('group-name');
-    const slugInput = document.getElementById('group-slug');
-    const preview   = document.getElementById('slug-preview');
-    const isEdit    = @json($group->exists);
+    (function () {
+        const nameInput = document.getElementById('group-name');
+        const slugInput = document.getElementById('group-slug');
+        const preview = document.getElementById('slug-preview');
+        const isEdit = @json($group->exists);
 
-    // Mirrors Laravel's Str::slug for normal English text
-    function slugify(text) {
-        return text.normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
-            .replace(/_+/g, '-')
-            .replace(/@/g, '-at-')
-            .toLowerCase()
-            .replace(/[^a-z0-9\s-]/g, '')
-            .replace(/[\s-]+/g, '-')
-            .replace(/^-+|-+$/g, '');
-    }
+        // Mirrors Laravel's Str::slug for normal English text
+        function slugify(text) {
+            return text.normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+                .replace(/_+/g, '-')
+                .replace(/@/g, '-at-')
+                .toLowerCase()
+                .replace(/[^a-z0-9\s-]/g, '')
+                .replace(/[\s-]+/g, '-')
+                .replace(/^-+|-+$/g, '');
+        }
 
-    // Don't overwrite an existing or manually typed slug
-    let manual = slugInput.value !== '' && (isEdit || slugInput.value !== slugify(nameInput.value));
+        // Don't overwrite an existing or manually typed slug
+        let manual = slugInput.value !== '' && (isEdit || slugInput.value !== slugify(nameInput.value));
 
-    function showPreview() {
-        preview.textContent = slugify(slugInput.value || nameInput.value) || '-';
-    }
+        function showPreview() {
+            preview.textContent = slugify(slugInput.value || nameInput.value) || '-';
+        }
 
-    nameInput.addEventListener('input', function () {
-        if (!manual) slugInput.value = slugify(this.value);
+        nameInput.addEventListener('input', function () {
+            if (!manual) slugInput.value = slugify(this.value);
+            showPreview();
+        });
+
+        slugInput.addEventListener('input', function () {
+            manual = this.value !== '';
+            showPreview();
+        });
+
+        slugInput.addEventListener('change', function () {
+            this.value = slugify(this.value || nameInput.value);
+            showPreview();
+        });
+
         showPreview();
-    });
-
-    slugInput.addEventListener('input', function () {
-        manual = this.value !== '';
-        showPreview();
-    });
-
-    slugInput.addEventListener('change', function () {
-        this.value = slugify(this.value || nameInput.value);
-        showPreview();
-    });
-
-    showPreview();
-})();
+    })();
 </script>

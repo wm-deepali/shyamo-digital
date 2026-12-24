@@ -26,13 +26,13 @@ class FrontController extends Controller
         $subCategories = $category->children()->active()->ordered()->get();
         $activeSub = $subCategories->firstWhere('slug', $request->query('sub'));
 
-        $filterAttributes = CategoryAttribute::with('attribute.values')
+        $filterAttributes = CategoryAttribute::with(['attribute.values' => fn($q) => $q->where('status', 1)->orderBy('sort_order')])
             ->whereIn('category_id', $subCategories->pluck('id')->push($category->id))
             ->where('status', 1)
             ->orderBy('sort_order')
             ->get()
             ->unique('attribute_id')
-            ->filter(fn($ca) => $ca->attribute && $ca->attribute->values->isNotEmpty());
+            ->filter(fn($ca) => $ca->attribute && $ca->attribute->status && $ca->attribute->values->isNotEmpty());
 
         $query = $this->cards()->where(function ($q) use ($category, $activeSub) {
             $id = $activeSub->id ?? $category->id;
@@ -118,9 +118,18 @@ class FrontController extends Controller
         $categoryTree = Category::active()->parents()->ordered()
             ->with(['children' => fn($q) => $q->active()->ordered()])->get();
 
-        $attributes = Attribute::with('values')->whereIn('name', ['Usage', 'Wattage', 'Port Type'])->get()->keyBy('name');
+        $attributes = Attribute::where('status', 1)
+            ->whereHas('values', fn($q) => $q->where('status', 1))
+            ->with(['values' => fn($q) => $q->where('status', 1)->orderBy('sort_order')])
+            ->orderBy('name')
+            ->get()
+            ->keyBy('name');
 
         $query = $this->cards();
+
+        if ($request->filled('q')) {
+            $query->search($request->query('q'));
+        }
 
         // ticked sub categories narrow their parent; other ticked parents stay whole
         $catSlugs = (array) $request->query('category');
@@ -171,6 +180,10 @@ class FrontController extends Controller
 
         if ($offers = array_filter((array) $request->query('offer'))) {
             $query->whereHas('collections', fn($q) => $q->whereIn($q->getModel()->getQualifiedKeyName(), $offers));
+        }
+
+        if ($collections = array_filter((array) $request->query('collection'))) {
+            $query->whereHas('collections', fn($q) => $q->whereIn('slug', $collections));
         }
 
         if ($request->filled('rating')) {
@@ -348,4 +361,24 @@ class FrontController extends Controller
     {
         return Product::visible()->forCard()->withCount('approvedReviews');
     }
+
+    public function suggestions(Request $request)
+    {
+        $items = Product::visible()
+            ->with(['images', 'category:id,name'])
+            ->search($request->query('q'))
+            ->latest('id')
+            ->limit(6)
+            ->get()
+            ->map(fn($p) => [
+                'name' => $p->name,
+                'url' => url('product/' . $p->slug),
+                'image' => $p->display_image,
+                'category' => $p->category?->name,
+                'price' => '₹' . number_format($p->price),
+            ]);
+
+        return response()->json($items);
+    }
+
 }

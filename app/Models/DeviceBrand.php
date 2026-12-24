@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class DeviceBrand extends Model
 {
-    protected $fillable = ['name', 'slug', 'logo', 'sort_order', 'status'];
+    protected $fillable = ['name', 'slug', 'logo', 'show_in_navbar', 'sort_order', 'status'];
 
     public function models()
     {

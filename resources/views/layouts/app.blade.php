@@ -113,59 +113,17 @@
           </div>
 
           <div class="colB">
-            <form class="search-form formField" action="javascript:void(0)" autocomplete="off">
-              <svg class="s-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
-                stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="11" cy="11" r="7.5" />
-                <path d="M16.5 16.5L21 21" />
-              </svg>
-              <input type="text" class="searchInput" placeholder="Search chargers, earbuds, covers & more..."
-                autocomplete="off" />
+            <form class="search-form formField" action="{{ url('products') }}" method="get" autocomplete="off">
+              {{-- your .s-ico svg --}}
+              <input type="text" name="q" class="searchInput" value="{{ request('q') }}"
+                placeholder="Search chargers, earbuds, covers & more..." autocomplete="off" />
               <button type="submit" class="search-submit" aria-label="Search">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="11" cy="11" r="7.5" />
-                  <path d="M16.5 16.5L21 21" />
-                </svg>
+                {{-- your button svg --}}
               </button>
               <div class="search-results">
-                <ul class="res-list">
-                  <li data-name="fast charger 20w type c adapter chargers goolie iphone 15 samsung">
-                    <a href="product-detail.html">
-                      <img src="{{ asset('assets/images/home/cat1.jpg') }}" alt="" />
-                      <span class="res-info"><strong>20W Fast Charger</strong><small>Chargers &amp;
-                          Adapters</small></span>
-                      <span class="res-price">₹499</span>
-                    </a>
-                  </li>
-                  <li data-name="wireless earbuds bluetooth tws goolie">
-                    <a href="product-detail.html">
-                      <img src="{{ asset('assets/images/home/cat2.jpg') }}" alt="" />
-                      <span class="res-info"><strong>Wireless Earbuds</strong><small>Earbuds</small></span>
-                      <span class="res-price">₹999</span>
-                    </a>
-                  </li>
-                  <li data-name="transparent back cover case iphone 15 iphone 14 covers">
-                    <a href="product-detail.html">
-                      <img src="{{ asset('assets/images/home/cat4.jpg') }}" alt="" />
-                      <span class="res-info"><strong>Transparent Back Cover</strong><small>Mobile Covers</small></span>
-                      <span class="res-price">₹299</span>
-                    </a>
-                  </li>
-                  <li data-name="usb c braided cable charging cables fast charging goolie">
-                    <a href="product-detail.html">
-                      <img src="{{ asset('assets/images/home/cat6.jpg') }}" alt="" />
-                      <span class="res-info"><strong>USB-C Braided Cable</strong><small>Charging Cables</small></span>
-                      <span class="res-price">₹249</span>
-                    </a>
-                  </li>
-                </ul>
-                <p class="res-empty">
-                  No products found. Try another keyword or phone model.
-                </p>
-                <div class="res-all">
-                  <a href="all-product-listing.html">View all results</a>
-                </div>
+                <ul class="res-list"></ul>
+                <p class="res-empty" style="display:none">No products found. Try another keyword or phone model.</p>
+                <div class="res-all"><a href="{{ url('products') }}">View all results</a></div>
               </div>
             </form>
           </div>
@@ -271,7 +229,7 @@
 
           <!-- SHOP ALL: mega menu with only 2 options -->
           <li class="hasMega shop-menu">
-            <a href="all-product-listing.html">
+            <a href="{{ url('products') }}">
               Shop All
               <svg class="chev" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor"
                 stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -281,36 +239,20 @@
             <div class="mega-menu">
               <div class="mega-inner">
                 <div class="mega-cats">
-                  <div class="mega-col">
-                    <h4>
-                      <a href="category-listing.html">Mobile Accessories</a>
-                    </h4>
-                    <ul>
-                      <li>
-                        <a href="category-listing.html">Earbuds (TWS)</a>
-                      </li>
-                      <li>
-                        <a href="category-listing.html">Neckband &amp; Bluetooth</a>
-                      </li>
-                      <li>
-                        <a href="category-listing.html">Wired Earphones</a>
-                      </li>
-                      <li>
-                        <a href="category-listing.html">Mobile Charging Adapters</a>
-                      </li>
-                      <li>
-                        <a href="category-listing.html">Charging &amp; Data Cables</a>
-                      </li>
-                      <li>
-                        <a href="category-listing.html">Bluetooth Speakers</a>
-                      </li>
-                    </ul>
-                  </div>
-                  <div class="mega-col">
-                    <h4><a href="category-listing.html">LED TV</a></h4>
-                  </div>
+                  @foreach ($shopMenu as $col)
+                    <div class="mega-col">
+                      <h4><a href="{{ $col['url'] }}">{{ $col['name'] }}</a></h4>
+                      @if ($col['items']->isNotEmpty())
+                        <ul>
+                          @foreach ($col['items'] as $item)
+                            <li><a href="{{ $item->menu_url ?? url('category/' . $item->slug) }}">{{ $item->name }}</a></li>
+                          @endforeach
+                        </ul>
+                      @endif
+                    </div>
+                  @endforeach
                 </div>
-                <a href="all-product-listing.html" class="mega-feature">
+                <a href="{{ url('products') }}" class="mega-feature">
                   <img src="{{ asset('assets/images/home/cat1.jpg') }}" alt="Explore All Products" loading="lazy" />
                   <span class="feature-text">
                     <span class="feature-link">
@@ -327,126 +269,57 @@
           </li>
 
           <!-- MOBILE ACCESSORIES: simple dropdown (no sub-sub category) -->
-          <li class="hasDrop">
-            <a href="category-listing.html">
-              Mobile Accessories
-              <svg class="chev" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor"
-                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M6 9l6 6 6-6" />
-              </svg>
-            </a>
-            <ul class="drop-menu">
-              <li><a href="category-listing.html">Earbuds (TWS)</a></li>
-              <li>
-                <a href="category-listing.html">Neckband &amp; Bluetooth</a>
+          @foreach ($navMenu as $menu)
+            @if ($menu['items']->isNotEmpty())
+              <li class="hasDrop">
+                <a href="{{ $menu['url'] }}">
+                  {{ $menu['name'] }}
+                  <svg class="chev" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor"
+                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </a>
+                <ul class="drop-menu">
+                  @foreach ($menu['items'] as $item)
+                    <li><a href="{{ $item->menu_url }}">{{ $item->name }}</a></li>
+                  @endforeach
+                </ul>
               </li>
-              <li><a href="category-listing.html">Wired Earphones</a></li>
-              <li>
-                <a href="category-listing.html">Mobile Charging Adapters</a>
-              </li>
-              <li>
-                <a href="category-listing.html">Charging &amp; Data Cables</a>
-              </li>
-              <li><a href="category-listing.html">Bluetooth Speakers</a></li>
-            </ul>
-          </li>
+            @else
+              <li><a href="{{ $menu['url'] }}">{{ $menu['name'] }}</a></li>
+            @endif
+          @endforeach
 
           <!-- LED TV: single link -->
-          <li><a href="category-listing.html">LED TV</a></li>
 
-          <!-- SHOP BY COLLECTION: mega menu, 4 columns -->
           <li class="hasMega collection-menu">
-            <a href="all-product-listing.html">
+            <a href="{{ url('products') }}">
               Shop by Collection
               <svg class="chev" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor"
-                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                stroke-width="1.8">
                 <path d="M6 9l6 6 6-6" />
               </svg>
             </a>
             <div class="mega-menu">
               <div class="mega-inner">
-                <div class="mega-col">
-                  <h4>Shop by Phone Model</h4>
-                  <p>Select your Model to get the best accessories</p>
-                  <ul>
-                    <li>
-                      <a href="all-product-listing.html">Apple iPhone</a>
-                    </li>
-                    <li>
-                      <a href="all-product-listing.html">Samsung Galaxy</a>
-                    </li>
-                    <li><a href="all-product-listing.html">OnePlus</a></li>
-                    <li>
-                      <a href="all-product-listing.html">Redmi / Xiaomi</a>
-                    </li>
-                    <li><a href="all-product-listing.html">vivo</a></li>
-                    <li><a href="all-product-listing.html">OPPO</a></li>
-                    <li><a href="all-product-listing.html">Realme</a></li>
-                  </ul>
-                </div>
-                <div class="mega-col">
-                  <h4>Shop by Budget</h4>
-                  <p>Browse the products based on your budget</p>
-                  <ul>
-                    <li><a href="all-product-listing.html">Under ₹299</a></li>
-                    <li>
-                      <a href="all-product-listing.html">₹300 – ₹499</a>
-                    </li>
-                    <li>
-                      <a href="all-product-listing.html">₹500 – ₹999</a>
-                    </li>
-                    <li>
-                      <a href="all-product-listing.html">₹1,000 – ₹1,999</a>
-                    </li>
-                    <li>
-                      <a href="all-product-listing.html">₹2,000 &amp; Above</a>
-                    </li>
-                  </ul>
-                </div>
-                <div class="mega-col">
-                  <h4>Featured Accessories</h4>
-                  <p>Handpicked picks for audio &amp; charging</p>
-                  <ul>
-                    <li>
-                      <a href="all-product-listing.html">Featured Audio</a>
-                    </li>
-                    <li>
-                      <a href="all-product-listing.html">Featured Charging Accessories</a>
-                    </li>
-                    <li><a href="all-product-listing.html">Top Picks</a></li>
-                    <li>
-                      <a href="all-product-listing.html">Value for Money</a>
-                    </li>
-                  </ul>
-                </div>
-                <div class="mega-col">
-                  <h4>Shop by Usage</h4>
-                  <p>Shop by usage; fulfil your requirement fast.</p>
-                  <ul>
-                    <li>
-                      <a href="all-product-listing.html">Everyday Essentials</a>
-                    </li>
-                    <li>
-                      <a href="all-product-listing.html">Travel Essentials</a>
-                    </li>
-                    <li><a href="all-product-listing.html">Gaming</a></li>
-                    <li>
-                      <a href="all-product-listing.html">Audio &amp; Music</a>
-                    </li>
-                    <li>
-                      <a href="all-product-listing.html">Fast Charging</a>
-                    </li>
-                  </ul>
-                </div>
+                @foreach ($collectionMenu as $col)
+                  <div class="mega-col">
+                    <h4>{{ $col['title'] }}</h4>
+                    <ul>
+                      @foreach ($col['links'] as $item)
+                        <li><a href="{{ $item['url'] }}">{{ $item['label'] }}</a></li>
+                      @endforeach
+                    </ul>
+                  </div>
+                @endforeach
               </div>
             </div>
           </li>
 
-          <li><a href="all-product-listing.html">New Arrivals</a></li>
-          <li><a href="all-product-listing.html">Best Sellers</a></li>
-          <li>
-            <a href="all-product-listing.html">Discount &amp; Offers</a>
-          </li>
+          @foreach ($navCollections as $c)
+            <li><a href="{{ url('products') }}?collection[]={{ $c->slug }}#listingMain">{{ $c->name }}</a></li>
+          @endforeach
+
         </ul>
       </div>
     </nav>
@@ -495,15 +368,10 @@
           <div class="foot-col">
             <h4>Shop</h4>
             <ul>
-              <li><a href="all-product-listing.html">Shop All</a></li>
-              <li>
-                <a href="all-product-listing.html">Shop by Phone Model</a>
-              </li>
-              <li><a href="all-product-listing.html">Shop by Budget</a></li>
-              <li>
-                <a href="all-product-listing.html">Deals &amp; Offers</a>
-              </li>
-              <li><a href="all-product-listing.html">Shop by Usage</a></li>
+              <li><a href="{{ url('products') }}">Shop All</a></li>
+              @foreach ($footerCategories as $category)
+                <li><a href="{{ url('category/' . $category->slug) }}">{{ $category->name }}</a></li>
+              @endforeach
             </ul>
           </div>
 
@@ -619,24 +487,28 @@
                 <span class="ham-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
               </button>
             </li>
-            <li>
-              <button type="button" class="ham-link" data-ham-open="accessories">
-                <span class="ham-link-text">Mobile Accessories</span>
-                <span class="ham-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-              </button>
-            </li>
-            <li><a href="category-listing.html">LED TV</a></li>
+            @foreach ($navMenu as $menu)
+              <li>
+                @if ($menu['items']->isNotEmpty())
+                  <button type="button" class="ham-link" data-ham-open="menu-{{ $loop->index }}">
+                    <span class="ham-link-text">{{ $menu['name'] }}</span>
+                    <span class="ham-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                  </button>
+                @else
+                  <a href="{{ $menu['url'] }}">{{ $menu['name'] }}</a>
+                @endif
+              </li>
+            @endforeach
+
             <li>
               <button type="button" class="ham-link" data-ham-open="collection">
                 <span class="ham-link-text">Shop by Collection</span>
                 <span class="ham-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
               </button>
             </li>
-            <li><a href="all-product-listing.html">New Arrivals</a></li>
-            <li><a href="all-product-listing.html">Best Sellers</a></li>
-            <li>
-              <a href="all-product-listing.html">Discount &amp; Offers</a>
-            </li>
+            @foreach ($navCollections as $c)
+              <li><a href="{{ url('products') }}?collection[]={{ $c->slug }}#listingMain">{{ $c->name }}</a></li>
+            @endforeach
             <li><a href="{{ $dash(2) }}" @guest('customer') data-model=".login-pop" @endguest>Order Tracking</a></li>
             <li><a href="{{ route('about') }}">About Us</a></li>
             <li><a href="{{ route('faqs') }}">FAQ</a></li>
@@ -649,157 +521,72 @@
             <h3 class="ham-title">Shop All</h3>
           </div>
 
-          <div class="ham-group">
-            <h4 class="ham-cat">
-              <a href="category-listing.html">Mobile Accessories</a>
-            </h4>
-            <ul class="ham-list ham-list--sub">
-              <li><a href="category-listing.html">Earbuds (TWS)</a></li>
-              <li>
-                <a href="category-listing.html">Neckband &amp; Bluetooth</a>
-              </li>
-              <li><a href="category-listing.html">Wired Earphones</a></li>
-              <li>
-                <a href="category-listing.html">Mobile Charging Adapters</a>
-              </li>
-              <li>
-                <a href="category-listing.html">Charging &amp; Data Cables</a>
-              </li>
-              <li><a href="category-listing.html">Bluetooth Speakers</a></li>
-            </ul>
-          </div>
+          @foreach ($shopMenu as $col)
+            <div class="ham-group">
+              <h4 class="ham-cat"><a href="{{ $col['url'] }}">{{ $col['name'] }}</a></h4>
+              @if ($col['items']->isNotEmpty())
+                <ul class="ham-list ham-list--sub">
+                  @foreach ($col['items'] as $item)
+                    <li><a href="{{ $item->menu_url ?? url('category/' . $item->slug) }}">{{ $item->name }}</a></li>
+                  @endforeach
+                </ul>
+              @endif
+            </div>
+          @endforeach
 
-          <div class="ham-group">
-            <h4 class="ham-cat">
-              <a href="category-listing.html">LED TV</a>
-            </h4>
-            <ul class="ham-list ham-list--sub">
-              <li class="ham-all">
-                <a href="all-product-listing.html">Explore All Products &rarr;</a>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        <!-- ========== MOBILE ACCESSORIES (simple list, no sub-sub category) ========== -->
-        <div class="ham-view" data-ham-view="accessories" data-ham-title="Mobile Accessories" aria-hidden="true">
-          <div class="ham-head">
-            <h3 class="ham-title">Mobile Accessories</h3>
-          </div>
           <ul class="ham-list ham-list--sub">
-            <li><a href="category-listing.html">Earbuds (TWS)</a></li>
-            <li>
-              <a href="category-listing.html">Neckband &amp; Bluetooth</a>
-            </li>
-            <li><a href="category-listing.html">Wired Earphones</a></li>
-            <li>
-              <a href="category-listing.html">Mobile Charging Adapters</a>
-            </li>
-            <li>
-              <a href="category-listing.html">Charging &amp; Data Cables</a>
-            </li>
-            <li><a href="category-listing.html">Bluetooth Speakers</a></li>
+            <li class="ham-all"><a href="{{ url('products') }}">Explore All Products &rarr;</a></li>
           </ul>
         </div>
 
-        <!-- ========== SHOP BY COLLECTION ========== -->
+        <!-- ========== MOBILE ACCESSORIES (simple list, no sub-sub category) ========== -->
+        @foreach ($navMenu as $menu)
+          @if ($menu['items']->isNotEmpty())
+            <div class="ham-view" data-ham-view="menu-{{ $loop->index }}" data-ham-title="{{ $menu['name'] }}"
+              aria-hidden="true">
+              <div class="ham-head">
+                <h3 class="ham-title">{{ $menu['name'] }}</h3>
+              </div>
+              <ul class="ham-list ham-list--sub">
+                @foreach ($menu['items'] as $item)
+                  <li><a href="{{ $item->menu_url }}">{{ $item->name }}</a></li>
+                @endforeach
+                <li class="ham-all"><a href="{{ $menu['url'] }}">View All &rarr;</a></li>
+              </ul>
+            </div>
+          @endif
+        @endforeach
+
         <div class="ham-view" data-ham-view="collection" data-ham-title="Shop by Collection" aria-hidden="true">
           <div class="ham-head">
             <h3 class="ham-title">Shop by Collection</h3>
           </div>
           <ul class="ham-list">
-            <li>
-              <button type="button" class="ham-link" data-ham-open="collection-model">
-                <span class="ham-link-text">Shop by Phone Model</span>
-                <span class="ham-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-              </button>
-            </li>
-            <li>
-              <button type="button" class="ham-link" data-ham-open="collection-budget">
-                <span class="ham-link-text">Shop by Budget</span>
-                <span class="ham-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-              </button>
-            </li>
-            <li>
-              <button type="button" class="ham-link" data-ham-open="collection-featured">
-                <span class="ham-link-text">Featured Accessories</span>
-                <span class="ham-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-              </button>
-            </li>
-            <li>
-              <button type="button" class="ham-link" data-ham-open="collection-usage">
-                <span class="ham-link-text">Shop by Usage</span>
-                <span class="ham-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-              </button>
-            </li>
+            @foreach ($collectionMenu as $col)
+              <li>
+                <button type="button" class="ham-link" data-ham-open="collection-{{ $loop->index }}">
+                  <span class="ham-link-text">{{ $col['title'] }}</span>
+                  <span class="ham-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+                </button>
+              </li>
+            @endforeach
           </ul>
         </div>
 
-        <div class="ham-view" data-ham-view="collection-model" data-ham-title="Shop by Collection" aria-hidden="true">
-          <div class="ham-head">
-            <h3 class="ham-title">Shop by Phone Model</h3>
-            <p class="ham-sub">
-              Select your Model to get the best accessories
-            </p>
+        @foreach ($collectionMenu as $col)
+          <div class="ham-view" data-ham-view="collection-{{ $loop->index }}" data-ham-title="Shop by Collection"
+            aria-hidden="true">
+            <div class="ham-head">
+              <h3 class="ham-title">{{ $col['title'] }}</h3>
+            </div>
+            <ul class="ham-list ham-list--sub">
+              @foreach ($col['links'] as $item)
+                <li><a href="{{ $item['url'] }}">{{ $item['label'] }}</a></li>
+              @endforeach
+            </ul>
           </div>
-          <ul class="ham-list ham-list--sub">
-            <li><a href="all-product-listing.html">Apple iPhone</a></li>
-            <li><a href="all-product-listing.html">Samsung Galaxy</a></li>
-            <li><a href="all-product-listing.html">OnePlus</a></li>
-            <li><a href="all-product-listing.html">Redmi / Xiaomi</a></li>
-            <li><a href="all-product-listing.html">vivo</a></li>
-            <li><a href="all-product-listing.html">OPPO</a></li>
-            <li><a href="all-product-listing.html">Realme</a></li>
-          </ul>
-        </div>
+        @endforeach
 
-        <div class="ham-view" data-ham-view="collection-budget" data-ham-title="Shop by Collection" aria-hidden="true">
-          <div class="ham-head">
-            <h3 class="ham-title">Shop by Budget</h3>
-            <p class="ham-sub">Browse the products based on your budget</p>
-          </div>
-          <ul class="ham-list ham-list--sub">
-            <li><a href="all-product-listing.html">Under ₹299</a></li>
-            <li><a href="all-product-listing.html">₹300 – ₹499</a></li>
-            <li><a href="all-product-listing.html">₹500 – ₹999</a></li>
-            <li><a href="all-product-listing.html">₹1,000 – ₹1,999</a></li>
-            <li><a href="all-product-listing.html">₹2,000 &amp; Above</a></li>
-          </ul>
-        </div>
-
-        <div class="ham-view" data-ham-view="collection-featured" data-ham-title="Shop by Collection"
-          aria-hidden="true">
-          <div class="ham-head">
-            <h3 class="ham-title">Featured Accessories</h3>
-            <p class="ham-sub">Handpicked picks for audio &amp; charging</p>
-          </div>
-          <ul class="ham-list ham-list--sub">
-            <li><a href="all-product-listing.html">Featured Audio</a></li>
-            <li>
-              <a href="all-product-listing.html">Featured Charging Accessories</a>
-            </li>
-            <li><a href="all-product-listing.html">Top Picks</a></li>
-            <li><a href="all-product-listing.html">Value for Money</a></li>
-          </ul>
-        </div>
-
-        <div class="ham-view" data-ham-view="collection-usage" data-ham-title="Shop by Collection" aria-hidden="true">
-          <div class="ham-head">
-            <h3 class="ham-title">Shop by Usage</h3>
-            <p class="ham-sub">
-              Shop by usage; fulfil your requirement fast.
-            </p>
-          </div>
-          <ul class="ham-list ham-list--sub">
-            <li>
-              <a href="all-product-listing.html">Everyday Essentials</a>
-            </li>
-            <li><a href="all-product-listing.html">Travel Essentials</a></li>
-            <li><a href="all-product-listing.html">Gaming</a></li>
-            <li><a href="all-product-listing.html">Audio &amp; Music</a></li>
-            <li><a href="all-product-listing.html">Fast Charging</a></li>
-          </ul>
-        </div>
       </div>
 
       <!-- ========== BOTTOM ========== -->
@@ -824,7 +611,7 @@
           <a href="javascript:void(0)" target="_blank" title="YouTube" aria-label="YouTube"><i
               class="fa-brands fa-youtube"></i></a>
         </div>
-        <a href="all-product-listing.html" class="btn btn-black header-cta">
+        <a href="{{ url('products') }}?sort=newest#listingMain" class="btn btn-black header-cta">
           <i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>
           Shop New Arrivals
         </a>
@@ -1177,7 +964,7 @@
           $(".am-login").trigger("click");
           $(".login-pop .tab-nav li[data-tab='pop-{{ session('open_auth') }}']").trigger("click");
         @endif
-            });
+                                      });
     </script>
   @endguest
   <script>
@@ -1227,6 +1014,49 @@
         })
         .always(function () { $el.data("busy", false); });
     }, true);
+  </script>
+  <script>
+    $(function () {
+      var $form = $('.search-form'), $input = $form.find('.searchInput');
+      var $list = $form.find('.res-list'), $empty = $form.find('.res-empty');
+      var timer, request, lastTerm = null;
+      var listUrl = "{{ url('products') }}";
+
+      function load() {
+        var term = $input.val().trim();
+        if (term === lastTerm) return;
+        lastTerm = term;
+        if (request) request.abort();
+
+        $form.find('.res-all a').attr('href', listUrl + (term ? '?q=' + encodeURIComponent(term) + '#listingMain' : ''));
+
+        request = $.getJSON("{{ route('search.suggestions') }}", { q: term }, function (items) {
+          $list.empty();
+
+          items.forEach(function (p) {
+            var $a = $('<a>').attr('href', p.url);
+            $('<img alt="">').attr('src', p.image).appendTo($a);
+            $('<span class="res-info">')
+              .append($('<strong>').text(p.name), $('<small>').text(p.category || ''))
+              .appendTo($a);
+            $('<span class="res-price">').text(p.price).appendTo($a);
+            $('<li>').attr('data-name', term.toLowerCase()).append($a).appendTo($list);
+          });
+
+          $empty.toggle(!items.length);
+        });
+      }
+
+      $input.on('focus', load).on('input', function () {
+        clearTimeout(timer);
+        timer = setTimeout(load, 300);
+      });
+
+      $form.on('submit', function (e) {
+        e.preventDefault();
+        window.location = listUrl + '?q=' + encodeURIComponent($input.val().trim()) + '#listingMain';
+      });
+    });
   </script>
   @stack('scripts')
   @include('layouts.tracking-body-bottom')

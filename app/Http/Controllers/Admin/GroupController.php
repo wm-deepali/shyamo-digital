@@ -61,6 +61,7 @@ class GroupController extends Controller
             'slug'       => ['required', 'max:255', Rule::unique('groups', 'slug')->ignore($group?->id)],
             'sort_order' => 'nullable|integer|min:0',
             'status'     => 'required|boolean',
+            'show_in_navbar' => 'required|boolean',
         ]);
 
         $data['sort_order'] = $data['sort_order'] ?? 0;

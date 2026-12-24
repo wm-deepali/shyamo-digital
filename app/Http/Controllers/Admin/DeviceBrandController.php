@@ -88,6 +88,7 @@ class DeviceBrandController extends Controller
             'sort_order' => 'nullable|integer|min:0',
             'status'     => 'required|boolean',
             'logo'       => 'nullable|image|max:2048',
+            'show_in_navbar' => 'required|boolean',
         ]);
 
         unset($data['logo']);

@@ -81,6 +81,7 @@ Route::middleware('maintenance.mode')->group(function () {
         Route::get('/category/{slug}', 'category')->name('category.show');
         Route::get('/products', 'products')->name('products');
         Route::get('/product/{slug}', 'product')->name('product.show');
+        Route::get('search/suggestions', 'suggestions')->name('search.suggestions');
 
         Route::view('/about', 'front-pages.about')->name('about');
         Route::view('/blogs', 'front-pages.blogs')->name('blogs');

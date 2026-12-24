@@ -3,13 +3,16 @@
 <div class="create-layout">
     <div>
         <div class="section-card">
-            <div class="section-card-header"><h5>Device Brand Information</h5></div>
+            <div class="section-card-header">
+                <h5>Device Brand Information</h5>
+            </div>
             <div class="section-card-body">
                 <div class="field-group">
                     <label class="field-label">Name <span class="req">*</span></label>
                     <input type="text" name="name" id="name" class="field-input" required
                         value="{{ old('name', $deviceBrand->name) }}" placeholder="e.g. Samsung">
-                    @error('name')<div class="field-error">{{ $message }}</div>@enderror
+                    @error('name')
+                    <div class="field-error">{{ $message }}</div>@enderror
                 </div>
 
                 <div class="field-group">
@@ -19,7 +22,8 @@
                         <input type="text" name="slug" id="slug" class="field-input slug-input"
                             value="{{ old('slug', $deviceBrand->slug) }}" placeholder="auto-generated">
                     </div>
-                    @error('slug')<div class="field-error">{{ $message }}</div>@enderror
+                    @error('slug')
+                    <div class="field-error">{{ $message }}</div>@enderror
                 </div>
 
                 <div class="field-group">
@@ -34,7 +38,9 @@
 
     <div>
         <div class="section-card">
-            <div class="section-card-header"><h5>Logo</h5></div>
+            <div class="section-card-header">
+                <h5>Logo</h5>
+            </div>
             <div class="section-card-body">
                 @if($deviceBrand->logo)
                     <div class="upload-current">
@@ -48,17 +54,38 @@
                     <small>PNG, JPG, WEBP, max 2 MB</small>
                 </div>
                 <div class="upload-preview" id="logoPreview"><img src="" alt="Logo preview"></div>
-                @error('logo')<div class="field-error">{{ $message }}</div>@enderror
+                @error('logo')
+                <div class="field-error">{{ $message }}</div>@enderror
             </div>
         </div>
 
         <div class="section-card">
-            <div class="section-card-header"><h5>Status</h5></div>
+            <div class="section-card-header">
+                <h5>Status</h5>
+            </div>
             <div class="section-card-body">
-                <select name="status" class="field-select">
-                    <option value="1" {{ old('status', $deviceBrand->status ?? 1) ? 'selected' : '' }}>Active</option>
-                    <option value="0" {{ !old('status', $deviceBrand->status ?? 1) ? 'selected' : '' }}>Inactive</option>
-                </select>
+                <div class="field-group">
+                    <label class="field-label">Status</label>
+                    <select name="status" class="field-select">
+                        <option value="1" {{ old('status', $deviceBrand->status ?? 1) ? 'selected' : '' }}>Active
+                        </option>
+                        <option value="0" {{ !old('status', $deviceBrand->status ?? 1) ? 'selected' : '' }}>Inactive
+                        </option>
+                    </select>
+                </div>
+
+                <div class="field-group">
+                    <label class="field-label">Show in Navbar</label>
+                    <select name="show_in_navbar" class="field-select">
+                        <option value="0" {{ !old('show_in_navbar', $deviceBrand->show_in_navbar) ? 'selected' : '' }}>
+                            No</option>
+                        <option value="1" {{ old('show_in_navbar', $deviceBrand->show_in_navbar) ? 'selected' : '' }}>
+                            Yes</option>
+                    </select>
+                    <div class="field-hint">Shown under "Shop by Phone Model" in the header.</div>
+                    @error('show_in_navbar')
+                    <div class="field-error">{{ $message }}</div>@enderror
+                </div>
             </div>
         </div>
     </div>
