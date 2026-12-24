@@ -310,23 +310,7 @@
                             </div>
                         </div>
 
-                        <div class="section-card">
-                            <div class="section-card-header"><h5>Compatible Devices</h5></div>
-                            <div class="section-card-body" style="max-height:320px;overflow:auto">
-                                @forelse($deviceBrands as $brand)
-                                    <div class="field-group dev-group">
-                                        <label class="check-toggle"><input type="checkbox" class="dev-brand" name="device_brands[]" value="{{ $brand->id }}" {{ in_array($brand->id, $selBrands) ? 'checked' : '' }}> <strong>{{ $brand->name }}</strong></label>
-                                        <div class="dev-models chip-wrap" style="margin-left:20px">
-                                            @foreach($brand->models as $model)
-                                                <label class="check-toggle"><input type="checkbox" name="device_models[]" value="{{ $model->id }}" {{ in_array($model->id, $selModels) ? 'checked' : '' }}> {{ $model->name }}</label>
-                                            @endforeach
-                                        </div>
-                                    </div>
-                                @empty
-                                    <div class="field-hint">No device brands added yet.</div>
-                                @endforelse
-                            </div>
-                        </div>
+                     @include('admin.products._compatible-devices')
 
                         <div class="section-card">
                             <div class="section-card-header">

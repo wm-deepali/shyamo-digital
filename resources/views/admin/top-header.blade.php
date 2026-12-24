@@ -8,7 +8,7 @@
   <meta name="keywords" content="Web Mingo E-Commerce Admin">
   <meta name="author" content="Webmingo">
   <meta name="csrf-token" content="{{ csrf_token() }}" />
-  <title>Admin Dashboard | Orizaa in Style</title>
+  <title>Admin Dashboard | Shyamo Digital</title>
 
   @php
       $favicon = $general?->favicon;
@@ -226,7 +226,7 @@ body {
             <!-- Logo -->
             <div class="admin-logo">
                 <div class="admin-logo-text">
-                    <span class="admin-logo-brand">Orizaa in Style</span>
+                    <span class="admin-logo-brand">Shyamo Digital</span>
                     <span class="admin-logo-sub">Admin Panel</span>
                 </div>
             </div>

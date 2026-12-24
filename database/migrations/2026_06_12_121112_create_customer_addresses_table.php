@@ -39,7 +39,7 @@ return new class extends Migration
                 'shop',
                 'warehouse',
                 'other'
-            ])->default('home');
+            ])->default('shop');
 
             $table->boolean('is_default')
                 ->default(false);

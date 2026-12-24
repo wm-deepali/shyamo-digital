@@ -44,7 +44,7 @@
                         <div class="full">
                             <label class="hb-label">Small heading (above the title)</label>
                             <input type="text" name="eyebrow" class="field-input" maxlength="120"
-                                value="{{ old('eyebrow', $banner->eyebrow ?? '') }}" placeholder="Orizaa in Style">
+                                value="{{ old('eyebrow', $banner->eyebrow ?? '') }}" placeholder="Shyamo Digital">
                             @error('eyebrow')<div class="hb-err">{{ $message }}</div>@enderror
                         </div>
 

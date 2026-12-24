@@ -168,6 +168,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // product routes
         Route::get('products/subcategories/{category}', [ProductController::class, 'subcategories'])->name('products.subcategories');
         Route::get('products/category-attributes/{category}', [ProductController::class, 'categoryAttributes'])->name('products.category-attributes');
+        Route::post('products/quick-brand', [ProductController::class, 'quickBrand']);
+        Route::post('products/quick-brand/{brand}/model', [ProductController::class, 'quickModel']);
         Route::resource('products', ProductController::class)->except('show')->names('products');
 
         Route::resource('customizations', CustomizationController::class);

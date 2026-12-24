@@ -22,22 +22,22 @@ class SettingSeeder extends Seeder
         $setting = Setting::first() ?? new Setting();
 
         $setting->fill([
-            'site_name'          => 'Orizaa in Style',
-            'tagline'            => 'Handcrafted Lucknowi Chikankari',
+            'site_name'          => 'Shyamo Digital',
+            'tagline'            => 'Smart Mobile Accessories & Mobile Covers',
 
             // logos / favicon: leave empty to use the default images in the layout
             // 'header_logo'     => null,
             // 'footer_logo'     => null,
             // 'favicon'         => null,
 
-            'whatsapp'           => '919911645425',
+            // add the client's real number and links (null clears the old Shyamo Digital ones)
+            'whatsapp'           => null,
+            'instagram'          => null,
+            'facebook'           => null,
+            'youtube'            => null,
 
-            'footer_description' => 'Orizaa in Style brings you hand-embroidered Lucknowi Chikankari unstitched suits and premium collections, inspired by the timeless art of Lucknow and ready to be tailored your way.',
-            'footer_copyright'   => '© ' . date('Y') . ' Orizaa in Style',
-
-            'instagram'          => 'https://www.instagram.com/orizaa.style/',
-            'facebook'           => 'https://www.facebook.com/orizaastyle/',
-            'youtube'            => 'https://www.youtube.com/@OrizaaStyle',
+            'footer_description' => 'Smart mobile accessories and stylish phone covers designed to keep your everyday connected, protected and looking great.',
+            'footer_copyright'   => '© ' . date('Y') . ' Goolie. All Rights Reserved.',
 
             'currency'           => 'INR',
             'currency_symbol'    => '₹',
@@ -53,9 +53,16 @@ class SettingSeeder extends Seeder
 
     private function seedAnnouncements(): void
     {
-        $titles = [
+        // remove the old Shyamo Digital announcements
+        Announcement::whereIn('title', [
             'Clearance Sale - Flat 70% Off on selected collection',
             'A Touch of Lucknowi Elegance — Handcrafted Chikankari',
+        ])->get()->each->delete();
+
+        $titles = [
+            'Free Shipping on Orders Above ₹499',
+            'Easy Returns & Secure Payments',
+            'Exclusive Deals on Mobile Accessories',
         ];
 
         // skips titles that already exist, so re-running is safe
@@ -70,18 +77,18 @@ class SettingSeeder extends Seeder
         $modal = OfferModal::first() ?? new OfferModal();
 
         $modal->fill([
-            'sub_title'       => 'A Little Privilege from Orizaa',
-            'title'           => 'A Beautiful Beginning',
-            'short_content'   => 'Discover your first Orizaa piece with a special welcome offer on hand-embroidered Chikankari unstitched suits and sets.',
+            'sub_title'       => 'A Little Welcome from Goolie',
+            'title'           => 'Power Up Your First Order',
+            'short_content'   => 'Get a special welcome offer on chargers, earbuds, cables, power banks and mobile covers.',
             'coupon_text'     => 'Extra 10% Off',
-            'coupon_sub_text' => 'on your first order',
-            'coupon_code'     => 'ORIAZA10',
+            'coupon_sub_text' => 'on orders above ₹999',
+            'coupon_code'     => 'GOOLIE10',
             'terms'           => [
-                'Valid on all collections',
-                'Free shipping above ₹2,999',
+                'Valid on all accessories',
+                'Free shipping above ₹499',
                 'Limited time offer',
             ],
-            // 'image'        => null, // empty = layout falls back to assets/images/new/offer.png
+            // 'image'        => null, // empty = layout falls back to the default offer image
             'button_text'     => 'Shop Now',
             'button_link'     => '/products',
             'is_active'       => true,

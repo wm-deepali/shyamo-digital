@@ -101,8 +101,18 @@ class ProductController extends Controller
 
     public function edit(Product $product)
     {
-        $product->load(['images', 'videos', 'addons', 'attributeValues', 'variants.values.attributeValue',
-            'variants.images', 'collections', 'priceSlabs', 'deviceBrands', 'deviceModels']);
+        $product->load([
+            'images',
+            'videos',
+            'addons',
+            'attributeValues',
+            'variants.values.attributeValue',
+            'variants.images',
+            'collections',
+            'priceSlabs',
+            'deviceBrands',
+            'deviceModels'
+        ]);
 
         $subcategories = Category::where('parent_id', $product->category_id)->where('status', 1)->orderBy('name')->get();
         $attributes = $this->attributesFor($product->category_id, $product->subcategory_id);
@@ -128,7 +138,11 @@ class ProductController extends Controller
         }
 
         return view('admin.products.edit', $this->formData($product->tax_class_id) + compact(
-            'product', 'subcategories', 'attributes', 'selectedAttributeValues', 'existingVariantsByType'
+            'product',
+            'subcategories',
+            'attributes',
+            'selectedAttributeValues',
+            'existingVariantsByType'
         ));
     }
 
@@ -199,12 +213,12 @@ class ProductController extends Controller
     private function formData(?int $taxId = null): array
     {
         return [
-            'categories'    => Category::whereNull('parent_id')->where('status', 1)->orderBy('name')->get(),
-            'collections'   => Collection::where('status', 1)->orderBy('sort_order')->get(),
-            'taxClasses'    => TaxClass::where('status', 1)->orWhere('id', $taxId)->orderBy('rate')->get(),
-            'deviceBrands'  => DeviceBrand::where('status', 1)->with(['models' => fn($q) => $q->where('status', 1)->orderBy('name')])->orderBy('name')->get(),
+            'categories' => Category::whereNull('parent_id')->where('status', 1)->orderBy('name')->get(),
+            'collections' => Collection::where('status', 1)->orderBy('sort_order')->get(),
+            'taxClasses' => TaxClass::where('status', 1)->orWhere('id', $taxId)->orderBy('rate')->get(),
+            'deviceBrands' => DeviceBrand::where('status', 1)->with(['models' => fn($q) => $q->where('status', 1)->orderBy('name')])->orderBy('name')->get(),
             'shippingTypes' => Category::pluck('shipping_type', 'id'),
-            'gstMap'        => Category::pluck('tax_class_id', 'id'),
+            'gstMap' => Category::pluck('tax_class_id', 'id'),
         ];
     }
 
@@ -228,34 +242,34 @@ class ProductController extends Controller
         $slab = $request->price_type === 'slab';
 
         $request->validate([
-            'category_id'    => 'required|exists:categories,id',
+            'category_id' => 'required|exists:categories,id',
             'subcategory_id' => ['nullable', Rule::exists('categories', 'id')->where('parent_id', $request->category_id)],
-            'name'           => 'required|string|max:255',
-            'price_type'     => 'required|in:single,slab',
-            'mrp'            => 'nullable|numeric|min:0',
-            'discount'       => 'nullable|numeric|min:0',
-            'discount_type'  => 'nullable|in:amount,percentage',
-            'price'          => 'nullable|numeric|min:0',
-            'slabs'          => [$slab ? 'required' : 'nullable', 'array'],
+            'name' => 'required|string|max:255',
+            'price_type' => 'required|in:single,slab',
+            'mrp' => 'nullable|numeric|min:0',
+            'discount' => 'nullable|numeric|min:0',
+            'discount_type' => 'nullable|in:amount,percentage',
+            'price' => 'nullable|numeric|min:0',
+            'slabs' => [$slab ? 'required' : 'nullable', 'array'],
             'slabs.*.min_qty' => [$slab ? 'required' : 'nullable', 'integer', 'min:1'],
             'slabs.*.max_qty' => 'nullable|integer|min:1',
-            'slabs.*.price'   => [$slab ? 'required' : 'nullable', 'numeric', 'min:0'],
-            'weight'         => [$shipping === 'weight' ? 'required' : 'nullable', 'integer', 'min:1'],
-            'length'         => [$shipping === 'dimension' ? 'required' : 'nullable', 'numeric', 'gt:0'],
-            'width'          => [$shipping === 'dimension' ? 'required' : 'nullable', 'numeric', 'gt:0'],
-            'height'         => [$shipping === 'dimension' ? 'required' : 'nullable', 'numeric', 'gt:0'],
+            'slabs.*.price' => [$slab ? 'required' : 'nullable', 'numeric', 'min:0'],
+            'weight' => [$shipping === 'weight' ? 'required' : 'nullable', 'integer', 'min:1'],
+            'length' => [$shipping === 'dimension' ? 'required' : 'nullable', 'numeric', 'gt:0'],
+            'width' => [$shipping === 'dimension' ? 'required' : 'nullable', 'numeric', 'gt:0'],
+            'height' => [$shipping === 'dimension' ? 'required' : 'nullable', 'numeric', 'gt:0'],
             'device_brands.*' => 'exists:device_brands,id',
             'device_models.*' => 'exists:device_models,id',
-            'stock'          => 'nullable|integer|min:0',
-            'min_qty'        => 'nullable|integer|min:1',
-            'sku'            => 'nullable|string|max:255',
-            'images.*'       => 'nullable|image|max:2048',
-            'videos.*'       => 'nullable|mimes:mp4,webm,mov,avi|max:20480',
+            'stock' => 'nullable|integer|min:0',
+            'min_qty' => 'nullable|integer|min:1',
+            'sku' => 'nullable|string|max:255',
+            'images.*' => 'nullable|image|max:2048',
+            'videos.*' => 'nullable|mimes:mp4,webm,mov,avi|max:20480',
             'addons.*.detail' => 'nullable|string|max:255',
             'addons.*.description' => 'nullable|string|max:1000',
             'addons.*.price' => 'nullable|numeric|min:0',
             'variants_image.*.images.*' => 'nullable|image|max:2048',
-            'tax_class_id'   => 'nullable|exists:tax_classes,id',
+            'tax_class_id' => 'nullable|exists:tax_classes,id',
         ]);
 
         if (!$slab) {
@@ -279,9 +293,26 @@ class ProductController extends Controller
     private function payload(Request $request): array
     {
         $data = $request->only([
-            'category_id', 'subcategory_id', 'tax_class_id', 'name', 'short_description', 'description',
-            'size_fit', 'care_instructions', 'shipping_delivery', 'returns_exchange', 'sku', 'delivery_time',
-            'meta_title', 'meta_description', 'price_type', 'weight', 'length', 'width', 'height','compatibility_guide',
+            'category_id',
+            'subcategory_id',
+            'tax_class_id',
+            'name',
+            'short_description',
+            'description',
+            'size_fit',
+            'care_instructions',
+            'shipping_delivery',
+            'returns_exchange',
+            'sku',
+            'delivery_time',
+            'meta_title',
+            'meta_description',
+            'price_type',
+            'weight',
+            'length',
+            'width',
+            'height',
+            'compatibility_guide',
         ]);
 
         $data['subcategory_id'] = $request->subcategory_id ?: null;
@@ -478,4 +509,40 @@ class ProductController extends Controller
 
         return $slug;
     }
+
+    public function quickBrand(Request $request)
+    {
+        $data = $request->validate(['name' => 'required|string|max:255']);
+        $brand = DeviceBrand::firstOrNew(['name' => trim($data['name'])]);
+
+        return $this->saveQuickDevice($brand);
+    }
+
+    public function quickModel(Request $request, DeviceBrand $brand)
+    {
+        $data = $request->validate(['name' => 'required|string|max:255']);
+        $model = $brand->models()->firstOrNew(['name' => trim($data['name'])]);
+
+        return $this->saveQuickDevice($model);
+    }
+
+    private function saveQuickDevice($item)
+    {
+        if (!$item->slug) {
+            $base = $slug = Str::slug($item->name) ?: Str::lower(Str::random(8));
+            $count = 1;
+
+            while ($item->newQueryWithoutScopes()->where('slug', $slug)->exists()) {
+                $slug = $base . '-' . $count++;
+            }
+
+            $item->slug = $slug; // direct assign, $fillable ki zaroorat nahi
+        }
+
+        $item->status = 1;
+        $item->save();
+
+        return response()->json($item->only('id', 'name'));
+    }
+
 }
