@@ -202,7 +202,7 @@ class CustomerAuthController extends Controller
             session()->flash('fire_login_event', true);
         }
 
-        return redirect()->intended(route('home'));
+        return redirect()->intended($this->afterAuthUrl());
     }
 
     private function mergeGuestCart(Customer $customer, $guestSessionId)

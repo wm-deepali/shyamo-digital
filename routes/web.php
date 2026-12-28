@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\NoStore;
 use App\Http\Controllers\Admin\{
     FaqController,
     NdrController,
@@ -75,7 +76,11 @@ use App\Http\Controllers\ReturnRequestController;
 use App\Http\Controllers\UserDashboardController;
 use App\Http\Controllers\RazorpayWebhookController;
 
-Route::middleware('maintenance.mode')->group(function () {
+Route::middleware(['maintenance.mode', NoStore::class])->group(function () {
+
+    Route::get('/auth-status', fn() => response()->json([
+        'logged_in' => auth('customer')->check(),
+    ]))->name('auth.status');
 
     Route::controller(FrontController::class)->group(function () {
         Route::get('/', 'home')->name('home');

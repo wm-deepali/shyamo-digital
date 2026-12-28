@@ -891,7 +891,12 @@
           var btn = form.find(".pop-submit").prop("disabled", true);
 
           $.ajax({ url: url, method: "POST", data: data, headers: { Accept: "application/json" } })
-            .done(function () { location.href = @json($afterLogin); })
+            .done(function () {
+              form[0].reset();
+              $(".login-pop, .overlay").removeClass("is-open");
+              $("body").removeClass("overflow-hidden");
+              location.href = @json($afterLogin);
+            })
             .fail(function (x) {
               var r = x.responseJSON || {};
               showToast("Oops", r.errors ? Object.values(r.errors)[0][0] : (r.message || "Please try again."), "error");
@@ -917,7 +922,7 @@
           $(".am-login").trigger("click");
           $(".login-pop .tab-nav li[data-tab='pop-{{ session('open_auth') }}']").trigger("click");
         @endif
-                                                                            });
+                                                                                  });
     </script>
   @endguest
   <script>
@@ -1064,6 +1069,47 @@
         $content.find(".price-now").text("₹" + Math.round(price).toLocaleString("en-IN"));
         $content.find(".price-old, .price-off").toggle(mrp > price);
         if (mrp > price) $content.find(".price-off").text(Math.round((mrp - price) / mrp * 100) + "% OFF");
+      }, true);
+    })();
+  </script>
+  <script>
+    (function () {
+      var base = @json(url('/'));
+      var pageLoggedIn = @json(auth('customer')->check());
+
+      function status() {
+        return fetch(base + '/auth-status?t=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' })
+          .then(function (r) { return r.json(); });
+      }
+
+      // back karne par page purana ho to reload
+      window.addEventListener('pageshow', function (e) {
+        var nav = performance.getEntriesByType('navigation')[0];
+        if (!e.persisted && nav && nav.type === 'reload') return;
+
+        status().then(function (d) {
+          if (d.logged_in !== pageLoggedIn) location.reload();
+        });
+      });
+
+      // popup kholne se pehle login check
+      window.addEventListener('click', function (e) {
+        var el = e.target.closest('[data-model=".login-pop"]');
+        if (!el || el.dataset.checked) return;
+
+        e.preventDefault();
+        e.stopImmediatePropagation();
+
+        function openPopup() {
+          el.dataset.checked = '1';
+          el.click();
+          delete el.dataset.checked;
+        }
+
+        status().then(function (d) {
+          if (d.logged_in) location.href = base + '/user/dashboard';
+          else openPopup();
+        }).catch(openPopup);
       }, true);
     })();
   </script>
