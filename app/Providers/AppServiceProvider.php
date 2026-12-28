@@ -28,6 +28,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        \Illuminate\Pagination\Paginator::useBootstrapFour();
         View::composer('*', function ($view) {
             $request = request();
 
