@@ -39,15 +39,25 @@ class ProductController extends Controller
             : collect();
 
         $sortBy = $request->get('sort_by', 'id');
+        $sortBy = in_array($sortBy, ['id', 'name', 'price', 'status', 'category']) ? $sortBy : 'id';
         $sortOrder = $request->get('sort_order') === 'asc' ? 'asc' : 'desc';
 
-        $products = Product::with('images')
+        $categoryName = fn($column) => Category::select('name')->whereColumn('categories.id', "products.$column");
+
+        $query = Product::with(['images', 'category', 'subcategory'])
             ->when($request->filled('search'), fn($q) => $q->where('name', 'like', '%' . $request->search . '%'))
             ->when($request->filled('category_id'), fn($q) => $q->where('category_id', $request->category_id))
-            ->when($request->filled('subcategory_id'), fn($q) => $q->where('subcategory_id', $request->subcategory_id))
-            ->orderBy(in_array($sortBy, ['id', 'name', 'price', 'status']) ? $sortBy : 'id', $sortOrder)
-            ->paginate(10)
-            ->appends($request->all());
+            ->when($request->filled('subcategory_id'), fn($q) => $q->where('subcategory_id', $request->subcategory_id));
+
+        if ($sortBy === 'category') {
+            $query->orderBy($categoryName('category_id'), $sortOrder)
+                ->orderBy($categoryName('subcategory_id'), $sortOrder)
+                ->orderBy('name');
+        } else {
+            $query->orderBy($sortBy, $sortOrder);
+        }
+
+        $products = $query->orderByDesc('id')->paginate(10)->withQueryString();
 
         return view('admin.products.index', compact('products', 'categories', 'subCategories'));
     }
@@ -300,7 +310,7 @@ class ProductController extends Controller
             'short_description',
             'description',
             'size_fit',
-            'care_instructions',
+            // 'care_instructions',
             'shipping_delivery',
             'returns_exchange',
             'sku',

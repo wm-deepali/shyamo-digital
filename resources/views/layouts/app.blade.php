@@ -155,42 +155,44 @@
                 <span class="act-label">Account</span>
               </a>
 
-              <div class="account-menu">
-                <div class="am-head">
-                  <span class="am-avatar"><i class="fa-regular fa-user" aria-hidden="true"></i></span>
-                  <div class="am-text">
-                    <h3 class="am-title">{{ $authUser->name ?? 'My Account' }}</h3>
-                    <p>{{ $authUser->email ?? 'Orders, wishlist & profile' }}</p>
+              @auth('customer')
+                <div class="account-menu">
+                  <div class="am-head">
+                    <span class="am-avatar"><i class="fa-regular fa-user" aria-hidden="true"></i></span>
+                    <div class="am-text">
+                      <h3 class="am-title">{{ $authUser->name ?? 'My Account' }}</h3>
+                      <p>{{ $authUser->email ?? 'Orders, wishlist & profile' }}</p>
+                    </div>
+                  </div>
+
+                  <ul class="am-list">
+                    @foreach ([[1, 'fa-solid fa-table-cells-large', 'Dashboard'], [3, 'fa-solid fa-box-open', 'My Orders'], [4, 'fa-regular fa-heart', 'My Wishlist'], [5, 'fa-solid fa-location-dot', 'Saved Addresses']] as [$tab, $icon, $label])
+                      <li><a href="{{ $dash($tab) }}" @guest('customer') data-model=".login-pop" @endguest><i
+                            class="{{ $icon }}" aria-hidden="true"></i><span>{{ $label }}</span></a></li>
+                    @endforeach
+                    <li><a href="{{ route('cart') }}"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i><span>My
+                          Cart</span></a></li>
+                    <li><a href="returns-exchange.html"><i class="fa-solid fa-rotate-left"
+                          aria-hidden="true"></i><span>Returns &amp; Exchange</span></a></li>
+                    <li><a href="{{ route('faqs') }}"><i class="fa-regular fa-circle-question"
+                          aria-hidden="true"></i><span>Help &amp; FAQs</span></a></li>
+                  </ul>
+
+                  <div class="am-foot">
+                    @auth('customer')
+                      <a href="javascript:void(0)" class="am-logout"
+                        onclick="document.getElementById('logoutForm').submit()">
+                        <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Logout
+                      </a>
+                      <form id="logoutForm" action="{{ route('user.logout') }}" method="POST" hidden>@csrf</form>
+                    @else
+                      <button type="button" class="am-login" data-model=".login-pop">
+                        <i class="fa-regular fa-user" aria-hidden="true"></i> Login / Register
+                      </button>
+                    @endauth
                   </div>
                 </div>
-
-                <ul class="am-list">
-                  @foreach ([[1, 'fa-solid fa-table-cells-large', 'Dashboard'], [3, 'fa-solid fa-box-open', 'My Orders'], [4, 'fa-regular fa-heart', 'My Wishlist'], [5, 'fa-solid fa-location-dot', 'Saved Addresses']] as [$tab, $icon, $label])
-                    <li><a href="{{ $dash($tab) }}" @guest('customer') data-model=".login-pop" @endguest><i
-                          class="{{ $icon }}" aria-hidden="true"></i><span>{{ $label }}</span></a></li>
-                  @endforeach
-                  <li><a href="{{ route('cart') }}"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i><span>My
-                        Cart</span></a></li>
-                  <li><a href="returns-exchange.html"><i class="fa-solid fa-rotate-left"
-                        aria-hidden="true"></i><span>Returns &amp; Exchange</span></a></li>
-                  <li><a href="{{ route('faqs') }}"><i class="fa-regular fa-circle-question"
-                        aria-hidden="true"></i><span>Help &amp; FAQs</span></a></li>
-                </ul>
-
-                <div class="am-foot">
-                  @auth('customer')
-                    <a href="javascript:void(0)" class="am-logout"
-                      onclick="document.getElementById('logoutForm').submit()">
-                      <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Logout
-                    </a>
-                    <form id="logoutForm" action="{{ route('user.logout') }}" method="POST" hidden>@csrf</form>
-                  @else
-                    <button type="button" class="am-login" data-model=".login-pop">
-                      <i class="fa-regular fa-user" aria-hidden="true"></i> Login / Register
-                    </button>
-                  @endauth
-                </div>
-              </div>
+              @endauth
             </div>
 
             <!-- WISHLIST -->
@@ -871,6 +873,13 @@
   </script>
   <script src="{{ asset('assets/js/cart.js') }}"></script>
 
+  @php
+    // in pages par login ke baad wahi rehna hai
+    $afterLogin = request()->routeIs('checkout', 'cart', 'product.show')
+      ? url()->current()
+      : route('user.dashboard.index');
+  @endphp
+
   @guest('customer')
     <script>
       $(function () {
@@ -882,7 +891,7 @@
           var btn = form.find(".pop-submit").prop("disabled", true);
 
           $.ajax({ url: url, method: "POST", data: data, headers: { Accept: "application/json" } })
-            .done(function () { location.reload(); })
+            .done(function () { location.href = @json($afterLogin); })
             .fail(function (x) {
               var r = x.responseJSON || {};
               showToast("Oops", r.errors ? Object.values(r.errors)[0][0] : (r.message || "Please try again."), "error");
@@ -901,14 +910,14 @@
         });
 
         $(".login-pop .pop-google").on("click", function () {
-          location.href = "{{ route('user.google.login', ['redirect' => url()->current()]) }}";
+          location.href = @json(route('user.google.login', ['redirect' => $afterLogin]));
         });
 
         @if (session('open_auth'))
           $(".am-login").trigger("click");
           $(".login-pop .tab-nav li[data-tab='pop-{{ session('open_auth') }}']").trigger("click");
         @endif
-                                                                      });
+                                                                            });
     </script>
   @endguest
   <script>

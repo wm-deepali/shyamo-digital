@@ -323,7 +323,7 @@
             @if ($product->size_fit)
               <div class="accordion-item">
                 <button type="button" class="accordion-header">
-                  <h3>What's in the Box</h3><span class="accordion-icon">+</span>
+                  <h3>Charging Wire &amp; Warranty</h3><span class="accordion-icon">+</span>
                 </button>
                 <div class="accordion-content">
                   {!! $product->size_fit !!}
@@ -340,14 +340,13 @@
                 </div>
               </div>
             @endif
-            @if ($product->returns_exchange || $product->care_instructions)
+            @if ($product->returns_exchange)
               <div class="accordion-item">
                 <button type="button" class="accordion-header">
-                  <h3>Returns &amp; Warranty</h3><span class="accordion-icon">+</span>
+                  <h3>Returns</h3><span class="accordion-icon">+</span>
                 </button>
                 <div class="accordion-content">
                   {!! $product->returns_exchange !!}
-                  {!! $product->care_instructions !!}
                 </div>
               </div>
             @endif

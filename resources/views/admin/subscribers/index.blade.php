@@ -15,7 +15,8 @@
                         Subscribers
                     </div>
                 </div>
-                <a href="{{ route('admin.home.subscribers.export') }}" class="btn-secondary-dash"><i class="fa fa-download"></i> Export CSV</a>
+                <a href="{{ route('admin.subscribers.export') }}" class="btn-secondary-dash"><i
+                        class="fa fa-download"></i> Export CSV</a>
             </div>
 
             @if (session('success'))
@@ -25,8 +26,8 @@
             <div class="section-card">
                 <div class="toolbar">
                     <form method="GET" style="display:flex;gap:8px;flex-wrap:wrap">
-                        <input type="text" name="q" class="field-input" style="width:240px" placeholder="Search email"
-                            value="{{ request('q') }}">
+                        <input type="text" name="q" class="field-input" style="width:240px"
+                            placeholder="Search email or number" value="{{ request('q') }}">
                         <select name="status" class="field-select-sm" style="height:38px">
                             <option value="">All</option>
                             <option value="1" {{ request('status') === '1' ? 'selected' : '' }}>Active</option>
@@ -41,6 +42,7 @@
                     <thead>
                         <tr>
                             <th>Email</th>
+                            <th style="width:180px">WhatsApp</th>
                             <th style="width:180px">Subscribed On</th>
                             <th style="width:110px">Status</th>
                             <th style="width:100px">Actions</th>
@@ -50,22 +52,37 @@
                         @forelse ($subscribers as $sub)
                             <tr id="sub-{{ $sub->id }}">
                                 <td>{{ $sub->email }}</td>
+                                <td>
+                                    @if ($sub->whatsapp_number)
+                                        +{{ $sub->whatsapp_number }}
+                                        @unless ($sub->whatsapp_opt_in) <small>(no consent)</small> @endunless
+                                    @else
+                                        —
+                                    @endif
+                                </td>
                                 <td>{{ $sub->created_at->format('d M Y, h:i A') }}</td>
-                                <td><span class="pill {{ $sub->status ? 'pill-on' : 'pill-off' }}">{{ $sub->status ? 'Active' : 'Unsubscribed' }}</span></td>
+                                <td><span
+                                        class="pill {{ $sub->status ? 'pill-on' : 'pill-off' }}">{{ $sub->status ? 'Active' : 'Unsubscribed' }}</span>
+                                </td>
                                 <td>
                                     <div class="row-actions">
-                                        <form method="POST" action="{{ route('admin.home.subscribers.toggle', $sub->id) }}">
+                                        <form method="POST" action="{{ route('admin.subscribers.toggle', $sub->id) }}">
                                             @csrf
-                                            <button type="submit" class="icon-btn" title="{{ $sub->status ? 'Unsubscribe' : 'Re-activate' }}">
+                                            <button type="submit" class="icon-btn"
+                                                title="{{ $sub->status ? 'Unsubscribe' : 'Re-activate' }}">
                                                 <i class="fa {{ $sub->status ? 'fa-ban' : 'fa-check' }}"></i>
                                             </button>
                                         </form>
-                                        <button type="button" class="icon-btn danger" title="Delete" onclick="deleteSub({{ $sub->id }})"><i class="fa fa-trash"></i></button>
+                                        <button type="button" class="icon-btn danger" title="Delete"
+                                            onclick="deleteSub({{ $sub->id }})"><i class="fa fa-trash"></i></button>
                                     </div>
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="4" style="text-align:center;color:var(--text-hint);padding:32px">No subscribers found.</td></tr>
+                            <tr>
+                                <td colspan="5" style="text-align:center;color:var(--text-hint);padding:32px">No subscribers
+                                    found.</td>
+                            </tr>
                         @endforelse
                     </tbody>
                 </table>

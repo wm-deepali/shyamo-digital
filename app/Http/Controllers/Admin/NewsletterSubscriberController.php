@@ -12,7 +12,8 @@ class NewsletterSubscriberController extends Controller
     {
         $subscribers = NewsletterSubscriber::query()
             ->when($request->filled('q'), function ($q) use ($request) {
-                $q->where('email', 'like', '%' . addcslashes(trim($request->q), '%_\\') . '%');
+                $term = '%' . addcslashes(trim($request->q), '%_\\') . '%';
+                $q->where(fn($w) => $w->where('email', 'like', $term)->orWhere('whatsapp_number', 'like', $term));
             })
             ->when(in_array($request->status, ['0', '1'], true), fn($q) => $q->where('status', (int) $request->status))
             ->latest('id')
@@ -43,13 +44,19 @@ class NewsletterSubscriberController extends Controller
     /** CSV of active subscribers */
     public function export()
     {
-        $rows = NewsletterSubscriber::active()->orderBy('id')->get(['email', 'created_at']);
+        $rows = NewsletterSubscriber::active()->orderBy('id')
+            ->get(['email', 'whatsapp_number', 'whatsapp_opt_in', 'created_at']);
 
         return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['Email', 'Subscribed On']);
+            fputcsv($out, ['Email', 'WhatsApp Number', 'WhatsApp Opt-in', 'Subscribed On']);
             foreach ($rows as $r) {
-                fputcsv($out, [$r->email, $r->created_at->format('Y-m-d H:i')]);
+                fputcsv($out, [
+                    $r->email,
+                    $r->whatsapp_number ? "\t" . $r->whatsapp_number : '', // Excel scientific format na banaye
+                    $r->whatsapp_opt_in ? 'Yes' : 'No',
+                    $r->created_at->format('Y-m-d H:i'),
+                ]);
             }
             fclose($out);
         }, 'newsletter-subscribers-' . now()->format('Ymd') . '.csv', ['Content-Type' => 'text/csv']);

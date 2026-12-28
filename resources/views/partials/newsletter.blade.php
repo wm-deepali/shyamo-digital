@@ -25,6 +25,15 @@
             </div>
             <button type="submit" class="btn btn-black">Subscribe Now</button>
           </div>
+          <div class="form-group">
+            <input type="tel" id="nlPhone" name="whatsapp_number" placeholder=" " maxlength="10" pattern="[6-9][0-9]{9}"
+              inputmode="numeric" title="10 digit mobile number" />
+            <label for="nlPhone">WhatsApp number (optional)</label>
+          </div>
+          <label class="nl-consent" for="nlWaConsent">
+            <input type="checkbox" id="nlWaConsent" name="whatsapp_opt_in" value="1" />
+            <span>Send me offers and updates on WhatsApp.</span>
+          </label>
           <label class="nl-consent" for="nlConsent">
             <input type="checkbox" id="nlConsent" name="consent" required />
             <span>I agree to receive emails about offers and new products. You can unsubscribe anytime. Read our

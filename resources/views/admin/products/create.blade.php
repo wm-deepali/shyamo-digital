@@ -11,8 +11,7 @@
     $addons = old('addons', $product->addons->toArray());
     $tabs = [
         'description' => ['Description', 'Product details. Hidden if left empty.'],
-        'size_fit' => ["What's in the Box", 'One item per line. Hidden if left empty.'],
-        'care_instructions' => ['Warranty', 'Warranty terms. Hidden if left empty.'],
+        'size_fit' => ['Charging Wire & Warranty', 'Charging wire and warranty details, one point per line. Hidden if left empty.'],
         'shipping_delivery' => ['Shipping', 'One point per line. Hidden if left empty.'],
         'returns_exchange' => ['Returns', 'One point per line. Hidden if left empty.'],
         'compatibility_guide' => ['Compatibility Guide', 'Shown in a popup on the product page. Hidden if left empty.'],
@@ -207,7 +206,7 @@
                                 </div>
                                 <div class="grid-3">
                                     <div>
-                                        <label class="field-label">MRP</label>
+                                        <label class="field-label">Retailer Price</label>
                                         <input type="number" step="0.01" min="0" name="mrp" id="mrp" class="field-input" value="{{ old('mrp', $product->mrp) }}">
                                     </div>
                                     <div class="single-only">
@@ -506,6 +505,29 @@ function toggleModels() {
 }
 $('.dev-brand').on('change', toggleModels);
 
+/* Select All Brands */
+if ($('.dev-brand').length) {
+    $('.dev-brand').first().closest('.dev-group').before(
+        '<label class="check-toggle"><input type="checkbox" id="select-all-brands"> <strong>Select All Brands</strong></label>'
+    );
+
+    const syncSelectAll = () => {
+        const total = $('.dev-brand').length;
+        const checked = $('.dev-brand:checked').length;
+        $('#select-all-brands')
+            .prop('checked', checked === total)
+            .prop('indeterminate', checked > 0 && checked < total);
+    };
+
+    $('#select-all-brands').on('change', function () {
+        $('.dev-brand').prop('checked', this.checked);
+        toggleModels();
+    });
+
+    $('.dev-brand').on('change', syncSelectAll);
+    syncSelectAll(); // old() values ke liye
+}
+
 /* Addons */
 $('#add-addon-row').on('click', function () {
     const n = addonNext++;
@@ -654,7 +676,7 @@ function variantRow(type, index, combo) {
 
 function renderVariants() {
     const heads = {
-        price: '<th>MRP</th><th>Discount Type</th><th>Discount</th><th>Final Price</th>',
+        price: '<th>Retailer Price</th><th>Discount Type</th><th>Discount</th><th>Final Price</th>',
         image: '<th>Image</th>', stock: '<th>Stock</th>', sku: '<th>SKU</th>'
     };
     const titles = { price: 'Price Variants', image: 'Image Variants', stock: 'Stock Variants', sku: 'SKU Variants' };

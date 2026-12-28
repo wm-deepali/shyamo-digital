@@ -3,6 +3,22 @@
 
 @push('styles')
   <link rel="stylesheet" href="{{ asset('assets/sass/dashboard/dashboard.css') }}">
+  <style>
+  .model.return-pop {
+    top: 50%; left: 50%; right: auto; bottom: auto;
+    width: calc(100% - 30px); max-width: 520px;
+    height: auto; max-height: 90vh; overflow-y: auto;
+    border-radius: 20px;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transform: translate(-50%, -46%);
+    transition: opacity .4s ease, transform .4s ease, visibility .4s ease;
+  }
+  .model.return-pop.is-open {
+    opacity: 1; visibility: visible; pointer-events: auto;
+    transform: translate(-50%, -50%);
+  }
+  .return-pop .model-body { padding: 28px 24px; }
+</style>
 @endpush
 
 @section('content')

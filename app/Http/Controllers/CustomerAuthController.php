@@ -15,11 +15,17 @@ class CustomerAuthController extends Controller
 {
     public function registerForm(Request $request)
     {
+        if (auth('customer')->check()) {
+            return redirect()->route('user.dashboard.index');
+        }
         return $this->openAuthModal($request, 'register');
     }
 
     public function loginForm(Request $request)
     {
+        if (auth('customer')->check()) {
+            return redirect()->route('user.dashboard.index');
+        }
         return $this->openAuthModal($request, 'login');
     }
 
