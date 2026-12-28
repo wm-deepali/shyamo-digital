@@ -11,9 +11,12 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use App\Services\InvoiceService;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Traits\FinalizesOrderPayment;
 
 class OrderController extends Controller
 {
+    use FinalizesOrderPayment;
+
     public function index(Request $request)
     {
         // ── Customer filter (used when viewing orders from a customer's wishlist/profile) ──
@@ -437,6 +440,38 @@ class OrderController extends Controller
 
             /*
             |--------------------------------------------------------------------------
+            | SMS Notifications
+            |--------------------------------------------------------------------------
+            | Sent before the emails so an SMTP error does not block the SMS.
+            */
+
+            if ($request->status === 'shipped') {
+                $this->dispatchOrderSms('order-shipped', $order, [
+                    '{courier_name}' => $order->courier?->name ?? 'Courier Service',
+                    '{awb_number}' => $order->tracking_number ?? 'N/A',
+                    '{tracking_url}' => $order->courier?->website_url
+                        ?? url('/track-order/' . $order->order_number),
+                    '{expected_delivery}' => now()->addDays(3)->format('d M Y'),
+                ]);
+            }
+
+            if ($request->status === 'delivered') {
+                $this->dispatchOrderSms('order-delivered', $order, [
+                    '{review_url}' => route('home'),
+                    '{store_name}' => config('app.name'),
+                ]);
+            }
+
+            if ($request->status === 'cancelled') {
+                $this->dispatchOrderSms('order-cancelled', $order, [
+                    '{cancel_reason}' => $request->note ?: 'Cancelled by store',
+                    '{refund_amount}' => '₹' . number_format($order->grand_total - $order->shipping_charge, 2),
+                    '{refund_days}' => '5-7',
+                ]);
+            }
+
+            /*
+            |--------------------------------------------------------------------------
             | Email Notifications
             |--------------------------------------------------------------------------
             */
@@ -445,13 +480,6 @@ class OrderController extends Controller
 
             if ($smtpSetting) {
 
-                /*
-                |--------------------------------------------------------------------------
-                | Email Notifications
-                |--------------------------------------------------------------------------
-                */
-
-                // Build these once — shipped/delivered/cancelled all need them
                 // Build these once — shipped/delivered/cancelled all need them
                 $orderItems = '';
 
@@ -499,7 +527,6 @@ class OrderController extends Controller
 
                         // Addons — list each one and fold into the line total
                         $addonUnit = (float) $item->addons->sum('price');
-                        $addonsTotal = $addonUnit * $item->quantity;
                         $lineTotal = (float) $item->total ?: (((float) $item->price + $addonUnit) * $item->quantity);
 
                         $addonsHtml = '';
@@ -697,6 +724,11 @@ class OrderController extends Controller
                 'triggered_by' => 'Admin (' . auth()->user()->name . ')',
             ]);
         });
+
+        $this->dispatchOrderSms('payment-received', $order, [
+            '{payment_method}' => 'COD',
+            '{transaction_id}' => $request->reference_number ?: 'N/A',
+        ]);
 
         return back()->with('success', 'Payment updated successfully.');
     }

@@ -48,7 +48,7 @@ use App\Http\Controllers\Admin\{
     CustomizationController,
     ProductReportController,
     CouponEnquiryController,
-    EmailTemplateController,
+    MessageTemplateController,
     ProfileSettingController,
     AttributeValueController,
     CustomerReportController,
@@ -128,9 +128,10 @@ Route::middleware(['maintenance.mode', NoStore::class])->group(function () {
     Route::get('/user/google', [CustomerAuthController::class, 'redirectToGoogle'])->name('user.google.login');
     Route::get('/user/google/callback', [CustomerAuthController::class, 'handleGoogleCallback']);
     Route::get('/user/register', [CustomerAuthController::class, 'registerForm'])->name('user.register');
-    Route::post('/user/register', [CustomerAuthController::class, 'register'])->name('user.register.store');
     Route::get('/user/login', [CustomerAuthController::class, 'loginForm'])->name('user.login');
     Route::post('/user/login', [CustomerAuthController::class, 'login'])->name('user.login.store');
+    Route::post('/auth/otp/send', [CustomerAuthController::class, 'sendOtp'])->middleware('throttle:5,1')->name('auth.otp.send');
+    Route::post('/auth/otp/verify', [CustomerAuthController::class, 'verifyOtp'])->middleware('throttle:10,1')->name('auth.otp.verify');
 
     // Yeh sab login ke baad hi
     Route::middleware('customer')->group(function () {
@@ -362,6 +363,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('/settings/courier/{courier}', [AdminSettingController::class, 'courierDelete'])->name('couriers.delete');
         Route::post('admin-setting/google-setting', [AdminSettingController::class, 'googleSettingStore'])->name('admin-setting.google-setting');
         Route::post('/admin-setting/shipping', [AdminSettingController::class, 'shippingSettingStore'])->name('admin-setting.shipping.store');
+        Route::post('/sms-settings/store', [AdminSettingController::class, 'smsSettingStore'])->name('sms-settings.store');
+        Route::post('/sms-settings/test', [AdminSettingController::class, 'smsSettingTest'])->name('sms-settings.test');
+
 
         Route::prefix('settings/tax-classes')->name('settings.tax-classes.')->group(function () {
             Route::get('/', [TaxClassController::class, 'index'])->name('index');
@@ -371,9 +375,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('/security/system-logs', [SystemLogController::class, 'index'])->name('security.system-logs');
 
-        Route::get('/settings/email-templates', [EmailTemplateController::class, 'index'])->name('settings.email-templates.index');
-        Route::post('settings/email-templates/test', [EmailTemplateController::class, 'sendTest'])->name('settings.email-templates.test');
-        Route::post('settings/email-templates/{eventKey}', [EmailTemplateController::class, 'save'])->name('settings.email-templates.save');
+        // Message templates (Email + SMS)
+        Route::controller(MessageTemplateController::class)->group(function () {
+            Route::get('settings/email-templates', 'index')->name('settings.email-templates.index');
+            Route::post('settings/email-templates/test', 'sendEmailTest')->name('settings.email-templates.test');
+            Route::post('settings/email-templates/{eventKey}', 'saveEmail')->name('settings.email-templates.save');
+            Route::post('settings/templates/test', 'sendSmsTest')->name('settings.templates.test');
+            Route::post('settings/templates/{eventKey}', 'saveSms')->name('settings.templates.save');
+        });
 
         Route::prefix('notifications')->name('notifications.')->group(function () {
             Route::get('/', [NotificationController::class, 'index'])->name('index');

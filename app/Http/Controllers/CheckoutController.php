@@ -15,6 +15,7 @@ use App\Models\CustomerAddress;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
 use App\Services\StockAlertService;
+use App\Services\Sms\SmsDispatcher;
 use Illuminate\Support\Facades\Log;
 use App\Services\Tracking\CartTracker;
 use App\Traits\FinalizesOrderPayment;
@@ -500,7 +501,13 @@ class CheckoutController extends Controller
                     $request->cookie('_fbc'),
                 );
 
-                $this->sendOrderEmails($order);
+                $this->sendOrderSms($order);
+
+                try {
+                    $this->sendOrderEmails($order);
+                } catch (\Throwable $e) {
+                    Log::warning("Order emails failed for order {$order->id}: " . $e->getMessage());
+                }
 
                 return response()->json([
                     'success' => true,
@@ -632,6 +639,10 @@ class CheckoutController extends Controller
                 'order_id' => $request->order_id,
             ]);
 
+            if ($order->payment_status !== 'paid') {
+                $this->sendPaymentFailedSms($order);
+            }
+
             return response()->json([
                 'success' => false,
                 'message' => 'Payment verification failed.'
@@ -684,4 +695,5 @@ class CheckoutController extends Controller
 
         return response()->json(['success' => true]);
     }
+
 }

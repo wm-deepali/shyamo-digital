@@ -187,7 +187,8 @@
               </ul>
               <p class="mini-text">
                 <strong>Order Summary</strong>
-                <small>{{ $items->count() }} {{ Str::plural('item', $items->count()) }} · {{ $summary['count'] }} units</small>
+                <small>{{ $items->count() }} {{ Str::plural('item', $items->count()) }} · {{ $summary['count'] }}
+                  units</small>
               </p>
               <a href="{{ route('cart') }}" class="mini-edit">Edit bag</a>
             </div>
@@ -373,51 +374,63 @@
           }).open();
         }).fail(error);
       }
+      var payClicked = false;
+
+      function openLogin() {
+        payClicked = true;
+        $(".login-pop, .overlay").addClass("is-open");
+        $("body").addClass("overflow-hidden");
+      }
+
+      // Google par jaane se pehle ka saved order (10 min tak valid)
+      function takePending() {
+        var p = JSON.parse(sessionStorage.getItem("pendingPay") || "null");
+        sessionStorage.removeItem("pendingPay");
+        return p && Date.now() - p.saved_at < 600000 ? p : null;
+      }
+
+      function restore(p) {
+        $(p.payment_method === "cod" ? "#pmCod" : "#pmOnline").prop("checked", true);
+        $("#billSame").prop("checked", p.billing_same == 1).trigger("change");
+        $("#payForm input[type=text]").each(function () { $(this).val(p[this.name] || ""); });
+      }
 
       $(".js-pay").on("click", function (e) {
         e.preventDefault();
         if (loggedIn) return placeOrder();
-        $(".am-login").trigger("click"); // opens the existing login popup
+        openLogin();
       });
 
       $("#payForm").on("submit", function (e) { e.preventDefault(); });
 
-      function afterAuth(res) {
+      // auth-modal login / register ke baad isse call karta hai
+      window.authSuccess = function (res) {
         loggedIn = true;
         token = res.csrf_token; // session changed on login
         $('meta[name="csrf-token"]').attr("content", token);
         $(".login-pop .close").trigger("click");
+
+        var p = takePending();
+        if (p) restore(p);
+        else if (!payClicked) return location.reload(); // sirf login, order nahi
         placeOrder();
-      }
+      };
 
-      $(".login-pop .tabs[data-tab='pop-login'] form").off("submit").on("submit", function (e) {
-        e.preventDefault();
-        post("{{ route('checkout.ajax-login') }}", formData($(this))).done(afterAuth).fail(error);
-      });
+      // Google leaves the page, so remember the order
+      window.beforeGoogle = function () {
+        if (!payClicked) return;
+        var data = orderData();
+        data.saved_at = Date.now();
+        sessionStorage.setItem("pendingPay", JSON.stringify(data));
+      };
 
-      $(".login-pop .tabs[data-tab='pop-register'] form").off("submit").on("submit", function (e) {
-        e.preventDefault();
-        var data = formData($(this));
-        data.name = data.full_name;
-        post("{{ route('checkout.ajax-register') }}", data).done(afterAuth).fail(error);
-      });
+      // existing Google user wapas aaya
+      var pending = loggedIn ? takePending() : null;
 
-      // Google leaves the page, so remember the click and resume on return
-      $(".login-pop .pop-google").off("click").on("click", function () {
-        sessionStorage.setItem("pendingPay", JSON.stringify(orderData()));
-        location.href = "{{ route('user.google.login', ['redirect' => route('payment')]) }}";
-      });
-
-      var pending = JSON.parse(sessionStorage.getItem("pendingPay") || "null");
-
-      if (pending && loggedIn) {
-        sessionStorage.removeItem("pendingPay");
-        $(pending.payment_method === "cod" ? "#pmCod" : "#pmOnline").prop("checked", true);
-        $("#billSame").prop("checked", pending.billing_same == 1).trigger("change");
-        $("#payForm input[type=text]").each(function () { $(this).val(pending[this.name] || ""); });
+      if (pending) {
+        restore(pending);
         // send the total seen before leaving, so a changed amount is not charged silently
-        var seen = pending.expected_total;
-        if (Math.abs(seen - @json($summary['total'])) > 0.01) {
+        if (Math.abs(pending.expected_total - @json($summary['total'])) > 0.01) {
           showToast("Total updated", "Please check the new total and pay again.", "error");
         } else {
           placeOrder();

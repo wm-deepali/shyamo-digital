@@ -548,7 +548,7 @@
 
                                 <th>Min Order</th>
 
-<th>Min Qty</th>
+                                <th>Min Qty</th>
 
                                 <th>Usage</th>
 
@@ -599,9 +599,11 @@
                                     <td>
                                         ₹{{ number_format($coupon->minimum_order_amount ?? 0, 2) }}
                                     </td>
-<td>
-    {{ $coupon->minimum_order_quantity ?? '—' }}
-</td>
+
+                                    <td>
+                                        {{ $coupon->minimum_order_quantity ?? '—' }}
+                                    </td>
+
                                     <td>
                                         {{ $coupon->used_count }}
                                         /
@@ -785,8 +787,8 @@
         div.style.display = this.value === 'subcategory' ? '' : 'none';
     });
 
-   var _shareCouponData = {};
-   
+    var _shareCouponData = {};
+
     function openShareModal(id, code, discount, expiry) {
         _shareCouponData = { id, code, discount, expiry };
         document.getElementById('share-coupon-info').textContent =

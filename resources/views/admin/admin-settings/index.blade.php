@@ -820,6 +820,9 @@
                         onclick="switchTab('smtp', this)">
                         <i class="fa-solid fa-envelope"></i> SMTP / Email
                     </button>
+                    <button class="tab-btn {{ $activeTab == 'sms' ? 'active' : '' }}" onclick="switchTab('sms', this)">
+                        <i class="fa-solid fa-truck"></i> SMS
+                    </button>
                     <button class="tab-btn {{ $activeTab == 'payment' ? 'active' : '' }}"
                         onclick="switchTab('payment', this)">
                         <i class="fa-solid fa-credit-card"></i> Payment Gateway
@@ -846,6 +849,9 @@
                 </div>
                 <div class="tab-panel {{ $activeTab == 'smtp' ? 'active' : '' }}" id="tab-smtp">
                     @include('admin.admin-settings.smtp')
+                </div>
+                <div class="tab-panel {{ $activeTab == 'sms' ? 'active' : '' }}" id="tab-sms">
+                    @include('admin.admin-settings.sms')
                 </div>
                 <div class="tab-panel {{ $activeTab == 'payment' ? 'active' : '' }}" id="tab-payment">
                     @include('admin.admin-settings.payment')

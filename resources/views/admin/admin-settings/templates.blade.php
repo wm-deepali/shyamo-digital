@@ -1056,6 +1056,9 @@
                 <button class="sp-channel-tab email active" onclick="switchChannel('email',this)">
                     <i class="fa fa-envelope"></i> Email Templates
                 </button>
+                <button class="sp-channel-tab sms" onclick="switchChannel('sms',this)">
+                    <i class="fa fa-comment-dots"></i> SMS Templates
+                </button>
             </div>
 
 
@@ -1368,6 +1371,230 @@
                 </div>{{-- /sp-tpl-layout --}}
             </div>{{-- /panel-email --}}
 
+<div class="sp-channel-panel" id="panel-sms">
+    <div class="sp-tpl-layout">
+
+        <div class="sp-sidenav">
+            <div class="sp-sidenav-header">
+                <div class="sp-sidenav-label">SMS Template Events</div>
+            </div>
+            @foreach (\App\Models\SmsTemplate::$eventKeys as $evKey)
+                @php
+                    $tpl = $templates[$evKey] ?? null;
+                    $m = $meta[$evKey];
+                    $badge = $tpl ? $tpl->navBadge() : ['class' => 'off-badge', 'label' => 'Off'];
+                @endphp
+                <div class="sp-sidenav-item {{ $loop->first ? 'active' : '' }}"
+                    onclick="switchSmsTemplate('{{ $evKey }}', this)" data-event="{{ $evKey }}">
+                    <i class="{{ $m['icon'] }}"></i>
+                    {{ $m['label'] }}
+                    <span class="sp-sidenav-badge {{ $badge['class'] }}" id="nav-badge-{{ $evKey }}">{{ $badge['label'] }}</span>
+                </div>
+            @endforeach
+        </div>
+
+        <div id="sms-panels-container">
+            @foreach (\App\Models\SmsTemplate::$eventKeys as $evKey)
+                @php
+                    $tpl = $templates[$evKey] ?? null;
+                    $m = $meta[$evKey];
+                    $isEnabled = $tpl?->enabled ?? false;
+                    $dltId = $tpl?->dlt_template_id ?? '';
+                    $tplType = $tpl?->template_type ?? $m['default_type'];
+                    $body = $tpl?->body ?? $m['default_body'];
+                    $extra = $tpl?->extra_settings ?? [];
+                @endphp
+
+                <div class="sp-panel sms-event-panel" id="sms-panel-{{ $evKey }}"
+                    style="{{ $loop->first ? '' : 'display:none' }}">
+
+                    <div class="sp-panel-header">
+                        <div>
+                            <p class="sp-panel-title">
+                                <i class="{{ $m['icon'] }}" style="margin-right:7px;color:var(--navy)"></i>
+                                {{ $m['label'] }} Template
+                            </p>
+                            <p class="sp-panel-desc">{{ $m['desc'] }}</p>
+                        </div>
+                        @if($tpl)
+                            {!! $tpl->statusBadgeHtml() !!}
+                        @else
+                            <span class="sp-sidenav-badge off-badge">Off</span>
+                        @endif
+                    </div>
+
+                    <div class="sp-panel-body">
+
+                        <div class="sp-provider-bar">
+                            <div class="sp-provider-bar-group">
+                                <div>
+                                    <div class="sp-provider-bar-item-label">Active Provider</div>
+                                    <div class="sp-provider-bar-item-val">
+                                        {{ $smsSettings?->provider ? strtoupper($smsSettings->provider) : '— Not configured —' }}
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="sp-provider-bar-item-label">Sender ID</div>
+                                    <div class="sp-provider-bar-item-val">{{ $smsSettings?->sender_id ?? '— Not set —' }}</div>
+                                </div>
+                            </div>
+                            <div class="sp-provider-bar-note">
+                                <i class="fa fa-lock"></i>
+                                Managed in <a href="{{ route('admin.admin-setting.index', ['tab' => 'sms']) }}"
+                                    style="color:var(--navy);font-weight:600">SMS Settings</a>
+                            </div>
+                        </div>
+
+                        <div class="sp-status-bar {{ $isEnabled ? '' : 'inactive' }}" id="status-bar-{{ $evKey }}">
+                            <div>
+                                <div class="sp-status-bar-text" id="status-text-{{ $evKey }}">
+                                    {{ $isEnabled ? 'Template is active' : 'Template is disabled' }}
+                                </div>
+                                <div class="sp-status-bar-sub" id="status-sub-{{ $evKey }}">
+                                    {{ $isEnabled ? 'SMS will be sent on every trigger for this event' : 'Enable to activate this SMS event' }}
+                                </div>
+                            </div>
+                            <label class="sp-switch">
+                                <input type="checkbox" id="enabled-{{ $evKey }}" {{ $isEnabled ? 'checked' : '' }}
+                                    onchange="toggleSmsStatus('{{ $evKey }}', this)">
+                                <span class="sp-switch-track"></span>
+                            </label>
+                        </div>
+
+                        @if(in_array($evKey, ['coupon', 'abandoned-cart', 'promotional']))
+                            <div class="sp-callout warn">
+                                <i class="fa fa-exclamation-triangle"></i>
+                                <span>Promotional SMSes require DND scrubbing and are governed by TRAI regulations.
+                                    Ensure proper consent before enabling.</span>
+                            </div>
+                        @endif
+
+                        <div class="sp-grid-2" style="margin-bottom:20px">
+                            <div class="sp-field" style="margin:0">
+                                <label class="sp-label">DLT Template ID <span class="sp-req">*</span></label>
+                                <input type="text" class="sp-input" id="dlt-id-{{ $evKey }}" value="{{ $dltId }}"
+                                    placeholder="DLT Template ID">
+                                <div class="sp-help">Mandatory for India — register on TRAI DLT portal</div>
+                            </div>
+                            <div class="sp-field" style="margin:0">
+                                <label class="sp-label">Template Type</label>
+                                <select class="sp-select" id="tpl-type-{{ $evKey }}">
+                                    <option value="transactional" {{ $tplType === 'transactional' ? 'selected' : '' }}>Transactional</option>
+                                </select>
+                                <div class="sp-help">Use Transactional for OTP and order alerts</div>
+                            </div>
+                        </div>
+
+                        <hr class="sp-divider">
+
+                        <div class="sp-field">
+                            <label class="sp-label">
+                                Template Body <span class="sp-req">*</span>
+                                <span class="sp-label-badge sms-badge">SMS</span>
+                            </label>
+                            <div class="sp-callout info">
+                                <i class="fa fa-info-circle"></i>
+                                <span>Click a variable to insert it at the cursor. The text must match your DLT-registered template.</span>
+                            </div>
+                            <div class="sp-editor-wrap">
+                                <div class="sp-editor-toolbar">
+                                    @foreach($m['vars'] as $varKey => $varLabel)
+                                        <span class="sp-var-chip" title="{{ $varLabel }}"
+                                            onclick="insertSmsVar('{{ $evKey }}', '{{ $varKey }}')">{{ $varKey }}</span>
+                                    @endforeach
+                                </div>
+                                <textarea class="sp-editor-area" id="body-{{ $evKey }}"
+                                    oninput="updateSmsPreview('{{ $evKey }}')">{{ $body }}</textarea>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;margin-top:5px">
+                                <div class="sp-help" id="char-count-{{ $evKey }}">0 chars</div>
+                                <div class="sp-help" id="char-status-{{ $evKey }}"></div>
+                            </div>
+                        </div>
+
+                        <div class="sp-field">
+                            <label class="sp-label">Live Preview</label>
+                            <div class="sp-preview-wrap">
+                                <div class="sp-preview-body">
+                                    <div class="sp-sms-sender">{{ $smsSettings?->sender_id ?? 'SENDER' }}</div>
+                                    <div class="sp-sms-bubble" id="preview-bubble-{{ $evKey }}"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        @if($m['extras'] === 'otp')
+                            <hr class="sp-divider">
+                            <div class="sp-grid-3">
+                                <div class="sp-field" style="margin:0">
+                                    <label class="sp-label">OTP Length</label>
+                                    <select class="sp-select" id="otp-length-{{ $evKey }}">
+                                        @foreach([4, 6, 8] as $len)
+                                            <option value="{{ $len }}" {{ ($extra['otp_length'] ?? 6) == $len ? 'selected' : '' }}>{{ $len }} digits</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="sp-field" style="margin:0">
+                                    <label class="sp-label">OTP Expiry (min)</label>
+                                    <input type="number" class="sp-input" id="otp-expiry-{{ $evKey }}"
+                                        value="{{ $extra['otp_expiry'] ?? 10 }}" min="1" max="60">
+                                </div>
+                                <div class="sp-field" style="margin:0">
+                                    <label class="sp-label">Max Retry Attempts</label>
+                                    <input type="number" class="sp-input" id="otp-retries-{{ $evKey }}"
+                                        value="{{ $extra['max_retries'] ?? 3 }}" min="1" max="10">
+                                </div>
+                            </div>
+                        @endif
+
+                        @if($m['extras'] === 'abandoned-cart')
+                            <hr class="sp-divider">
+                            <div class="sp-field">
+                                <label class="sp-label">Delay After Abandonment</label>
+                                <select class="sp-select" id="cart-delay-{{ $evKey }}" style="width:200px">
+                                    @foreach(['30min' => '30 minutes', '1h' => '1 hour', '2h' => '2 hours', '6h' => '6 hours', '24h' => '24 hours'] as $val => $label)
+                                        <option value="{{ $val }}" {{ ($extra['delay'] ?? '1h') === $val ? 'selected' : '' }}>{{ $label }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        @endif
+
+                        <hr class="sp-divider">
+                        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+                            <div class="sp-help" id="save-note-{{ $evKey }}">Unsaved changes</div>
+                            <div style="display:flex;gap:8px">
+                                <button type="button" class="sp-btn sp-btn-secondary sp-btn-sm"
+                                    onclick="openSmsTestModal('{{ $evKey }}')"><i class="fa fa-paper-plane"></i> Send Test</button>
+                                <button type="button" class="sp-btn sp-btn-primary sp-btn-sm"
+                                    onclick="saveSmsTemplateFor('{{ $evKey }}')"><i class="fa fa-save"></i> Save Template</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </div>
+</div>
+
+<div class="sp-modal-overlay" id="testModal">
+    <div class="sp-modal">
+        <div class="sp-modal-header">
+            <h5 class="sp-modal-title">Send Test SMS</h5>
+            <button class="sp-modal-close" onclick="closeModal()"><i class="fa fa-times"></i></button>
+        </div>
+        <div class="sp-modal-body">
+            <div class="sp-callout info"><i class="fa fa-info-circle"></i><span>Test messages use sample values.</span></div>
+            <input type="hidden" id="testEventKey">
+            <div class="sp-field">
+                <label class="sp-label">Mobile Number <span class="sp-req">*</span></label>
+                <input type="text" class="sp-input" id="testMobile" placeholder="+91 98765 43210">
+            </div>
+        </div>
+        <div class="sp-modal-footer">
+            <button class="sp-btn sp-btn-secondary" onclick="closeModal()">Cancel</button>
+            <button class="sp-btn sp-btn-primary" onclick="sendSmsTest()"><i class="fa fa-paper-plane"></i> Send Test</button>
+        </div>
+    </div>
+</div>
 
             {{-- ══ Email Test Modal ══ --}}
             <div class="sp-modal-overlay" id="emailTestModal">
@@ -1751,4 +1978,151 @@
             updateEmailPreviewHeader('{{ $evKey }}');
         @endforeach
 });
+</script>
+{{-- resources/views/admin/partials/sms-templates-script.blade.php --}}
+<script>
+    const SMS_SAMPLE = {
+        '{otp}': '847291', '{otp_expiry}': '10',
+        '{customer_name}': 'Rahul', '{store_name}': 'Shyamo Digital',
+        '{brand_name}': 'Shyamo Digital', '{website_url}': window.location.host,
+        '{order_id}': 'ORD-1089', '{order_amount}': '₹3,450',
+        '{order_date}': '24 Jun 2026', '{payment_method}': 'UPI',
+        '{expected_delivery}': '28 Jun 2026', '{tracking_url}': window.location.host + '/track/1089',
+        '{courier_name}': 'Delhivery', '{awb_number}': 'DEL123456789',
+        '{review_url}': window.location.host + '/review/1089', '{cancel_reason}': 'Out of stock',
+        '{refund_amount}': '₹3,450', '{refund_days}': '5',
+        '{refund_method}': 'UPI', '{payment_amount}': '₹3,450',
+        '{transaction_id}': 'TXN8472910', '{retry_url}': window.location.host + '/retry/1089',
+        '{support_number}': '+91 0000000000', '{return_id}': 'RTN-001',
+        '{pickup_date}': '26 Jun 2026', '{coupon_code}': 'SAVE20',
+        '{discount_value}': '₹200', '{expiry_date}': '30 Jun 2026',
+        '{store_url}': window.location.host, '{shop_url}': window.location.host,
+        '{item_count}': '3', '{cart_url}': window.location.host + '/cart', '{discount}': '10',
+    };
+
+    let activeSmsEvent = @json(\App\Models\SmsTemplate::$eventKeys[0]);
+    const el = id => document.getElementById(id);
+
+    function switchSmsTemplate(evKey, navItem) {
+        document.querySelectorAll('#panel-sms .sp-sidenav-item').forEach(i => i.classList.remove('active'));
+        navItem.classList.add('active');
+        el('sms-panel-' + activeSmsEvent).style.display = 'none';
+        activeSmsEvent = evKey;
+        el('sms-panel-' + evKey).style.display = 'block';
+    }
+
+    function insertSmsVar(evKey, variable) {
+        const ta = el('body-' + evKey);
+        ta.setRangeText(variable, ta.selectionStart, ta.selectionEnd, 'end');
+        ta.focus();
+        updateSmsPreview(evKey);
+    }
+
+    function updateSmsPreview(evKey) {
+        const body = el('body-' + evKey).value;
+        let preview = body;
+        Object.keys(SMS_SAMPLE).forEach(k => preview = preview.split(k).join(SMS_SAMPLE[k]));
+        el('preview-bubble-' + evKey).textContent = preview || 'Template body is empty';
+
+        const len = body.length;
+        const parts = len === 0 ? 0 : (len <= 160 ? 1 : Math.ceil(len / 153));
+        el('char-count-' + evKey).textContent = `${len} chars · ${parts} SMS part${parts !== 1 ? 's' : ''}`;
+        el('char-status-' + evKey).textContent = len > 480 ? 'Too long — consider splitting'
+            : len > 160 ? 'Multi-part SMS' : len > 0 ? '✓ Within 1 SMS' : '';
+    }
+
+    function toggleSmsStatus(evKey, cb) {
+        el('status-bar-' + evKey).classList.toggle('inactive', !cb.checked);
+        el('status-text-' + evKey).textContent = cb.checked ? 'Template is active' : 'Template is disabled';
+        el('status-sub-' + evKey).textContent = cb.checked
+            ? 'SMS will be sent on every trigger for this event' : 'Enable to activate this SMS event';
+    }
+
+    function saveSmsTemplateFor(evKey) {
+        const payload = {
+            enabled: el('enabled-' + evKey).checked ? 1 : 0,
+            dlt_template_id: el('dlt-id-' + evKey).value,
+            template_type: el('tpl-type-' + evKey).value,
+            body: el('body-' + evKey).value,
+        };
+        if (el('otp-length-' + evKey)) {
+            payload.otp_length = el('otp-length-' + evKey).value;
+            payload.otp_expiry = el('otp-expiry-' + evKey).value;
+            payload.max_retries = el('otp-retries-' + evKey).value;
+        }
+        if (el('cart-delay-' + evKey)) payload.cart_delay = el('cart-delay-' + evKey).value;
+
+        const note = el('save-note-' + evKey);
+        note.textContent = 'Saving…';
+
+        fetch(`{{ url('admin/settings/templates') }}/${evKey}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+            body: JSON.stringify(payload),
+        })
+            .then(r => r.json())
+            .then(data => {
+                if (!data.success) {
+                    note.textContent = 'Error saving';
+                    return Swal.fire({ icon: 'error', title: 'Error', text: data.message, confirmButtonColor: '#303d89' });
+                }
+                note.textContent = 'Saved';
+                updateNavBadge(evKey, payload.enabled, payload.body);
+                Swal.fire({ icon: 'success', title: 'Template Saved!', text: data.message, timer: 1800, showConfirmButton: false });
+            })
+            .catch(() => {
+                note.textContent = 'Network error';
+                Swal.fire({ icon: 'error', title: 'Network Error', text: 'Could not reach the server.', confirmButtonColor: '#303d89' });
+            });
+    }
+
+    function updateNavBadge(evKey, enabled, body) {
+        const [cls, label] = enabled ? ['active-badge', 'On'] : body.trim() ? ['draft-badge', 'Draft'] : ['off-badge', 'Off'];
+        el('nav-badge-' + evKey).className = 'sp-sidenav-badge ' + cls;
+        el('nav-badge-' + evKey).textContent = label;
+    }
+
+    /* Page header + bottom bar buttons: act on whichever tab is open */
+    const smsTabOpen = () => el('panel-sms').classList.contains('active');
+
+    function saveSmsTemplate() {
+        smsTabOpen() ? saveSmsTemplateFor(activeSmsEvent) : saveEmailTemplateFor(activeEmailEvent);
+    }
+
+    function openTestModal() {
+        smsTabOpen() ? openSmsTestModal(activeSmsEvent) : openEmailTestModal(activeEmailEvent);
+    }
+
+    function openSmsTestModal(evKey) {
+        el('testEventKey').value = evKey;
+        el('testModal').classList.add('open');
+    }
+
+    function closeModal() {
+        el('testModal').classList.remove('open');
+    }
+
+    el('testModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
+
+    function sendSmsTest() {
+        const mobile = el('testMobile').value.trim();
+        const event_key = el('testEventKey').value;
+        if (!mobile) return Swal.fire({ icon: 'warning', title: 'Mobile required', text: 'Enter a mobile number.', confirmButtonColor: '#303d89' });
+
+        closeModal();
+        Swal.fire({ title: 'Sending…', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+        fetch('{{ route('admin.settings.templates.test') }}', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+            body: JSON.stringify({ event_key, mobile }),
+        })
+            .then(r => r.json())
+            .then(data => Swal.fire({ icon: data.success ? 'success' : 'error', title: data.success ? 'Test SMS Sent!' : 'Failed', text: data.message, confirmButtonColor: '#303d89' }))
+            .catch(() => Swal.fire({ icon: 'error', title: 'Error', text: 'Something went wrong.', confirmButtonColor: '#303d89' }));
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        @json(\App\Models\SmsTemplate::$eventKeys).forEach(updateSmsPreview);
+    });
 </script>

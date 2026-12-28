@@ -56,7 +56,7 @@ class CouponController extends Controller
             'usage_limit' => 'nullable|integer|min:1',
 
             'status' => 'nullable|boolean',
-            
+
             'minimum_order_quantity' => 'nullable|integer|min:1',
         ]);
 
@@ -105,7 +105,7 @@ class CouponController extends Controller
             'usage_limit' => 'nullable|integer|min:1',
 
             'status' => 'nullable|boolean',
-            
+
             'minimum_order_quantity' => 'nullable|integer|min:1',
         ]);
 
@@ -141,25 +141,43 @@ class CouponController extends Controller
         ]);
     }
 
-    public function share(Request $request, \App\Models\Coupon $coupon)
+    public function share(Request $request, Coupon $coupon)
     {
         $request->validate([
             'mobile' => ['required', 'regex:/^[6-9]\d{9}$/'],
         ]);
 
-        $customer = \App\Models\Customer::where('mobile', $request->mobile)
-            ->first();
+        $customer = \App\Models\Customer::where('mobile', $request->mobile)->first();
+
+        $variables = [
+            '{coupon_code}' => $coupon->code,
+            '{discount_value}' => $coupon->discount_type === 'percentage'
+                ? $coupon->discount_value . '%'
+                : '₹' . number_format($coupon->discount_value, 2),
+            '{expiry_date}' => \Carbon\Carbon::parse($coupon->end_date)->format('d M Y'),
+            '{customer_name}' => $customer?->name ?? 'Valued Customer',
+            '{store_url}' => url('/products'),
+            '{shop_url}' => url('/products'),
+            '{brand_name}' => config('app.name'),
+        ];
+
+        try {
+            \App\Services\Sms\SmsDispatcher::send('coupon', $request->mobile, $variables);
+        } catch (\Throwable $e) {
+            \Log::error("Coupon SMS failed for {$coupon->code}: " . $e->getMessage());
+
+            return response()->json([
+                'status' => false,
+                'message' => 'Could not send the coupon SMS.',
+            ]);
+        }
 
         if ($customer?->email) {
-            \App\Services\Email\EmailDispatcher::send('coupon', $customer->email, [
-                '{coupon_code}' => $coupon->code,
-                '{discount_value}' => $coupon->discount_type === 'percentage'
-                    ? $coupon->discount_value . '%'
-                    : '₹' . number_format($coupon->discount_value, 2),
-                '{expiry_date}' => \Carbon\Carbon::parse($coupon->end_date)->format('d M Y'),
-                '{customer_name}' => $customer->name ?? 'Valued Customer',
-                '{store_url}' => url('/'),
-            ], $customer->name);
+            try {
+                \App\Services\Email\EmailDispatcher::send('coupon', $customer->email, $variables, $customer->name);
+            } catch (\Throwable $e) {
+                \Log::error("Coupon email failed for {$coupon->code}: " . $e->getMessage());
+            }
         }
 
         return response()->json([

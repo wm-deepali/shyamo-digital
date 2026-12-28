@@ -194,7 +194,8 @@
                 <li><a href="{{ route('admin.admin-setting.index', ['tab' => 'payment']) }}">Payment Gateway</a></li>
                 <li><a href="{{ route('admin.admin-setting.index', ['tab' => 'shipping']) }}">Shipping Charges</a></li>
                 <li><a href="{{ route('admin.admin-setting.index', ['tab' => 'smtp']) }}">SMTP</a></li>
-                <li><a href="{{ route('admin.settings.email-templates.index') }}">Email Template Settings</a></li>
+                <li><a href="{{ route('admin.admin-setting.index', ['tab' => 'sms']) }}">SMS</a></li>
+                <li><a href="{{ route('admin.settings.email-templates.index') }}">Template Settings</a></li>
                 <li><a href="{{ route('admin.admin-setting.index', ['tab' => 'gst']) }}">GST & Invoice</a></li>
                 <li><a href="{{ route('admin.settings.tax-classes.index') }}">Tax Classes</a></li>
                 <li><a href="{{ route('admin.admin-setting.index', ['tab' => 'couriers']) }}">Courier Management</a>

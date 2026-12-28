@@ -5,7 +5,9 @@ namespace App\Traits;
 use App\Models\Cart;
 use App\Models\Order;
 use App\Models\Setting;
+use App\Services\Sms\SmsDispatcher;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use App\Services\Tracking\CartTracker;
 
@@ -236,6 +238,51 @@ trait FinalizesOrderPayment
     }
 
 
+    // SMS: order-confirmed, plus payment-received for paid orders
+    protected function sendOrderSms(Order $order): void
+    {
+        $this->dispatchOrderSms('order-confirmed', $order, [
+            '{expected_delivery}' => now()->addDays(5)->format('d M Y'),
+        ]);
+
+        if ($order->payment_status === 'paid') {
+            $this->dispatchOrderSms('payment-received', $order, [
+                '{transaction_id}' => $order->transaction_id ?? 'N/A',
+            ]);
+        }
+    }
+
+    // Once per order per hour, so repeated failed callbacks don't spam the customer
+    protected function sendPaymentFailedSms(Order $order): void
+    {
+        if (Cache::add('payment_failed_sms_' . $order->id, true, now()->addHour())) {
+            $this->dispatchOrderSms('payment-failed', $order);
+        }
+    }
+
+    private function dispatchOrderSms(string $event, Order $order, array $extra = []): void
+    {
+        if (empty($order->customer_phone)) {
+            return;
+        }
+
+        $amount = '₹' . number_format($order->grand_total, 2);
+
+        try {
+            SmsDispatcher::send($event, $order->customer_phone, array_merge([
+                '{customer_name}' => $order->customer_name,
+                '{order_id}' => $order->order_number,
+                '{order_amount}' => $amount,
+                '{payment_amount}' => $amount,
+                '{payment_method}' => ucfirst($order->payment_method),
+                '{brand_name}' => config('app.name'),
+            ], $extra));
+        } catch (\Throwable $e) {
+            \Log::error("{$event} SMS failed for order {$order->order_number}: " . $e->getMessage());
+        }
+    }
+
+
     protected function deductOrderStock(Order $order): void
     {
         /** @var \App\Services\StockService $stockService */
@@ -401,6 +448,8 @@ trait FinalizesOrderPayment
         } catch (\Throwable $e) {
             \Log::warning("Meta CAPI dispatch failed for order {$order->id}: " . $e->getMessage());
         }
+
+        $this->sendOrderSms($order);
 
         try {
             $this->sendOrderEmails($order);
