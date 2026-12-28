@@ -29,7 +29,7 @@
               </div>
 
               <div class="btn-grp">
-                <a href="index.html" class="btn btn-black">
+                <a href="{{ route('home') }}" class="btn btn-black">
                   <i class="fa-solid fa-house" aria-hidden="true"></i> Back to
                   Home
                 </a>

@@ -583,4 +583,97 @@ class FrontController extends Controller
         ]);
     }
 
+    public function serviceCentres()
+    {
+        $centres = \App\Models\ServiceCentre::with(['state', 'city'])->where('status', 1)->inRandomOrder()->get();
+
+        $states = $centres->filter->state
+            ->mapWithKeys(fn($c) => [$c->state_id => $c->state->name])
+            ->sort();
+
+        return view('front-pages.service-centres', compact('centres', 'states'));
+    }
+
+    public function page(string $slug)
+    {
+        $page = \App\Models\DynamicPage::active()->where('slug', $slug)->firstOrFail();
+        $setting = \App\Models\Setting::first();
+
+        return view('front-pages.dynamic-page', compact('page', 'setting'));
+    }
+
+    public function faqs()
+    {
+        $faqs = \App\Models\Faq::where('status', 1)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->groupBy('faq_category_id');
+
+        // sirf wahi categories jinme active FAQ hai
+        $categories = \App\Models\FaqCategory::whereIn('id', $faqs->keys())
+            ->orderBy('id')
+            ->get();
+
+        return view('front-pages.faqs', compact('categories', 'faqs'));
+    }
+
+    public function blogs(Request $request)
+    {
+        $categories = \App\Models\Blog::published()
+            ->whereNotNull('category')
+            ->where('category', '!=', '')
+            ->distinct()
+            ->orderBy('category')
+            ->pluck('category');
+
+        $active = $request->query('category');
+        $tag = $request->query('tag');
+
+        $latest = fn() => \App\Models\Blog::published()
+            ->orderByDesc('published_at')
+            ->orderByDesc('id');
+
+        // featured card sirf "All Stories" par
+        $featured = ($active || $tag)
+            ? null
+            : ($latest()->where('is_featured', 1)->first() ?? $latest()->first());
+
+        $blogs = $latest()
+            ->when($active, fn($q) => $q->where('category', $active))
+            ->when($tag, fn($q) => $q->where('tags', 'like', '%' . $tag . '%'))
+            ->when($featured, fn($q) => $q->where('id', '!=', $featured->id))
+            ->paginate(6)
+            ->withQueryString()
+            ->fragment('blog-latest');
+
+        return view('front-pages.blogs', compact('categories', 'active', 'featured', 'blogs'));
+    }
+
+    public function blogDetail(string $slug)
+    {
+        $blog = \App\Models\Blog::published()->where('slug', $slug)->firstOrFail();
+
+        $others = fn() => \App\Models\Blog::published()
+            ->where('id', '!=', $blog->id)
+            ->orderByDesc('published_at')
+            ->orderByDesc('id');
+
+        $recent = $others()->limit(3)->get();
+
+        // pehle same category wale, kam pade to latest
+        $related = $others()->where('category', $blog->category)->limit(5)->get();
+
+        if ($related->count() < 5) {
+            $related = $related->concat(
+                $others()
+                    ->whereNotIn('id', $related->pluck('id'))
+                    ->limit(5 - $related->count())
+                    ->get()
+            );
+        }
+
+        return view('front-pages.blog-detail', compact('blog', 'recent', 'related'));
+    }
+
 }

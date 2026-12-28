@@ -244,8 +244,8 @@
 
             <button type="button" class="btn btn-black place-btn js-continue">Continue to Payment <i
                 class="fa-solid fa-arrow-right-long" aria-hidden="true"></i></button>
-            <p class="terms-note">By continuing, you agree to our <a href="javascript:void(0)">Terms</a> and <a
-                href="{{ route('privacy.policy') }}">Privacy Policy</a>.</p>
+            <p class="terms-note">By continuing, you agree to our <a href="{{ route('page.show', 'terms-conditions') }}">Terms</a> and <a
+                href="{{ route('page.show', 'privacy-policy') }}">Privacy Policy</a>.</p>
             <ul class="pay-methods" aria-label="Accepted payment methods">
               <li title="Visa"><i class="fa-brands fa-cc-visa" aria-hidden="true"></i></li>
               <li title="Mastercard"><i class="fa-brands fa-cc-mastercard" aria-hidden="true"></i></li>

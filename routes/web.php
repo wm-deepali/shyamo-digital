@@ -46,6 +46,7 @@ use App\Http\Controllers\Admin\{
     CouponReportController,
     NotificationController,
     CustomizationController,
+    ServiceCentreController,
     ProductReportController,
     CouponEnquiryController,
     MessageTemplateController,
@@ -59,7 +60,7 @@ use App\Http\Controllers\Admin\{
     CustomerWishlistController,
     CancelledInvoiceController,
     CategoryAttributeController,
-    NewsletterSubscriberController
+    NewsletterSubscriberController,
 };
 
 use Illuminate\Support\Facades\Route;
@@ -91,13 +92,14 @@ Route::middleware(['maintenance.mode', NoStore::class])->group(function () {
         Route::get('search/suggestions', 'suggestions')->name('search.suggestions');
         Route::get('/quick-view/{id}', 'quickView')->whereNumber('id')->name('quick.view');
         Route::post('/recently-viewed/clear', 'clearRecentlyViewed')->name('recently.clear');
+        Route::get('/service-centres', 'serviceCentres')->name('service-centres');
+        Route::get('/page/{slug}', 'page')->name('page.show');
+        Route::get('/faqs', 'faqs')->name('faqs');
+        Route::get('/blogs', 'blogs')->name('blogs');
+        Route::get('/blog/{slug}', 'blogDetail')->name('blog.detail');
 
         Route::view('/about', 'front-pages.about')->name('about');
-        Route::view('/blogs', 'front-pages.blogs')->name('blogs');
-        Route::view('/blog/{id}', 'front-pages.blog-detail')->name('blog.detail');
         Route::view('/contact', 'front-pages.contact')->name('contact');
-        Route::view('/faqs', 'front-pages.faqs')->name('faqs');
-        Route::view('/privacy-policy', 'front-pages.privacy-policy')->name('privacy.policy');
     });
 
     Route::get('/pincode/check', [PincodeController::class, 'check'])->middleware('throttle:30,1')->name('pincode.check');
@@ -247,6 +249,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('category-attributes', CategoryAttributeController::class);
 
         Route::resource('announcements', AnnouncementController::class);
+
+        Route::get('service-centres/cities/{state}', [ServiceCentreController::class, 'cities'])->name('service-centres.cities');
+        Route::resource('service-centres', ServiceCentreController::class)->except('show');
 
         Route::post('coupons/{coupon}/share', [CouponController::class, 'share'])->name('coupons.share');
         Route::resource('coupons', CouponController::class);

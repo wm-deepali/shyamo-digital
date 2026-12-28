@@ -1,0 +1,153 @@
+.service-secA {
+    padding: 70px 0;
+    background: var(--bg);
+}
+
+.service-secA .svc-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 20px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+}
+
+.service-secA .svc-filters input,
+.service-secA .svc-filters select {
+    height: 50px;
+    padding: 0 18px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--white);
+    color: var(--primary-dark);
+    font-family: "Poppins";
+    font-size: 14px;
+}
+
+.service-secA .svc-filters input {
+    flex: 2 1 260px;
+}
+
+.service-secA .svc-filters select {
+    flex: 1 1 180px;
+}
+
+.service-secA .svc-filters [hidden],
+.service-secA .svc-card[hidden] {
+    display: none;
+}
+
+.service-secA .svc-count {
+    margin: 24px 0 16px;
+    color: var(--text);
+    font-family: "Poppins";
+    font-size: 14px;
+}
+
+.service-secA .svc-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.service-secA .svc-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+}
+
+.service-secA .svc-card:hover {
+    border-color: var(--primary-dark);
+}
+
+.service-secA .svc-card iframe {
+    display: block;
+    width: 100%;
+    height: 190px;
+    border: 0;
+}
+
+.service-secA .svc-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 24px;
+}
+
+.service-secA .svc-body h3 {
+    margin: 0;
+    color: var(--primary-dark);
+    font-family: "Poppins";
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-transform: none;
+}
+
+.service-secA .svc-body p {
+    display: flex;
+    gap: 10px;
+    margin: 0;
+    color: var(--text);
+    font-family: "Poppins";
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.service-secA .svc-body p i {
+    margin-top: 4px;
+    color: var(--primary-dark);
+}
+
+.service-secA .svc-body .btn {
+    margin-top: auto;
+}
+
+.service-secA .svc-empty {
+    padding: 50px 20px;
+    text-align: center;
+    color: var(--text);
+    font-family: "Poppins";
+}
+
+@media (max-width: 991px) {
+    .service-secA .svc-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .service-secA {
+        padding: 45px 0;
+    }
+
+    .service-secA .svc-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .service-secA .svc-filters input,
+    .service-secA .svc-filters select,
+    .service-secA .svc-filters .btn {
+        flex: 1 1 100%;
+        justify-content: center;
+    }
+}
+
+/* is page par custom dropdown ki jagah normal select */
+.service-secA .svc-filters .custom-select {
+    display: none !important;
+}
+
+.service-secA .svc-filters select {
+    display: block !important;
+}
+
+.service-secA .svc-filters select[hidden] {
+    display: none !important;
+}

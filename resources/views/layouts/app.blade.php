@@ -172,7 +172,7 @@
                     @endforeach
                     <li><a href="{{ route('cart') }}"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i><span>My
                           Cart</span></a></li>
-                    <li><a href="returns-exchange.html"><i class="fa-solid fa-rotate-left"
+                    <li><a href="{{ route('page.show', 'returns-exchange') }}"><i class="fa-solid fa-rotate-left"
                           aria-hidden="true"></i><span>Returns &amp; Exchange</span></a></li>
                     <li><a href="{{ route('faqs') }}"><i class="fa-regular fa-circle-question"
                           aria-hidden="true"></i><span>Help &amp; FAQs</span></a></li>
@@ -375,14 +375,11 @@
             <ul>
               <li><a href="{{ route('contact') }}">Contact Us</a></li>
               <li><a href="{{ route('faqs') }}">FAQs</a></li>
+              <li><a href="{{ route('service-centres') }}">Service Centre</a></li>
               <li><a href="{{ $dash(2) }}">Track Your Order</a></li>
-              <li><a href="shipping-policy.html">Shipping Policy</a></li>
-              <li>
-                <a href="refund-cancellation-policy.html">Return &amp; Refund Policy</a>
-              </li>
-              <li>
-                <a href="returns-exchange.html">Returns &amp; Exchange</a>
-              </li>
+              <li><a href="{{ route('page.show', 'shipping-policy') }}">Shipping Policy</a></li>
+              <li><a href="{{ route('page.show', 'refund-cancellation-policy') }}">Return &amp; Refund Policy</a></li>
+              <li><a href="{{ route('page.show', 'returns-exchange') }}">Returns &amp; Exchange</a></li>
             </ul>
           </div>
 
@@ -392,10 +389,8 @@
               <li><a href="{{ route('about') }}">About Goolie</a></li>
               <li><a href="{{ route('about') }}">About Shyamo Digital</a></li>
               <li><a href="{{ route('blogs') }}">Blogs</a></li>
-              <li><a href="privacy-policy.html">Privacy Policy</a></li>
-              <li>
-                <a href="terms-conditions.html">Terms &amp; Conditions</a>
-              </li>
+              <li><a href="{{ route('page.show', 'privacy-policy') }}">Privacy Policy</a></li>
+              <li><a href="{{ route('page.show', 'terms-conditions') }}">Terms &amp; Conditions</a></li>
             </ul>
           </div>
         </div>
@@ -616,7 +611,7 @@
 
   @include('layouts.mini-cart')
 
- @include('layouts.auth-modal')
+  @include('layouts.auth-modal')
 
   <div class="model product-view-pop">
     <div class="model-body">

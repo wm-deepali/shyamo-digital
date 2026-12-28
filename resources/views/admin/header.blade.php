@@ -122,6 +122,7 @@
         {{-- CONTENT MANAGEMENT --}}
         <li class="{{ request()->routeIs(
     'admin.page-heroes.*',
+    'admin.service-centres.*',
     'admin.announcements.*',
     'admin.home-page.*',
     'admin.offer-modal.*',
@@ -133,6 +134,7 @@
             <a href="#"><i class="fa-solid fa-file-lines"></i> Content Management</a>
             <ul>
                 <li><a href="{{ route('admin.page-heroes.index') }}">Page Banners</a></li>
+                <li><a href="{{ route('admin.service-centres.index') }}">Manage Service Centre</a></li>
                 <li><a href="{{ route('admin.announcements.index') }}">Announcement Bar</a></li>
                 <li><a href="{{ route('admin.home-page.index') }}">Home Page Widgets</a></li>
                 <li><a href="{{ route('admin.offer-modal.edit') }}">Offer Modal</a></li>

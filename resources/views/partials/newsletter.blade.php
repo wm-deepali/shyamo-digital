@@ -37,7 +37,7 @@
           <label class="nl-consent" for="nlConsent">
             <input type="checkbox" id="nlConsent" name="consent" required />
             <span>I agree to receive emails about offers and new products. You can unsubscribe anytime. Read our
-              <a href="{{ route('privacy.policy') }}">Privacy Policy</a>.</span>
+              <a href="{{ route('page.show', 'privacy-policy') }}">Privacy Policy</a>.</span>
           </label>
         </form>
       </div>

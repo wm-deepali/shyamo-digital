@@ -121,8 +121,8 @@
             <button type="submit" class="btn btn-black pop-submit">Create My Account</button>
             <p class="pop-note">
               By continuing, you agree to our
-              <a href="javascript:void(0);">Terms &amp; Conditions</a> and
-              <a href="{{ route('privacy.policy') }}">Privacy Policy</a>.
+              <a href="{{ route('page.show', 'terms-conditions') }}">Terms &amp; Conditions</a> and
+              <a href="{{ route('page.show', 'privacy-policy') }}">Privacy Policy</a>.
             </p>
           </form>
 

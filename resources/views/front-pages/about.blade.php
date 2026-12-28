@@ -11,7 +11,7 @@
   <section class="comman-banner">
     <div class="container">
       <ul class="crumb">
-        <li><a href="index.html">Home</a></li>
+        <li><a href="{{ route('home') }}">Home</a></li>
         <li><i class="fa-solid fa-chevron-right"></i></li>
         <li class="current">About Us</li>
       </ul>

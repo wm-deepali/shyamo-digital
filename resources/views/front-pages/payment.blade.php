@@ -253,8 +253,8 @@
             </button>
             <p class="terms-note">
               By continuing, you agree to our
-              <a href="javascript:void(0)">Terms</a> and
-              <a href="{{ route('privacy.policy') }}">Privacy Policy</a>.
+              <a href="{{ route('page.show', 'terms-conditions') }}">Terms</a> and
+              <a href="{{ route('page.show', 'privacy-policy') }}">Privacy Policy</a>.
             </p>
           </div>
 
