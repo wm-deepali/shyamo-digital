@@ -1795,6 +1795,8 @@
         '{admin_stock_url}': APP_URL + '/admin/stock-alerts',
     };
 
+    Object.assign(EMAIL_SAMPLE, @json(\App\Services\Email\EmailDispatcher::globalVariables()));
+
     /* ── Email nav switcher ── */
     let activeEmailEvent = '{{ \App\Models\EmailTemplate::$eventKeys[0] }}';
 

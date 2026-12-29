@@ -31,27 +31,45 @@ class EmailDispatcher
     ];
 
 
-    private static function globalVariables(): array
+    public static function globalVariables(): array
     {
         $settings = Setting::first();
 
         return [
+            // Company
+            '{company_name}' => $settings?->site_name ?? config('app.name'),
+            '{company_logo_url}' => $settings?->header_logo_url ?? '',
+
+            // Brand
+            '{brand_name}' => $settings?->brand_name ?: ($settings?->site_name ?? config('app.name')),
+            '{logo_url}' => $settings?->brand_logo_url ?? '',
+
             '{store_name}' => $settings?->site_name ?? config('app.name'),
-            '{brand_name}' => $settings?->site_name ?? config('app.name'),
-
-            '{logo_url}' => !empty($settings?->logo)
-                ? asset('storage/' . $settings->logo)
-                : '',
-
+            '{tagline}' => $settings?->tagline ?? '',
             '{shop_url}' => route('home'),
             '{store_url}' => route('home'),
             '{login_url}' => route('user.login'),
-
             '{support_number}' => $settings?->phone ?? '',
-            '{support_email}' => $settings?->admin_email ?? '',
-
-            '{tagline}' => $settings?->tagline ?? '',
+            '{support_email}' => $settings?->support_email ?: ($settings?->admin_email ?? ''),
         ];
+    }
+
+    // Your default subjects use these older names
+    private static function withAliases(array $vars): array
+    {
+        $aliases = [
+            '{order_id}' => '{order_number}',
+            '{order_amount}' => '{grand_total}',
+            '{awb_number}' => '{tracking_number}',
+        ];
+
+        foreach ($aliases as $old => $new) {
+            if (!isset($vars[$old]) && isset($vars[$new])) {
+                $vars[$old] = $vars[$new];
+            }
+        }
+
+        return $vars;
     }
 
     /**
@@ -130,10 +148,8 @@ class EmailDispatcher
             ];
         }
 
-        $variables = array_merge(
-            self::globalVariables(),
-            $variables
-        );
+        $variables = self::withAliases(array_merge(self::globalVariables(), $variables));
+
         // ── Render: replace {variables} in subject and body ───────────────────
         $subject = str_replace(
             array_keys($variables),
@@ -231,6 +247,8 @@ class EmailDispatcher
             ];
         }
 
+        $variables = self::withAliases(array_merge($variables, self::globalVariables()));
+        
         $subject = str_replace(
             array_keys($variables),
             array_values($variables),

@@ -42,10 +42,24 @@ class EmailTemplate extends Model
         'low-stock-alert',
     ];
 
+    public static function eventMeta(): array
+    {
+        return array_map(function ($meta) {
+            $meta['vars'] = array_merge($meta['vars'], [
+                '{company_name}' => 'Company Name',
+                '{company_logo_url}' => 'Company Logo URL',
+                '{brand_name}' => 'Brand Name',
+                '{logo_url}' => 'Brand Logo URL',
+            ]);
+
+            return $meta;
+        }, self::baseEventMeta());
+    }
+
     /**
      * Human-readable metadata for each event key.
      */
-    public static function eventMeta(): array
+    public static function baseEventMeta(): array
     {
         return [
             'welcome' => [
