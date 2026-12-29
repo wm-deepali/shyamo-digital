@@ -9,164 +9,45 @@ class SeoPageSeeder extends Seeder
 {
     public function run(): void
     {
-        $site = 'Grih Shree + Pihu Jewel Home';
-        $url  = rtrim(config('app.url'), '/');
-
+        // route name => [page name, group, path, meta title, meta description, index?, priority, changefreq]
+        // Detail routes (category.show, product.show, blog.detail, page.show) are left out on purpose:
+        // a route-level row would override every record's own title.
         $pages = [
+            'home' => ['Home', 'Main', '/', 'Goolie | Mobile Accessories & Mobile Covers Online', 'Shop chargers, earbuds, cables, power banks and mobile covers online at Goolie. Find accessories that suit your phone and budget.', true, 1.0, 'daily'],
+            'categories' => ['All Categories', 'Shop', '/categories', 'All Categories | Goolie', 'Explore every Goolie category, from charging essentials to stylish mobile covers, and find what your phone needs.', true, 0.9, 'weekly'],
+            'products' => ['Shop All', 'Shop', '/products', 'Shop All Mobile Accessories | Goolie', 'Browse chargers, earbuds, cables, power banks and covers. Filter by phone model, budget and usage.', true, 0.9, 'daily'],
+            'about' => ['About Us', 'Company', '/about', 'About Goolie | A Brand by Shyamo Digital', 'Get to know Goolie, the mobile accessories and covers brand backed by Shyamo Digital.', true, 0.6, 'monthly'],
+            'contact' => ['Contact Us', 'Support', '/contact', 'Contact Us | Goolie', 'Have a question about a product or an order? Get in touch with the Goolie support team.', true, 0.6, 'monthly'],
+            'faqs' => ['FAQs', 'Support', '/faqs', 'Frequently Asked Questions | Goolie', 'Quick answers about compatibility, orders, payments, delivery and returns at Goolie.', true, 0.5, 'monthly'],
+            'service-centres' => ['Service Centre', 'Support', '/service-centres', 'Find a Service Centre | Goolie', 'Search Goolie service centres by PIN code, city or state and get directions.', true, 0.5, 'monthly'],
+            'blogs' => ['Blog', 'Content', '/blogs', 'Blog | Buying Guides & Tips | Goolie', 'Buying guides, care tips and style ideas for chargers, earbuds, cables and phone covers.', true, 0.7, 'weekly'],
 
-            // ───────────── MAIN (indexed, in sitemap) ─────────────
-            [
-                'page_key' => 'home', 'page_name' => 'Home', 'page_group' => 'Main', 'slug' => '/',
-                'meta_title' => "$site | Home Decor, Bedsheets & Jewellery Online",
-                'meta_description' => 'Shop thoughtfully curated home essentials, handcrafted treasures and beautiful jewellery. Bedsheets, home decor, earrings, necklaces and more.',
-                'meta_keywords' => 'home decor, bedsheets, jewellery, earrings, necklaces, handcrafted gifts',
-                'priority' => 1.0, 'freq' => 'daily',
-                'schema' => [
-                    '@context' => 'https://schema.org',
-                    '@graph' => [
-                        ['@type' => 'Organization', 'name' => $site, 'url' => $url],
-                        [
-                            '@type' => 'WebSite', 'name' => $site, 'url' => $url,
-                            'potentialAction' => [
-                                '@type' => 'SearchAction',
-                                'target' => $url . '/products?q={search_term_string}',
-                                'query-input' => 'required name=search_term_string',
-                            ],
-                        ],
-                    ],
-                ],
-            ],
-            [
-                'page_key' => 'products', 'page_name' => 'All Products', 'page_group' => 'Main', 'slug' => 'products',
-                'meta_title' => "Shop All Products | $site",
-                'meta_description' => 'Browse our complete collection of home & living products and jewellery. Filter by category, collection and price.',
-                'meta_keywords' => 'shop online, home & living, jewellery collection',
-                'priority' => 0.9, 'freq' => 'daily',
-            ],
-            [
-                'page_key' => 'about', 'page_name' => 'About Us', 'page_group' => 'Main', 'slug' => 'about',
-                'meta_title' => "About Us | $site",
-                'meta_description' => "Learn about $site, our story, our values and the craftsmanship behind every product we curate.",
-                'priority' => 0.6, 'freq' => 'monthly',
-            ],
-            [
-                'page_key' => 'contact', 'page_name' => 'Contact Us', 'page_group' => 'Main', 'slug' => 'contact',
-                'meta_title' => "Contact Us | $site",
-                'meta_description' => "Get in touch with $site for order help, product questions or gifting enquiries. We're happy to help.",
-                'priority' => 0.6, 'freq' => 'monthly',
-            ],
-            [
-                'page_key' => 'faqs', 'page_name' => 'FAQs', 'page_group' => 'Main', 'slug' => 'faqs',
-                'meta_title' => "Frequently Asked Questions | $site",
-                'meta_description' => 'Answers to common questions about orders, shipping, returns, payments and products.',
-                'priority' => 0.5, 'freq' => 'monthly',
-            ],
-            [
-                'page_key' => 'blogs', 'page_name' => 'Blog', 'page_group' => 'Main', 'slug' => 'blogs',
-                'meta_title' => "Blog | Home Styling & Jewellery Guides | $site",
-                'meta_description' => 'Read styling tips, gifting ideas and care guides for your home and jewellery.',
-                'priority' => 0.6, 'freq' => 'weekly',
-            ],
-
-            // ───────────── DYNAMIC TEMPLATES (fallbacks for detail pages) ─────────────
-            [
-                'page_key' => 'category_default', 'page_name' => 'Category (default)', 'page_group' => 'Templates', 'slug' => 'category/{slug}',
-                'meta_title' => "{name} | Shop Online at $site",
-                'meta_description' => "Explore our {name} collection at $site. Handpicked designs with secure checkout and convenient delivery.",
-                'priority' => 0.8, 'freq' => 'weekly',
-            ],
-            [
-                'page_key' => 'product_default', 'page_name' => 'Product (default)', 'page_group' => 'Templates', 'slug' => 'product/{slug}',
-                'meta_title' => "{name} | Buy Online at $site",
-                'meta_description' => "Buy {name} online at $site. Secure payments and convenient delivery.",
-                'og_type' => 'product',
-                'priority' => 0.8, 'freq' => 'weekly',
-            ],
-            [
-                'page_key' => 'blog_default', 'page_name' => 'Blog Post (default)', 'page_group' => 'Templates', 'slug' => 'blog/{slug}',
-                'meta_title' => "{name} | $site Blog",
-                'meta_description' => "Read {name} on the $site blog.",
-                'og_type' => 'article',
-                'priority' => 0.5, 'freq' => 'monthly',
-            ],
-            [
-                'page_key' => 'page_default', 'page_name' => 'Policy / Dynamic Page (default)', 'page_group' => 'Templates', 'slug' => '{slug}',
-                'meta_title' => "{name} | $site",
-                'meta_description' => "{name} - $site.",
-                'priority' => 0.3, 'freq' => 'yearly',
-            ],
-
-            // ───────────── PRIVATE (noindex, not in sitemap) ─────────────
-            [
-                'page_key' => 'cart', 'page_name' => 'Cart', 'page_group' => 'Checkout', 'slug' => 'cart',
-                'meta_title' => "Your Cart | $site", 'meta_description' => 'Review the items in your shopping cart.',
-                'noindex' => true,
-            ],
-            [
-                'page_key' => 'checkout', 'page_name' => 'Checkout', 'page_group' => 'Checkout', 'slug' => 'checkout',
-                'meta_title' => "Checkout | $site", 'meta_description' => 'Complete your order securely.',
-                'noindex' => true,
-            ],
-            [
-                'page_key' => 'payment', 'page_name' => 'Payment', 'page_group' => 'Checkout', 'slug' => 'payment',
-                'meta_title' => "Payment | $site", 'meta_description' => 'Pay securely for your order.',
-                'noindex' => true,
-            ],
-            [
-                'page_key' => 'order_success', 'page_name' => 'Order Success', 'page_group' => 'Checkout', 'slug' => 'order-success',
-                'meta_title' => "Order Confirmed | $site", 'meta_description' => 'Thank you for your order.',
-                'noindex' => true,
-            ],
-            [
-                'page_key' => 'user_login', 'page_name' => 'Login', 'page_group' => 'Account', 'slug' => 'user/login',
-                'meta_title' => "Login | $site", 'meta_description' => 'Login to your account to track orders and manage your wishlist.',
-                'noindex' => true,
-            ],
-            [
-                'page_key' => 'user_register', 'page_name' => 'Register', 'page_group' => 'Account', 'slug' => 'user/register',
-                'meta_title' => "Create Account | $site", 'meta_description' => 'Create an account for faster checkout and order tracking.',
-                'noindex' => true,
-            ],
-            [
-                'page_key' => 'user_dashboard', 'page_name' => 'My Account', 'page_group' => 'Account', 'slug' => 'user/dashboard',
-                'meta_title' => "My Account | $site", 'meta_description' => 'Manage your orders, wishlist, addresses and profile.',
-                'noindex' => true,
-            ],
+            // private pages: not indexed, not in sitemap
+            'cart' => ['Cart', 'Account', '/cart', 'Your Cart | Goolie', null, false, 0.1, 'never'],
+            'checkout' => ['Checkout', 'Account', '/checkout', 'Checkout | Goolie', null, false, 0.1, 'never'],
+            'payment' => ['Payment', 'Account', '/payment', 'Payment | Goolie', null, false, 0.1, 'never'],
+            'user.login' => ['Login', 'Account', '/user/login', 'Login | Goolie', null, false, 0.1, 'never'],
+            'user.register' => ['Register', 'Account', '/user/register', 'Create Account | Goolie', null, false, 0.1, 'never'],
+            'user.dashboard.index' => ['My Account', 'Account', '/user/dashboard', 'My Account | Goolie', null, false, 0.1, 'never'],
+            'order.success' => ['Order Success', 'Account', '/order-success', 'Order Placed | Goolie', null, false, 0.1, 'never'],
         ];
 
-        foreach ($pages as $p) {
-            $noindex = $p['noindex'] ?? false;
-            $title   = $p['meta_title'];
-            $desc    = $p['meta_description'];
-
-            SeoPage::updateOrCreate(
-                ['page_key' => $p['page_key']],
-                [
-                    'page_name'          => $p['page_name'],
-                    'page_group'         => $p['page_group'],
-                    'slug'               => $p['slug'],
-                    'meta_title'         => $title,
-                    'meta_description'   => $desc,
-                    'meta_keywords'      => $p['meta_keywords'] ?? null,
-                    'canonical_url'      => null, // null = layout builds it from the current URL
-                    'robots'             => $noindex ? 'noindex, nofollow' : 'index, follow',
-                    'og_title'           => $title,
-                    'og_description'     => $desc,
-                    'og_image'           => null,
-                    'og_type'            => $p['og_type'] ?? 'website',
-                    'twitter_card'       => 'summary_large_image',
-                    'twitter_title'      => $title,
-                    'twitter_description'=> $desc,
-                    'twitter_image'      => null,
-                    'schema_markup'      => isset($p['schema']) ? json_encode($p['schema'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) : null,
-                    'scripts'            => null,
-                    'body_scripts'       => null,
-                    'in_sitemap'         => ! $noindex,
-                    'sitemap_priority'   => $noindex ? 0.0 : ($p['priority'] ?? 0.5),
-                    'sitemap_changefreq' => $noindex ? 'never' : ($p['freq'] ?? 'monthly'),
-                    'is_active'          => true,
-                ]
-            );
+        foreach ($pages as $key => [$name, $group, $path, $title, $desc, $index, $priority, $freq]) {
+            // firstOrCreate: running again never overwrites admin edits
+            SeoPage::firstOrCreate(['page_key' => $key], [
+                'page_name' => $name,
+                'page_group' => $group,
+                'slug' => $path,
+                'meta_title' => $title,
+                'meta_description' => $desc,
+                'robots' => $index ? 'index, follow' : 'noindex, nofollow',
+                'og_type' => 'website',
+                'twitter_card' => 'summary_large_image',
+                'in_sitemap' => $index,
+                'sitemap_priority' => $priority,
+                'sitemap_changefreq' => $freq,
+                'is_active' => true,
+            ]);
         }
     }
 }

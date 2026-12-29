@@ -85,21 +85,21 @@ Route::middleware(['maintenance.mode', NoStore::class])->group(function () {
 
     Route::controller(FrontController::class)->group(function () {
         Route::get('/', 'home')->name('home');
-        Route::get('/categories', 'categories')->name('categories');
-        Route::get('/category/{slug}', 'category')->name('category.show');
+        Route::get('/faqs', 'faqs')->name('faqs');
+        Route::get('/about', 'about')->name('about');
+        Route::get('/blogs', 'blogs')->name('blogs');
+        Route::get('/contact', 'contact')->name('contact');
+        Route::get('/page/{slug}', 'page')->name('page.show');
         Route::get('/products', 'products')->name('products');
+        Route::get('/categories', 'categories')->name('categories');
+        Route::get('/blog/{slug}', 'blogDetail')->name('blog.detail');
         Route::get('/product/{slug}', 'product')->name('product.show');
+        Route::get('/category/{slug}', 'category')->name('category.show');
+        Route::get('/service-centres', 'serviceCentres')->name('service-centres');
         Route::get('search/suggestions', 'suggestions')->name('search.suggestions');
         Route::get('/quick-view/{id}', 'quickView')->whereNumber('id')->name('quick.view');
         Route::post('/recently-viewed/clear', 'clearRecentlyViewed')->name('recently.clear');
-        Route::get('/service-centres', 'serviceCentres')->name('service-centres');
-        Route::get('/page/{slug}', 'page')->name('page.show');
-        Route::get('/faqs', 'faqs')->name('faqs');
-        Route::get('/blogs', 'blogs')->name('blogs');
-        Route::get('/blog/{slug}', 'blogDetail')->name('blog.detail');
-
-        Route::view('/about', 'front-pages.about')->name('about');
-        Route::view('/contact', 'front-pages.contact')->name('contact');
+        Route::post('/contact', 'contactStore')->middleware('throttle:5,1')->name('contact.store');
     });
 
     Route::get('/pincode/check', [PincodeController::class, 'check'])->middleware('throttle:30,1')->name('pincode.check');

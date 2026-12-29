@@ -7,43 +7,7 @@
 
 @section('content')
 
-  <section class="comman-banner">
-    <div class="container">
-      <ul class="crumb">
-        <li><a href="{{ route('home') }}">Home</a></li>
-        <li><i class="fa-solid fa-chevron-right"></i></li>
-        <li class="current">Blog</li>
-      </ul>
-
-      <div class="banner-grid">
-        <div class="banner-content">
-          <p class="eyebrow">The Goolie Journal</p>
-
-          <h1>
-            Smart Reads for <br />
-            <span>Smarter Everyday Tech.</span>
-          </h1>
-
-          <p class="banner-text">
-            Buying guides, care tips and style ideas for chargers, earbuds,
-            cables, power banks and phone covers, written to help you choose
-            with confidence.
-          </p>
-
-          <div class="banner-btns">
-            <a href="#blog-latest" class="btn btn-black">Read Latest Stories</a>
-            <a href="{{ route('products') }}" class="btn btn-outline-black">Shop Accessories</a>
-          </div>
-        </div>
-
-        <div class="banner-visual">
-          <span class="banner-panel"></span>
-          <img src="{{ asset('assets/images/home/banner-hero.png') }}" alt="Goolie chargers, earbuds and mobile covers" />
-          <span class="banner-tag"><i class="fa-solid fa-bolt"></i>Fresh Reads Weekly</span>
-        </div>
-      </div>
-    </div>
-  </section>
+  @include('partials.page-hero', ['page' => 'blogs', 'crumb' => 'Blog'])
 
   <section class="blog-secA">
     <div class="container">

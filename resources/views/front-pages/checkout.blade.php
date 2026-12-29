@@ -240,11 +240,13 @@
 
             @if ($summary['saved'] > 0)
               <p class="save-chip"><i class="fa-solid fa-piggy-bank" aria-hidden="true"></i> You are saving
-            {{ $inr($summary['saved']) }} on this order</p>@endif
+                {{ $inr($summary['saved']) }} on this order
+            </p>@endif
 
             <button type="button" class="btn btn-black place-btn js-continue">Continue to Payment <i
                 class="fa-solid fa-arrow-right-long" aria-hidden="true"></i></button>
-            <p class="terms-note">By continuing, you agree to our <a href="{{ route('page.show', 'terms-conditions') }}">Terms</a> and <a
+            <p class="terms-note">By continuing, you agree to our <a
+                href="{{ route('page.show', 'terms-conditions') }}">Terms</a> and <a
                 href="{{ route('page.show', 'privacy-policy') }}">Privacy Policy</a>.</p>
             <ul class="pay-methods" aria-label="Accepted payment methods">
               <li title="Visa"><i class="fa-brands fa-cc-visa" aria-hidden="true"></i></li>
@@ -272,7 +274,7 @@
 @endsection
 
 @push('scripts')
-  {!! $beginCheckoutScript !!}
+
   <script>
     $(window).on("load", function () {
       setInterval(function () { $("header").addClass("header-fixed"); }, 100);
@@ -346,4 +348,9 @@
       });
     });
   </script>
+
+  @if (!empty($beginCheckoutScript))
+    <script>{!! $beginCheckoutScript !!}</script>
+  @endif
+
 @endpush

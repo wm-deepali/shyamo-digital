@@ -18,6 +18,7 @@ class ContactEnquiry extends Model
         'phone',
         'brand',
         'topic',
+        'order_id',
         'category_id',
         'message',
         'ip_address',

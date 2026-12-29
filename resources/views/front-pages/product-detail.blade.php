@@ -875,4 +875,11 @@
       GLightbox({ selector: ".glightbox", touchNavigation: true, loop: true });
     });
   </script>
+  
+    @if(!empty($viewItemScript))
+        <script>
+            {!! $viewItemScript !!}
+        </script>
+    @endif
+    
 @endpush

@@ -21,111 +21,73 @@ class AboutSection extends Model
     |            label / max / primary (a row with this field empty is skipped) / fields / labels
     */
     public const SECTIONS = [
-        'banner' => [
-            'label'  => 'Banner',
-            'where'  => 'Top of the page: heading, intro, button and the two images',
-            'fields' => ['eyebrow', 'title', 'description', 'button_1_text', 'button_1_url', 'image', 'image2'],
-            'labels' => [
-                'image'         => 'Main Image (Grih Shree)',
-                'image2'        => 'Small Image (Pihu Jewel)',
-                'button_1_text' => 'Button Text',
-                'button_1_url'  => 'Button Link',
-            ],
-        ],
-
         'story' => [
-            'label'  => 'Our Story',
-            'where'  => 'Two images, story text and the counters on the right',
-            'fields' => ['eyebrow', 'title', 'highlight', 'body', 'image', 'image2'],
-            'labels' => [
-                'body'   => 'Story Text',
-                'image'  => 'Large Image',
-                'image2' => 'Small Image',
-            ],
-            'items'  => [
-                'label'   => 'Counters',
-                'max'     => 6,
-                'primary' => 'label',
-                'fields'  => ['number', 'label'],
-                'labels'  => ['number' => 'Number (shown with +)'],
-            ],
+            'label' => 'Our Story',
+            'where' => 'Our Story section',
+            'fields' => ['eyebrow', 'title', 'highlight', 'body', 'image', 'button_1_text', 'button_1_url'],
+            'labels' => ['body' => 'Story Text (first paragraph is the lead)'],
+            'items' => ['label' => 'Pillars', 'max' => 3, 'primary' => 'title', 'fields' => ['icon', 'title', 'text']],
         ],
-
-        'who' => [
-            'label'  => 'Get to Know Us',
-            'where'  => 'Heading and one card per brand',
+        'company' => [
+            'label' => 'Company & Brand',
+            'where' => 'Company & Brand section',
+            'fields' => ['eyebrow', 'title', 'highlight', 'description', 'button_1_text', 'button_1_url'],
+            'items' => ['label' => 'Logo Cards (brand first)', 'max' => 2, 'primary' => 'title', 'fields' => ['image', 'title', 'label']],
+        ],
+        'purpose' => [
+            'label' => 'Our Purpose',
+            'where' => 'Our Purpose section',
             'fields' => ['eyebrow', 'title', 'highlight', 'description'],
-            'items'  => [
-                'label'   => 'Brand Cards',
-                'max'     => 4,
-                'primary' => 'title',
-                'fields'  => ['brand', 'title', 'text', 'image', 'url', 'cta'],
-                'labels'  => ['brand' => 'Brand Name', 'cta' => 'Button Text'],
-            ],
+            'items' => ['label' => 'Cards', 'max' => 8, 'primary' => 'title', 'fields' => ['icon', 'title', 'text']],
         ],
-
-        'believe' => [
-            'label'  => 'What We Believe',
-            'where'  => 'Heading and a slider of belief cards',
+        'offer' => [
+            'label' => 'What We Offer',
+            'where' => 'What We Offer section',
+            'fields' => ['eyebrow', 'title', 'highlight', 'description', 'image', 'button_1_text', 'button_1_url', 'button_2_text', 'button_2_url'],
+            'items' => ['label' => 'Categories', 'max' => 12, 'primary' => 'title', 'fields' => ['icon', 'title']],
+        ],
+        'vision' => [
+            'label' => 'Our Vision',
+            'where' => 'Our Vision section',
+            'fields' => ['eyebrow', 'title', 'description', 'image', 'button_1_text', 'button_1_url'],
+            'items' => ['label' => 'Points', 'max' => 3, 'primary' => 'title', 'fields' => ['icon', 'title', 'text']],
+        ],
+        'mission' => [
+            'label' => 'Our Mission',
+            'where' => 'Our Mission section',
+            'fields' => ['eyebrow', 'title', 'description', 'image', 'button_1_text', 'button_1_url'],
+            'items' => ['label' => 'Points', 'max' => 3, 'primary' => 'title', 'fields' => ['icon', 'title', 'text']],
+        ],
+        'approach' => [
+            'label' => 'Our Approach',
+            'where' => 'Our Approach section',
             'fields' => ['eyebrow', 'title', 'highlight', 'description'],
-            'items'  => [
-                'label'   => 'Cards',
-                'max'     => 6,
-                'primary' => 'title',
-                'fields'  => ['icon', 'title', 'text'],
-            ],
+            'items' => ['label' => 'Cards', 'max' => 8, 'primary' => 'title', 'fields' => ['icon', 'title', 'text']],
         ],
-
-        'journey' => [
-            'label'  => 'Your Journey',
-            'where'  => 'Image on the left, numbered steps on the right',
+        'difference' => [
+            'label' => 'The Goolie Difference',
+            'where' => 'The Goolie Difference section',
             'fields' => ['eyebrow', 'title', 'highlight', 'description', 'image'],
-            'items'  => [
-                'label'   => 'Steps',
-                'max'     => 6,
-                'primary' => 'title',
-                'fields'  => ['icon', 'label', 'title', 'text'],
-                'labels'  => ['label' => 'Small Label'],
-            ],
+            'items' => ['label' => 'Points', 'max' => 4, 'primary' => 'title', 'fields' => ['icon', 'title', 'text']],
         ],
-
-        'experience' => [
-            'label'  => 'Shopping Experience',
-            'where'  => 'Heading and a slider of feature cards',
+        'steps' => [
+            'label' => 'Shopping Steps',
+            'where' => 'Shopping Steps section',
             'fields' => ['eyebrow', 'title', 'highlight', 'description'],
-            'items'  => [
-                'label'   => 'Cards',
-                'max'     => 8,
-                'primary' => 'title',
-                'fields'  => ['icon', 'title', 'text'],
-            ],
+            'items' => ['label' => 'Steps', 'max' => 4, 'primary' => 'title', 'fields' => ['icon', 'label', 'title', 'text']],
         ],
-
-        'lifestyle' => [
-            'label'  => 'Lifestyle Tiles',
-            'where'  => 'Heading and a slider of image tiles',
-            'fields' => ['eyebrow', 'title', 'highlight', 'description'],
-            'items'  => [
-                'label'   => 'Tiles',
-                'max'     => 6,
-                'primary' => 'title',
-                'fields'  => ['image', 'brand', 'label', 'title', 'text', 'url'],
-                'labels'  => ['brand' => 'Brand Name', 'label' => 'Small Label'],
-            ],
+        'founder' => [
+            'label' => 'Meet the Founder',
+            'where' => 'Meet the Founder section',
+            'fields' => ['eyebrow', 'title', 'highlight', 'description', 'body', 'image', 'button_1_text', 'button_2_text'],
+            'labels' => ['body' => 'Founder Quote', 'button_1_text' => 'Founder Name', 'button_2_text' => 'Company / Designation'],
+            'items' => ['label' => 'Values', 'max' => 3, 'primary' => 'title', 'fields' => ['icon', 'title']],
         ],
-
         'cta' => [
-            'label'  => 'Call To Action',
-            'where'  => 'Bottom banner with two buttons',
-            'fields' => ['eyebrow', 'title', 'highlight', 'description', 'button_1_text', 'button_1_url', 'button_2_text', 'button_2_url', 'image'],
-            'labels' => [
-                'highlight'     => 'Second Line of Title',
-                'image'         => 'Background Image',
-                'button_1_text' => 'Button 1 Text',
-                'button_1_url'  => 'Button 1 Link',
-                'button_2_text' => 'Button 2 Text',
-                'button_2_url'  => 'Button 2 Link',
-            ],
+            'label' => 'Call To Action',
+            'where' => 'Call To Action section',
+            'fields' => ['eyebrow', 'title', 'highlight', 'description', 'button_1_text', 'button_1_url', 'button_2_text', 'button_2_url'],
+            'labels' => ['highlight' => 'Second Line of Title'],
         ],
     ];
 
@@ -148,7 +110,7 @@ class AboutSection extends Model
     ];
 
     protected $casts = [
-        'items'  => 'array',
+        'items' => 'array',
         'status' => 'boolean',
     ];
 

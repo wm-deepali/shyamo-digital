@@ -22,7 +22,11 @@
                 <div class="ok-box">{{ session('success') }}</div>
             @endif
             @if ($errors->any())
-                <div class="err-box"><ul>@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>
+                <div class="err-box">
+                    <ul>@foreach ($errors->all() as $e)
+                    <li>{{ $e }}</li>@endforeach
+                    </ul>
+                </div>
             @endif
 
             <form method="POST" action="{{ route('admin.page-heroes.update', $page) }}" enctype="multipart/form-data">
@@ -31,7 +35,9 @@
                 <div class="create-layout">
                     <div>
                         <div class="section-card">
-                            <div class="section-card-header"><h5>Banner Text</h5></div>
+                            <div class="section-card-header">
+                                <h5>Banner Text</h5>
+                            </div>
                             <div class="section-card-body">
                                 <div class="field-group">
                                     <label class="field-label">Eyebrow</label>
@@ -40,12 +46,15 @@
                                 </div>
                                 <div class="field-group">
                                     <label class="field-label">Title (H1) <span class="req">*</span></label>
-                                    <textarea name="title" class="field-textarea" maxlength="255" required>{{ old('title', $hero->title) }}</textarea>
-                                    <div class="field-hint">This is the page's main heading. Press Enter to start a new line.</div>
+                                    <textarea name="title" class="field-textarea" maxlength="255"
+                                        required>{{ old('title', $hero->title) }}</textarea>
+                                    <div class="field-hint">This is the page's main heading. Press Enter to start a new
+                                        line.</div>
                                 </div>
                                 <div class="field-group">
                                     <label class="field-label">Description</label>
-                                    <textarea name="description" class="field-textarea" maxlength="600">{{ old('description', $hero->description) }}</textarea>
+                                    <textarea name="description" class="field-textarea"
+                                        maxlength="600">{{ old('description', $hero->description) }}</textarea>
                                 </div>
                                 <div class="field-group">
                                     <label class="field-label">Image Tag</label>
@@ -57,7 +66,9 @@
 
                         @if ($has('primary_btn_text'))
                             <div class="section-card">
-                                <div class="section-card-header"><h5>Buttons</h5></div>
+                                <div class="section-card-header">
+                                    <h5>Buttons</h5>
+                                </div>
                                 <div class="section-card-body">
                                     <div class="two-col" style="margin-bottom:16px">
                                         <div class="field-group" style="margin:0">
@@ -84,14 +95,17 @@
                                         </div>
                                     </div>
                                     <div class="field-hint" style="margin-top:12px">
-                                        Link can be a full URL, a site path (/products) or an anchor (#aboutStory). A button shows only when its text is filled.
+                                        Link can be a full URL, a site path (/products) or an anchor (#aboutStory). A button
+                                        shows only when its text is filled.
                                     </div>
                                 </div>
                             </div>
                         @endif
 
                         <div class="section-card">
-                            <div class="section-card-header"><h5>Image</h5></div>
+                            <div class="section-card-header">
+                                <h5>Image</h5>
+                            </div>
                             <div class="section-card-body">
                                 @include('admin.home._image-field', [
                                     'name' => 'image',
@@ -105,16 +119,10 @@
 
                     <div>
                         <div class="section-card">
-                            <div class="section-card-body" style="font-size:12.5px;color:var(--text-secondary);line-height:1.8">
-                                @if ($page === 'contact')
-                                    The Call and WhatsApp buttons on this banner come from General Settings (phone and WhatsApp).
-                                @elseif ($page === 'faqs')
-                                    This banner has no buttons.
-                                @elseif ($page === 'blogs')
-                                    This banner has no buttons. Blog posts have their own images.
-                                @else
-                                    Leaving the image empty keeps the current or default image.
-                                @endif
+                            <div class="section-card-body"
+                                style="font-size:12.5px;color:var(--text-secondary);line-height:1.8">
+                                A new line in the title shows as the coloured second line. A button shows only when its
+                                text is filled. Leaving the image empty keeps the current or default image.
                             </div>
                         </div>
                     </div>

@@ -7,48 +7,14 @@
 
 @section('content')
 
-    <section class="category-banner">
-        <div class="container">
-            <ul class="crumb">
-                <li><a href="{{ url('/') }}">Home</a></li>
-                <li><i class="fa-solid fa-chevron-right"></i></li>
-                <li class="current">All Categories</li>
-            </ul>
-
-            <div class="banner-grid">
-                <div class="banner-content">
-                    <p class="eyebrow">Explore Goolie</p>
-
-                    <h1>Find Everything <span>Your Phone Needs.</span></h1>
-
-                    <p class="banner-text">
-                        From everyday charging essentials to stylish mobile covers, explore
-                        all our collections in one place and find exactly what you're looking
-                        for.
-                    </p>
-
-                    <div class="banner-btns">
-                        <a href="{{ url('products') }}" class="btn btn-black">Shop Accessories</a>
-                        <a href="category-listing.html" class="btn btn-outline-black">Explore Mobile Covers</a>
-                    </div>
-
-                    <ul class="banner-points">
-                        <li>Free Shipping above ₹499</li>
-                        <li>Secure Payments</li>
-                        <li>Easy Returns</li>
-                    </ul>
-                </div>
-
-                <div class="banner-visual">
-                    <span class="banner-panel"></span>
-                    <img src="{{ asset('assets/images/home/banner-hero.png') }}"
-                        alt="Goolie mobile accessories and covers" />
-                    <span class="banner-tag"><i class="fa-solid fa-layer-group"></i>{{ $categories->count() }}
-                        {{ Str::plural('Collection', $categories->count()) }}</span>
-                </div>
-            </div>
-        </div>
-    </section>
+    @include('partials.page-hero', [
+        'page' => 'categories',
+        'crumb' => 'All Categories',
+        'class' => 'category-banner',
+        'icon' => 'fa-layer-group',
+        'badge' => $categories->count() . ' ' . Str::plural('Collection', $categories->count()),
+        'points' => ['Free Shipping above ₹499', 'Secure Payments', 'Easy Returns'],
+    ])
 
     <section class="cat-secA">
         <div class="container">

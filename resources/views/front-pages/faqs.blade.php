@@ -10,36 +10,7 @@
     $icons = ['fa-mobile-screen-button', 'fa-credit-card', 'fa-truck-fast', 'fa-rotate-left', 'fa-headset'];
   @endphp
 
-  <section class="comman-banner">
-    <div class="container">
-      <ul class="crumb">
-        <li><a href="{{ route('home') }}">Home</a></li>
-        <li><i class="fa-solid fa-chevron-right"></i></li>
-        <li class="current">FAQs</li>
-      </ul>
-
-      <div class="banner-grid">
-        <div class="banner-content">
-          <p class="eyebrow">Help &amp; Information</p>
-          <h1>Frequently Asked <br /><span>Questions</span></h1>
-          <p class="banner-text">
-            Quick answers about mobile accessories, compatibility, orders,
-            delivery and returns, all in one place.
-          </p>
-          <div class="banner-btns">
-            <a href="{{ route('contact') }}#contact-form" class="btn btn-black">Contact Our Team</a>
-            <a href="{{ route('products') }}" class="btn btn-outline-black">Explore Collection</a>
-          </div>
-        </div>
-
-        <div class="banner-visual">
-          <span class="banner-panel"></span>
-          <img src="{{ asset('assets/images/home/banner-hero.png') }}" alt="Goolie mobile accessories and covers" />
-          <span class="banner-tag"><i class="fa-solid fa-headset"></i>Here to Help</span>
-        </div>
-      </div>
-    </div>
-  </section>
+  @include('partials.page-hero', ['page' => 'faqs', 'crumb' => 'FAQs', 'icon' => 'fa-headset'])
 
   <section class="faq-secA">
     <div class="container">

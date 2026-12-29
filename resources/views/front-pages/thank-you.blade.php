@@ -70,10 +70,12 @@
           <ul class="order-items">
             @foreach ($order->items as $item)
               <li>
-                <img class="thumb" src="{{ $item->display_image }}" alt="{{ $item->product_name }}" width="48" height="48" loading="lazy" />
+                <img class="thumb" src="{{ $item->display_image }}" alt="{{ $item->product_name }}" width="48" height="48"
+                  loading="lazy" />
                 <div class="info">
                   <h4>{{ $item->product_name }}</h4>
-                  <p>{{ $item->quantity }} {{ Str::plural('unit', $item->quantity) }} × {{ $inr($item->price + $item->addons->sum('price')) }}</p>
+                  <p>{{ $item->quantity }} {{ Str::plural('unit', $item->quantity) }} ×
+                    {{ $inr($item->price + $item->addons->sum('price')) }}</p>
                 </div>
                 <span class="price">{{ $inr($item->total) }}</span>
               </li>
@@ -83,7 +85,8 @@
           <ul class="order-totals">
             <li><span>Total MRP</span><strong>{{ $inr($totalMrp) }}</strong></li>
             @if ($discounts > 0)
-              <li><span>Discounts{{ $order->coupon_code ? ' (incl. ' . $order->coupon_code . ')' : '' }}</span><strong class="is-green">−{{ $inr($discounts) }}</strong></li>
+              <li><span>Discounts{{ $order->coupon_code ? ' (incl. ' . $order->coupon_code . ')' : '' }}</span><strong
+                  class="is-green">−{{ $inr($discounts) }}</strong></li>
             @endif
             @if ($order->tax_amount > 0 && !$order->tax_inclusive)
               <li><span>GST</span><strong>{{ $inr($order->tax_amount) }}</strong></li>
@@ -96,7 +99,9 @@
                 <strong class="is-green">Free</strong>
               @endif
             </li>
-            <li class="grand"><span>{{ $isPaid ? 'Total Paid' : 'Total Payable' }}</span><strong>{{ $inr($order->grand_total) }}</strong></li>
+            <li class="grand">
+              <span>{{ $isPaid ? 'Total Paid' : 'Total Payable' }}</span><strong>{{ $inr($order->grand_total) }}</strong>
+            </li>
           </ul>
         </div>
       </div>
@@ -105,10 +110,16 @@
 @endsection
 
 @push('scripts')
-  {!! $purchaseScript !!}
   <script>
     $(window).on("load", function () {
       setInterval(function () { $("header").addClass("header-fixed"); }, 100);
     });
   </script>
+
+  @if (!empty($purchaseScript))
+    <script>
+      {!! $purchaseScript !!}
+    </script>
+  @endif
+
 @endpush

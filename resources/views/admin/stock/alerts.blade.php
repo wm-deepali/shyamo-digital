@@ -3,7 +3,6 @@
     @include('admin.header')
 
     <style>
-
         .main-section,
         .app-content,
         .alert-page,
@@ -1184,10 +1183,22 @@
                 min-width: 100%;
             }
         }
+
         /* SweetAlert2 customisation */
-.swal-stock-popup { font-family: var(--font) !important; border-radius: var(--radius-md) !important; }
-.swal2-validation-message { border-radius: var(--radius-sm) !important; font-size: 12.5px !important; }
-.swal2-input:focus { border-color: var(--accent) !important; box-shadow: 0 0 0 3px rgba(48,61,137,.12) !important; }
+        .swal-stock-popup {
+            font-family: var(--font) !important;
+            border-radius: var(--radius-md) !important;
+        }
+
+        .swal2-validation-message {
+            border-radius: var(--radius-sm) !important;
+            font-size: 12.5px !important;
+        }
+
+        .swal2-input:focus {
+            border-color: var(--accent) !important;
+            box-shadow: 0 0 0 3px rgba(48, 61, 137, .12) !important;
+        }
     </style>
 
     <div class="app-content content container-fluid">
@@ -1422,7 +1433,8 @@
                                                         <div class="prod-name">
                                                             {{ $line['display_name'] }}
                                                             @if($isVariant)
-                                                                <span style="font-weight:500;color:var(--text-hint)"> — {{ $line['sub_label'] }}</span>
+                                                                <span style="font-weight:500;color:var(--text-hint)"> —
+                                                                    {{ $line['sub_label'] }}</span>
                                                             @endif
                                                         </div>
                                                         <div class="prod-meta">
@@ -1467,8 +1479,7 @@
                                                 <div style="display:flex;gap:6px;align-items:center">
                                                     <input type="number" min="1" class="restock-input" placeholder="Qty"
                                                         value="10">
-                                                    <button class="btn-restock"
-                                                        data-action="{{ $restockUrl }}"
+                                                    <button class="btn-restock" data-action="{{ $restockUrl }}"
                                                         onclick="handleRestock(this)">
                                                         <i class="fa fa-plus"></i> Add
                                                     </button>
@@ -1518,56 +1529,6 @@
 
                 <!-- ═══ RIGHT: Sidebar ═══ -->
                 <div>
-
-                    <!-- Top Critical Items -->
-                    <div class="sidebar-section">
-                        <div class="sidebar-header">
-                            <h5>🔴 Most Critical</h5>
-                        </div>
-                        <div class="sidebar-body">
-                            @forelse($topCritical as $item)
-                                @php $isCritical = $item['severity'] === 'critical'; @endphp
-                                <div class="critical-item">
-                                    <div class="critical-dot"
-                                        style="background:{{ $isCritical ? 'var(--red)' : 'var(--amber)' }}"></div>
-                                    <span class="critical-name">
-                                        {{ Str::limit($item['display_name'] . ($item['sub_label'] ? ' — ' . $item['sub_label'] : ''), 22) }}
-                                    </span>
-                                    <span class="critical-stock {{ $isCritical ? '' : 'amber' }}">
-                                        {{ $item['stock'] }} left
-                                    </span>
-                                </div>
-                            @empty
-                                <div style="font-size:13px;color:var(--text-hint);text-align:center;padding:10px 0">
-                                    No critical items 🎉
-                                </div>
-                            @endforelse
-                        </div>
-                    </div>
-
-                    <!-- Alerts by Category -->
-                    <div class="sidebar-section">
-                        <div class="sidebar-header">
-                            <h5>Alerts by Category</h5>
-                        </div>
-                        <div class="sidebar-body">
-                            @forelse($byCategory as $cat)
-                                <div class="cat-breakdown-row">
-                                    <span class="cat-breakdown-name">{{ $cat->name }}</span>
-                                    <div class="cat-breakdown-count">
-                                        @if($cat->critical_count > 0)
-                                            <span class="mini-pill red">{{ $cat->critical_count }} critical</span>
-                                        @endif
-                                        @if($cat->low_count > 0)
-                                            <span class="mini-pill amber">{{ $cat->low_count }} low</span>
-                                        @endif
-                                    </div>
-                                </div>
-                            @empty
-                                <div style="font-size:13px;color:var(--text-hint)">No category data.</div>
-                            @endforelse
-                        </div>
-                    </div>
 
                     <!-- Alert Thresholds -->
                     <div class="sidebar-section">
@@ -1656,6 +1617,57 @@
                         </div>
                     </div>
 
+
+                    <!-- Top Critical Items -->
+                    <div class="sidebar-section">
+                        <div class="sidebar-header">
+                            <h5>🔴 Most Critical</h5>
+                        </div>
+                        <div class="sidebar-body">
+                            @forelse($topCritical as $item)
+                                @php $isCritical = $item['severity'] === 'critical'; @endphp
+                                <div class="critical-item">
+                                    <div class="critical-dot"
+                                        style="background:{{ $isCritical ? 'var(--red)' : 'var(--amber)' }}"></div>
+                                    <span class="critical-name">
+                                        {{ Str::limit($item['display_name'] . ($item['sub_label'] ? ' — ' . $item['sub_label'] : ''), 22) }}
+                                    </span>
+                                    <span class="critical-stock {{ $isCritical ? '' : 'amber' }}">
+                                        {{ $item['stock'] }} left
+                                    </span>
+                                </div>
+                            @empty
+                                <div style="font-size:13px;color:var(--text-hint);text-align:center;padding:10px 0">
+                                    No critical items 🎉
+                                </div>
+                            @endforelse
+                        </div>
+                    </div>
+
+                    <!-- Alerts by Category -->
+                    <div class="sidebar-section">
+                        <div class="sidebar-header">
+                            <h5>Alerts by Category</h5>
+                        </div>
+                        <div class="sidebar-body">
+                            @forelse($byCategory as $cat)
+                                <div class="cat-breakdown-row">
+                                    <span class="cat-breakdown-name">{{ $cat->name }}</span>
+                                    <div class="cat-breakdown-count">
+                                        @if($cat->critical_count > 0)
+                                            <span class="mini-pill red">{{ $cat->critical_count }} critical</span>
+                                        @endif
+                                        @if($cat->low_count > 0)
+                                            <span class="mini-pill amber">{{ $cat->low_count }} low</span>
+                                        @endif
+                                    </div>
+                                </div>
+                            @empty
+                                <div style="font-size:13px;color:var(--text-hint)">No category data.</div>
+                            @endforelse
+                        </div>
+                    </div>
+
                 </div>
                 <!-- /right sidebar -->
 
@@ -1739,20 +1751,20 @@
     @endif
 </script>
 <script>
-function restockAllCritical() {
-    @if($kpi['critical'] === 0)
-        Swal.fire({
-            icon: 'success',
-            title: 'All Clear!',
-            text: 'There are no critical products to restock.',
-            confirmButtonColor: '#303d89',
-        });
-        return;
-    @endif
+    function restockAllCritical() {
+        @if($kpi['critical'] === 0)
+            Swal.fire({
+                icon: 'success',
+                title: 'All Clear!',
+                text: 'There are no critical products to restock.',
+                confirmButtonColor: '#303d89',
+            });
+            return;
+        @endif
 
-    Swal.fire({
-        title: 'Restock All Critical',
-        html: `
+        Swal.fire({
+            title: 'Restock All Critical',
+            html: `
             <div style="text-align:left;font-family:'Inter',sans-serif">
                 <div style="background:#fce8e8;border:1px solid #f5c6c6;border-radius:8px;padding:12px 14px;margin-bottom:16px;display:flex;align-items:center;gap:10px">
                     <i class="fa fa-exclamation-circle" style="color:#b22222;font-size:16px;flex-shrink:0"></i>
@@ -1771,87 +1783,87 @@ function restockAllCritical() {
                 </div>
             </div>
         `,
-        showCancelButton: true,
-        confirmButtonText: '<i class="fa fa-refresh"></i> Restock Now',
-        cancelButtonText: 'Cancel',
-        confirmButtonColor: '#303d89',
-        cancelButtonColor: '#e3e5e8',
-        reverseButtons: true,
-        focusConfirm: false,
-        customClass: {
-            cancelButton: 'swal-cancel-btn',
-            popup: 'swal-stock-popup',
-        },
-        didOpen: () => {
-            // Style the cancel button text dark since it has a light bg
-            const cancelBtn = Swal.getCancelButton();
-            if (cancelBtn) cancelBtn.style.color = '#202223';
-        },
-        preConfirm: () => {
-            const val = parseInt(document.getElementById('swal-qty-input').value);
-            if (!val || val < 1) {
-                Swal.showValidationMessage('<i class="fa fa-exclamation-triangle"></i> Please enter a quantity of at least 1');
-                return false;
+            showCancelButton: true,
+            confirmButtonText: '<i class="fa fa-refresh"></i> Restock Now',
+            cancelButtonText: 'Cancel',
+            confirmButtonColor: '#303d89',
+            cancelButtonColor: '#e3e5e8',
+            reverseButtons: true,
+            focusConfirm: false,
+            customClass: {
+                cancelButton: 'swal-cancel-btn',
+                popup: 'swal-stock-popup',
+            },
+            didOpen: () => {
+                // Style the cancel button text dark since it has a light bg
+                const cancelBtn = Swal.getCancelButton();
+                if (cancelBtn) cancelBtn.style.color = '#202223';
+            },
+            preConfirm: () => {
+                const val = parseInt(document.getElementById('swal-qty-input').value);
+                if (!val || val < 1) {
+                    Swal.showValidationMessage('<i class="fa fa-exclamation-triangle"></i> Please enter a quantity of at least 1');
+                    return false;
+                }
+                return val;
             }
-            return val;
-        }
-    }).then((result) => {
-        if (!result.isConfirmed) return;
+        }).then((result) => {
+            if (!result.isConfirmed) return;
 
-        // Second confirmation
-        Swal.fire({
-            icon: 'warning',
-            title: 'Are you sure?',
-            html: `
+            // Second confirmation
+            Swal.fire({
+                icon: 'warning',
+                title: 'Are you sure?',
+                html: `
                 <div style="font-family:'Inter',sans-serif;font-size:13px;color:#6d7175">
                     You are about to add <strong style="color:#202223;font-size:15px">${result.value} units</strong>
                     to each of the <strong style="color:#b22222">{{ $kpi['critical'] }} critical</strong> items.<br><br>
                     This action will be logged in stock history and <strong>cannot be undone</strong>.
                 </div>
             `,
-            showCancelButton: true,
-            confirmButtonText: 'Yes, Restock All',
-            cancelButtonText: 'Go Back',
-            confirmButtonColor: '#007a5e',
-            cancelButtonColor: '#e3e5e8',
-            reverseButtons: true,
-            didOpen: () => {
-                const cancelBtn = Swal.getCancelButton();
-                if (cancelBtn) cancelBtn.style.color = '#202223';
-            }
-        }).then((confirm) => {
-            if (!confirm.isConfirmed) return;
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Restock All',
+                cancelButtonText: 'Go Back',
+                confirmButtonColor: '#007a5e',
+                cancelButtonColor: '#e3e5e8',
+                reverseButtons: true,
+                didOpen: () => {
+                    const cancelBtn = Swal.getCancelButton();
+                    if (cancelBtn) cancelBtn.style.color = '#202223';
+                }
+            }).then((confirm) => {
+                if (!confirm.isConfirmed) return;
 
-            // Show loading
-            Swal.fire({
-                title: 'Restocking…',
-                html: '<div style="font-family:Inter,sans-serif;font-size:13px;color:#6d7175">Please wait while stock is being updated.</div>',
-                allowOutsideClick: false,
-                allowEscapeKey: false,
-                didOpen: () => Swal.showLoading(),
+                // Show loading
+                Swal.fire({
+                    title: 'Restocking…',
+                    html: '<div style="font-family:Inter,sans-serif;font-size:13px;color:#6d7175">Please wait while stock is being updated.</div>',
+                    allowOutsideClick: false,
+                    allowEscapeKey: false,
+                    didOpen: () => Swal.showLoading(),
+                });
+
+                document.getElementById('restockAllQty').value = result.value;
+                document.getElementById('restockAllForm').submit();
             });
-
-            document.getElementById('restockAllQty').value = result.value;
-            document.getElementById('restockAllForm').submit();
         });
-    });
-}
+    }
 </script>
 
 @if(session('success') && str_contains(session('success'), 'critical'))
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        Swal.fire({
-            icon: 'success',
-            title: 'Restocked!',
-            text: '{{ session('success') }}',
-            toast: true,
-            position: 'top-end',
-            showConfirmButton: false,
-            timer: 4000,
-            timerProgressBar: true,
-            customClass: { popup: 'swal-stock-popup' },
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            Swal.fire({
+                icon: 'success',
+                title: 'Restocked!',
+                text: '{{ session('success') }}',
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 4000,
+                timerProgressBar: true,
+                customClass: { popup: 'swal-stock-popup' },
+            });
         });
-    });
-</script>
+    </script>
 @endif

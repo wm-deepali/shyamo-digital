@@ -13,38 +13,7 @@
       ->first(fn($v, $k) => str_contains($slug, $k), 'fa-layer-group');
   @endphp
 
-  <section class="listing-banner">
-    <div class="container">
-      <ul class="crumb">
-        <li><a href="{{ url('/') }}">Home</a></li>
-        <li><i class="fa-solid fa-chevron-right"></i></li>
-        <li class="current">Shop All</li>
-      </ul>
-      <div class="banner-grid">
-        <div class="banner-content">
-          <span class="eyebrow">Shop All Products</span>
-          <h1 class="banner-title">Everything Your Phone <span>Needs.</span></h1>
-          <p class="banner-desc">Chargers, earbuds, cables, power banks and covers, all in one place. Filter by phone
-            model, budget and usage to find your match.</p>
-          <div class="banner-btns">
-            <a href="#listingMain" class="btn btn-black">Shop All Products</a>
-            <a href="#listingCollect" class="btn btn-outline-black">Find Your Device</a>
-          </div>
-          <ul class="banner-note">
-            <li>Free Shipping above ₹499</li>
-            <li>Secure Payments</li>
-            <li>Easy Returns</li>
-          </ul>
-        </div>
-        <div class="banner-visual">
-          <span class="banner-panel"></span>
-          <img src="{{ asset('assets/images/home/banner-hero.png') }}" alt="Goolie chargers, earbuds and mobile covers" />
-          <div class="img-tag"><span class="tag-gem"></span><span class="tag-text"><b>Goolie</b><small>by Shyamo
-                Digital</small></span></div>
-        </div>
-      </div>
-    </div>
-  </section>
+  @include('partials.page-hero-listing')
 
   <section class="listing-collect" id="listingCollect">
     <div class="container">

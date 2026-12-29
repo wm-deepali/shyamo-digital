@@ -1,35 +1,38 @@
 @php
-    $base      = $seo ?? null;                    // route-level row (from composer)
-    $seo       = $seoOverride ?? $base;           // per-record override (from controller)
-    $site      = $general->site_name ?: config('app.name');
-    $hasTitle  = $__env->hasSection('title');
-    $hasMeta   = $__env->hasSection('meta');
+    $base = $seo ?? null;                    // route-level row (from composer)
+    $seo = $seoOverride ?? $base;           // per-record override (from controller)
+    $site = $general->site_name ?: config('app.name');
+    $hasTitle = $__env->hasSection('title');
+    $hasMeta = $__env->hasSection('meta');
 
     $abs = function ($path) {
-        if (!$path) return null;
+        if (!$path)
+            return null;
         return \Illuminate\Support\Str::startsWith($path, ['http://', 'https://']) ? $path : url($path);
     };
 
     $fallbackImg = $general->header_logo ? asset('storage/' . $general->header_logo) : null;
 
-    $title     = $seo->meta_title ?? $site;
-    $desc      = $seo->meta_description ?? null;
+    $title = $seo->meta_title ?? html_entity_decode($__env->yieldContent('title', $site), ENT_QUOTES);
+    $desc = $seo->meta_description ?? null;
     $canonical = $seo->canonical_url ?? url()->current();
-    $robots    = $seo->robots ?? 'index, follow';
+    $robots = $seo->robots ?? 'index, follow';
 
-    $ogTitle   = $seo->og_title ?? $title;
-    $ogDesc    = $seo->og_description ?? $desc;
-    $ogImage   = $abs($seo->og_image ?? null) ?: $fallbackImg;
+    $ogTitle = $seo->og_title ?? $title;
+    $ogDesc = $seo->og_description ?? $desc;
+    $ogImage = $abs($seo->og_image ?? null) ?: $fallbackImg;
 
-    $twTitle   = $seo->twitter_title ?? $ogTitle;
-    $twDesc    = $seo->twitter_description ?? $ogDesc;
-    $twImage   = $abs($seo->twitter_image ?? null) ?: $ogImage;
+    $twTitle = $seo->twitter_title ?? $ogTitle;
+    $twDesc = $seo->twitter_description ?? $ogDesc;
+    $twImage = $abs($seo->twitter_image ?? null) ?: $ogImage;
 @endphp
 
-@if ($hasTitle)
+@if (!empty($seo?->meta_title))
+    <title>{{ $seo->meta_title }}</title>
+@elseif ($hasTitle)
     <title>@yield('title')</title>
 @else
-    <title>{{ $title }}</title>
+    <title>{{ $site }}</title>
 @endif
 
 @if ($hasMeta)
@@ -71,7 +74,8 @@
     @if (!empty($seo?->schema_markup))
         @php $schema = json_decode($seo->schema_markup, true); @endphp
         @if ($schema)
-            <script type="application/ld+json">{!! json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
+            <script
+                type="application/ld+json">{!! json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
         @endif
     @endif
 @endif

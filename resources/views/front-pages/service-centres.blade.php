@@ -6,32 +6,8 @@
 @endpush
 
 @section('content')
-    <section class="comman-banner">
-        <div class="container">
-            <ul class="crumb">
-                <li><a href="{{ route('home') }}">Home</a></li>
-                <li><i class="fa-solid fa-chevron-right"></i></li>
-                <li class="current">Service Centre</li>
-            </ul>
 
-            <div class="banner-grid">
-                <div class="banner-content">
-                    <p class="eyebrow">Support Near You</p>
-                    <h1>Find a Service Centre. <br /><span>Help is Close By.</span></h1>
-                    <p class="banner-text">Search by PIN code, city or centre name to find the location nearest to you.</p>
-                    <div class="banner-btns">
-                        <a href="#centres" class="btn btn-black">Find a Centre</a>
-                    </div>
-                </div>
-
-                <div class="banner-visual">
-                    <span class="banner-panel"></span>
-                    <img src="{{ asset('assets/images/home/banner-hero.png') }}" alt="Service centres" />
-                    <span class="banner-tag"><i class="fa-solid fa-location-dot"></i>Service Centre</span>
-                </div>
-            </div>
-        </div>
-    </section>
+    @include('partials.page-hero', ['page' => 'service_centres', 'crumb' => 'Service Centre', 'icon' => 'fa-location-dot'])
 
     <section class="service-secA" id="centres">
         <div class="container">

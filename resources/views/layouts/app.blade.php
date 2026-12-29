@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="csrf-token" content="{{ csrf_token() }}" />
-  <title>@yield('title', $general->site_name ?: 'Shyamo Digital')</title>
+  @include('layouts.seo')
   @if ($general->favicon_url)
     <link rel="icon" href="{{ $general->favicon_url }}">
   @endif
@@ -762,6 +762,7 @@
         headers: { Accept: "application/json" }
       })
         .done(function (res) {
+          var sent = window.fireTrackingEvents(res.tracking_events);
           if (isWish) {
             var $all = $('.js-wish[data-id="' + $el.data("id") + '"]');
             $all.toggleClass("active", res.added).attr("aria-pressed", res.added);
@@ -772,7 +773,7 @@
           }
 
           if ($el.hasClass("js-buy-now")) {
-            window.location = "{{ route('checkout') }}";
+            setTimeout(function () { window.location = "{{ route('checkout') }}"; }, sent ? 300 : 0);
             return;
           }
 
@@ -924,6 +925,16 @@
       }, true);
     })();
   </script>
+
+  @php
+    $pageEvents = array_filter([$trackingEvents ?? null, session('tracking_events')]);
+  @endphp
+  @if ($pageEvents)
+    <script>
+      @json(array_values($pageEvents)).forEach(window.fireTrackingEvents);
+    </script>
+  @endif
+
   @stack('scripts')
   @include('layouts.tracking-body-bottom')
 

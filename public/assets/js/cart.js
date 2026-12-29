@@ -1,3 +1,24 @@
+// Server sends { ga4: {name, params}, meta: {name, params, event_id?} }. Returns true if something was sent.
+window.fireTrackingEvents = function (events) {
+  if (!events) return false;
+  var sent = false;
+
+  try {
+    if (events.ga4 && typeof gtag === "function") {
+      gtag("event", events.ga4.name, events.ga4.params || {});
+      sent = true;
+    }
+    if (events.meta && typeof fbq === "function") {
+      // eventID de-duplicates against server side (CAPI) events
+      var opts = events.meta.event_id ? { eventID: events.meta.event_id } : undefined;
+      fbq("track", events.meta.name, events.meta.params || {}, opts);
+      sent = true;
+    }
+  } catch (e) { /* tracking must never break the cart */ }
+
+  return sent;
+};
+
 $(function () {
   var urls = window.cartUrls;
   var onCartPage = $(".cart-secA, .cart-empty").length > 0;
@@ -16,7 +37,12 @@ $(function () {
 
   function done(r) {
     if (!r.status) return showToast("Not Updated", r.message, "error");
-    if (onCartPage) return location.reload();
+
+    var sent = fireTrackingEvents(r.tracking_events); // AddToCart / RemoveFromCart
+    if (onCartPage) {
+      // give the pixel requests a moment before the reload
+      return setTimeout(function () { location.reload(); }, sent ? 300 : 0);
+    }
     updateMiniCart(r);
   }
 
@@ -38,7 +64,10 @@ $(function () {
     if (btn.data("wished")) return removeItem(btn.data("id"));
 
     $.post(urls.wishlist, { product_id: btn.data("product") })
-      .done(function () { removeItem(btn.data("id")); })
+      .done(function (r) {
+        fireTrackingEvents(r.tracking_events); // AddToWishlist
+        removeItem(btn.data("id"));
+      })
       .fail(failed);
   });
 

@@ -1,12 +1,24 @@
 <?php
 
 namespace App\Http\Controllers;
-
-use App\Models\{Attribute, Category, CategoryAttribute, Collection, Coupon, DeviceBrand, HomeItem, Product, ProductReview, ProductReviewImage, HomeHeading, ShippingSetting};
+use App\Support\Seo;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use App\Models\{Attribute, Category, CategoryAttribute, Collection, Coupon, DeviceBrand, HomeItem, Product, ProductReview, ProductReviewImage, HomeHeading, ShippingSetting, ContactEnquiry, Faq, Setting};
 
 class FrontController extends Controller
 {
+
+    private const TYPES = [
+        'Product Information',
+        'Product Compatibility',
+        'Order Status',
+        'Payment Related',
+        'Shipping & Delivery',
+        'Return & Replacement',
+        'General Enquiry',
+    ];
+
     public function home()
     {
         $hasProducts = fn($q) => $q->where('status', 1)
@@ -70,7 +82,7 @@ class FrontController extends Controller
             'points' => $homeItems->get('point', collect()),
             'headings' => HomeHeading::allForHome(),
             'shipping' => ShippingSetting::current(),
-        ]);
+        ])->with('seoOverride', Seo::home());
     }
 
     // price cards: a range is shown only when it has a product
@@ -193,7 +205,7 @@ class FrontController extends Controller
             'priceRanges',
             'offers',
             'hasRatings'
-        ));
+        ))->with('seoOverride', Seo::basic('All Categories', 'CollectionPage'));
     }
 
     public function category(Request $request, string $slug)
@@ -286,7 +298,7 @@ class FrontController extends Controller
             'filterCategories' => Category::active()->parents()->ordered()->get(),
             'deviceBrands' => DeviceBrand::where('status', 1)->orderBy('sort_order')->orderBy('name')->get(),
             'offers' => Collection::where('status', 1)->orderBy('sort_order')->get(),
-        ]);
+        ])->with('seoOverride', Seo::category($category, $activeSub, $products));
     }
 
     public function products(Request $request)
@@ -400,7 +412,7 @@ class FrontController extends Controller
             'alsoLike' => $this->cards()->inRandomOrder()->limit(8)->get(),
             'deviceBrands' => DeviceBrand::where('status', 1)->orderBy('sort_order')->orderBy('name')->get(),
             'offers' => Collection::where('status', 1)->orderBy('sort_order')->get(),
-        ]);
+        ])->with('seoOverride', Seo::products($products));
     }
 
     public function product(Request $request, string $slug)
@@ -512,6 +524,8 @@ class FrontController extends Controller
 
         $recentIds = array_values(array_diff(session('recently_viewed', []), [$product->id]));
 
+        $viewItemScript = \App\Services\Tracking\PixelTracker::viewItemScript($product);
+
         return view('front-pages.product-detail', [
             'ratingCounts' => $ratingCounts,
             'reviewSort' => $reviewSort,
@@ -534,7 +548,8 @@ class FrontController extends Controller
             'recent' => $recentIds
                 ? $this->cards()->whereIn('id', $recentIds)->get()->sortBy(fn($p) => array_search($p->id, $recentIds))->values()
                 : collect(),
-        ]);
+            'viewItemScript' => $viewItemScript,
+        ])->with('seoOverride', Seo::product($product));
     }
 
     private function cards()
@@ -591,7 +606,7 @@ class FrontController extends Controller
             ->mapWithKeys(fn($c) => [$c->state_id => $c->state->name])
             ->sort();
 
-        return view('front-pages.service-centres', compact('centres', 'states'));
+        return view('front-pages.service-centres', compact('centres', 'states'))->with('seoOverride', Seo::basic('Service Centre'));
     }
 
     public function page(string $slug)
@@ -599,7 +614,7 @@ class FrontController extends Controller
         $page = \App\Models\DynamicPage::active()->where('slug', $slug)->firstOrFail();
         $setting = \App\Models\Setting::first();
 
-        return view('front-pages.dynamic-page', compact('page', 'setting'));
+        return view('front-pages.dynamic-page', compact('page', 'setting'))->with('seoOverride', Seo::cms($page));
     }
 
     public function faqs()
@@ -615,7 +630,7 @@ class FrontController extends Controller
             ->orderBy('id')
             ->get();
 
-        return view('front-pages.faqs', compact('categories', 'faqs'));
+        return view('front-pages.faqs', compact('categories', 'faqs'))->with('seoOverride', Seo::faqs($faqs));
     }
 
     public function blogs(Request $request)
@@ -647,7 +662,7 @@ class FrontController extends Controller
             ->withQueryString()
             ->fragment('blog-latest');
 
-        return view('front-pages.blogs', compact('categories', 'active', 'featured', 'blogs'));
+        return view('front-pages.blogs', compact('categories', 'active', 'featured', 'blogs'))->with('seoOverride', Seo::blogs($blogs));
     }
 
     public function blogDetail(string $slug)
@@ -673,7 +688,59 @@ class FrontController extends Controller
             );
         }
 
-        return view('front-pages.blog-detail', compact('blog', 'recent', 'related'));
+        return view('front-pages.blog-detail', compact('blog', 'recent', 'related'))->with('seoOverride', Seo::blog($blog));
+    }
+
+    public function contact()
+    {
+        $setting = Setting::current();
+        $query = urlencode($setting->business_address ?: 'New Delhi India');
+
+        // admin may save an embed URL or the full <iframe> code; a normal share link can't be framed
+        $map = trim((string) $setting->google_map_url);
+        if (preg_match('/src=["\']([^"\']+)["\']/', $map, $m)) {
+            $map = html_entity_decode($m[1]);
+        }
+        if (!str_contains($map, '/embed') && !str_contains($map, 'output=embed')) {
+            $map = "https://www.google.com/maps?q={$query}&output=embed";
+        }
+
+        return view('front-pages.contact', [
+            'setting' => $setting,
+            'tel' => preg_replace('/[^\d+]/', '', (string) $setting->phone),
+            'mapSrc' => $map,
+            'directionsUrl' => "https://www.google.com/maps/dir/?api=1&destination={$query}",
+            'faqs' => Faq::where('status', 1)->orderBy('sort_order')->limit(5)->get(),
+            'types' => self::TYPES,
+        ])->with('seoOverride', Seo::basic('Contact Us', 'ContactPage'));
+    }
+
+    public function contactStore(Request $request)
+    {
+        $data = $request->validate([
+            'name' => 'required|string|max:100',
+            'phone' => ['required', 'max:20', 'regex:/^\+?[0-9\s\-]{10,}$/'],
+            'email' => 'required|email|max:150',
+            'enquiry_type' => ['required', Rule::in(self::TYPES)],
+            'order_id' => 'nullable|string|max:50',
+            'message' => 'required|string|max:2000',
+        ]);
+
+        $data['topic'] = $data['enquiry_type'];
+        unset($data['enquiry_type']);
+
+        ContactEnquiry::create($data + ['ip_address' => $request->ip()]);
+
+        $message = 'Thank you! Your enquiry has been sent.';
+
+        return $request->expectsJson()
+            ? response()->json(['message' => $message])
+            : back()->with('success', $message);
+    }
+
+    public function about()
+    {
+        return view('front-pages.about', ['about' => \App\Models\AboutSection::keyed()])->with('seoOverride', Seo::basic('About Us', 'AboutPage'));
     }
 
 }
