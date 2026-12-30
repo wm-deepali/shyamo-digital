@@ -54,13 +54,15 @@ class AdminSettingController extends Controller
     {
         $gst = $request->boolean('gst_enabled');
 
-        // PAN is characters 3 to 12 of the GSTIN, so fill it if left blank
+        $pan = strtoupper(trim((string) $request->company_pan));
+
         if ($gst) {
             $gstin = strtoupper(trim((string) $request->company_gstin));
-            $pan = strtoupper(trim((string) $request->company_pan)) ?: substr($gstin, 2, 10);
-
-            $request->merge(['company_gstin' => $gstin, 'company_pan' => $pan]);
+            $pan = $pan ?: substr($gstin, 2, 10); // take PAN from GSTIN if blank
+            $request->merge(['company_gstin' => $gstin]);
         }
+
+        $request->merge(['company_pan' => $pan ?: null]);
 
         $rules = [
             // Company
@@ -84,10 +86,12 @@ class AdminSettingController extends Controller
             'terms_conditions' => 'nullable|string',
         ];
 
-        // GSTIN / PAN are required only when GST is enabled
+        // PAN is always optional
+        $rules['company_pan'] = ['nullable', 'string', 'size:10', 'regex:/^[A-Z]{5}[0-9]{4}[A-Z]$/i'];
+
+        // GSTIN is required only when GST is enabled
         if ($gst) {
             $rules['company_gstin'] = ['required', 'string', 'size:15', 'regex:/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/i'];
-            $rules['company_pan'] = ['required', 'string', 'size:10', 'regex:/^[A-Z]{5}[0-9]{4}[A-Z]$/i'];
         }
 
         $validated = $request->validate($rules, [
@@ -109,7 +113,6 @@ class AdminSettingController extends Controller
 
         if (!$gst) {
             $validated['company_gstin'] = null;
-            $validated['company_pan'] = null;
         }
 
         // Logo upload (replace the old file)

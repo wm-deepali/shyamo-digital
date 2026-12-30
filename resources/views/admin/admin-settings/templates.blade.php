@@ -1479,8 +1479,12 @@
                             <div class="sp-field" style="margin:0">
                                 <label class="sp-label">Template Type</label>
                                 <select class="sp-select" id="tpl-type-{{ $evKey }}">
-                                    <option value="transactional" {{ $tplType === 'transactional' ? 'selected' : '' }}>Transactional</option>
-                                </select>
+    <option value="transactional" {{ $tplType === 'transactional' ? 'selected' : '' }}>Transactional</option>
+
+    @if (in_array($evKey, ['coupon', 'abandoned-cart', 'promotional']))
+        <option value="promotional" {{ $tplType === 'promotional' ? 'selected' : '' }}>Promotional</option>
+    @endif
+</select>
                                 <div class="sp-help">Use Transactional for OTP and order alerts</div>
                             </div>
                         </div>

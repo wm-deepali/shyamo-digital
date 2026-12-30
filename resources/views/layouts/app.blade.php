@@ -45,6 +45,7 @@
     $dash = fn($tab) => $authUser ? route('user.dashboard.index') . '#tab-' . $tab : 'javascript:void(0)';
     $brand = $general->brand_name ?: 'Goolie';
     $social = $general->socialLinks();
+    $footerPages = \App\Models\DynamicPage::orderBy('heading')->get(['heading', 'slug']);
   @endphp
 
   @include('layouts.tracking-body-top')
@@ -370,29 +371,32 @@
             </ul>
           </div>
 
-          <div class="foot-col">
-            <h4>Customer Support</h4>
-            <ul>
-              <li><a href="{{ route('contact') }}">Contact Us</a></li>
-              <li><a href="{{ route('faqs') }}">FAQs</a></li>
-              <li><a href="{{ route('service-centres') }}">Service Centre</a></li>
-              <li><a href="{{ $dash(2) }}">Track Your Order</a></li>
-              <li><a href="{{ route('page.show', 'shipping-policy') }}">Shipping Policy</a></li>
-              <li><a href="{{ route('page.show', 'refund-cancellation-policy') }}">Return &amp; Refund Policy</a></li>
-              <li><a href="{{ route('page.show', 'returns-exchange') }}">Returns &amp; Exchange</a></li>
-            </ul>
-          </div>
+          @if ($footerPages->isNotEmpty())
+            <div class="foot-col">
+              <h4>Policies &amp; Terms</h4>
+              <ul>
+                @foreach ($footerPages as $page)
+                  <li><a href="{{ route('page.show', $page->slug) }}">{{ $page->heading }}</a></li>
+                @endforeach
+              </ul>
+            </div>
+          @endif
 
           <div class="foot-col">
             <h4>Company</h4>
             <ul>
               <li><a href="{{ route('about') }}">About Goolie</a></li>
-              <li><a href="{{ route('about') }}">About Shyamo Digital</a></li>
+              <li><a href="{{ route('about') }}">About Us</a></li>
+              <li><a href="{{ route('contact') }}">Contact Us</a></li>
+              <li><a href="{{ route('faqs') }}">FAQ</a></li>
               <li><a href="{{ route('blogs') }}">Blogs</a></li>
-              <li><a href="{{ route('page.show', 'privacy-policy') }}">Privacy Policy</a></li>
-              <li><a href="{{ route('page.show', 'terms-conditions') }}">Terms &amp; Conditions</a></li>
+              <li><a href="{{ route('service-centres') }}">Service Centre</a></li>
+              <li><a href="{{ $dash(2) }}" @guest('customer') data-model=".login-pop" @endguest>Track Your Order</a>
+              </li>
             </ul>
           </div>
+
+
         </div>
       </div>
     </div>

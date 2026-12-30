@@ -41,7 +41,8 @@
                             <input type="file" id="invLogoInput" name="company_logo" accept=".jpg,.jpeg,.png,.webp">
                             <div class="upload-icon"><i class="fa fa-cloud-upload"></i></div>
                             <div class="upload-label">Upload Invoice Logo</div>
-                            <div class="upload-sub">PNG, JPG, WEBP (max 2MB) · recommended 300×80px, will appear on PDF invoices</div>
+                            <div class="upload-sub">PNG, JPG, WEBP (max 2MB) · recommended 300×80px, will appear on PDF
+                                invoices</div>
                         </div>
 
                         @if(!empty($invoice_setting->company_logo))
@@ -66,7 +67,8 @@
                     <div class="field-group col-full">
                         <label class="field-label">Full Registered Address <span class="req">*</span></label>
                         <textarea class="field-textarea" name="company_address" rows="3"
-                            placeholder="House / Building No., Street, Area" required>{{ old('company_address', $invoice_setting->company_address ?? '') }}</textarea>
+                            placeholder="House / Building No., Street, Area"
+                            required>{{ old('company_address', $invoice_setting->company_address ?? '') }}</textarea>
                     </div>
                     <div class="field-group">
                         <label class="field-label">Country</label>
@@ -82,7 +84,8 @@
                                 </option>
                             @endforeach
                         </select>
-                        <span class="field-hint gst-field">Used to decide CGST + SGST (same state) or IGST (other state).</span>
+                        <span class="field-hint gst-field">Used to decide CGST + SGST (same state) or IGST (other
+                            state).</span>
                     </div>
                     <div class="field-group">
                         <label class="field-label">City <span class="req">*</span></label>
@@ -98,8 +101,25 @@
 
                     <div class="field-group">
                         <label class="field-label">Pin Code <span class="req">*</span></label>
-                        <input type="text" name="company_pincode" class="field-input" placeholder="226001" maxlength="6" required
-                            value="{{ old('company_pincode', $invoice_setting->company_pincode ?? '') }}">
+                        <input type="text" name="company_pincode" class="field-input" placeholder="226001" maxlength="6"
+                            required value="{{ old('company_pincode', $invoice_setting->company_pincode ?? '') }}">
+                    </div>
+
+                    {{-- master switch --}}
+                    <div class="field-group col-full">
+                        <div class="toggle-row">
+                            <div>
+                                <div class="toggle-info-label">Enable GST</div>
+                                <div class="toggle-info-sub">
+                                    When off, no GST is charged and none is shown on the site, cart, orders, invoices or
+                                    emails.
+                                </div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" name="gst_enabled" id="gstEnabled" value="1" {{ $gstOn ? 'checked' : '' }}>
+                                <span class="toggle-track"></span>
+                            </label>
+                        </div>
                     </div>
 
                     <div class="field-group gst-field">
@@ -109,7 +129,7 @@
                             value="{{ old('company_gstin', $invoice_setting->company_gstin ?? '') }}">
                         <span class="field-hint">15-character GST Identification Number.</span>
                     </div>
-                    <div class="field-group gst-field">
+                    <div class="field-group">
                         <label class="field-label">PAN Number</label>
                         <input type="text" name="company_pan" class="field-input monospace" placeholder="AAAAA0000A"
                             maxlength="10" value="{{ old('company_pan', $invoice_setting->company_pan ?? '') }}">
@@ -139,21 +159,8 @@
             <!-- Tax / GST -->
             <div class="settings-section" id="inv-tax">
                 <div class="settings-section-title"><i class="fa-solid fa-percent"></i> Tax / GST Settings</div>
-                <p class="settings-section-desc">Switch GST on or off for the whole store and choose how prices are treated.</p>
-
-                {{-- master switch --}}
-                <div class="toggle-row">
-                    <div>
-                        <div class="toggle-info-label">Enable GST</div>
-                        <div class="toggle-info-sub">
-                            When off, no GST is charged and none is shown on the site, cart, orders, invoices or emails.
-                        </div>
-                    </div>
-                    <label class="toggle-switch">
-                        <input type="checkbox" name="gst_enabled" id="gstEnabled" value="1" {{ $gstOn ? 'checked' : '' }}>
-                        <span class="toggle-track"></span>
-                    </label>
-                </div>
+                <p class="settings-section-desc">Switch GST on or off for the whole store and choose how prices are
+                    treated.</p>
 
                 <div class="form-grid gst-field" style="margin-top:16px">
                     <div class="field-group">
@@ -324,5 +331,18 @@
         });
 
         preview();
+
+        const gstToggle = el('gstEnabled');
+        const gstin = gstToggle.form.elements['company_gstin'];
+
+        function toggleGst() {
+            gstToggle.form.querySelectorAll('.gst-field').forEach(function (box) {
+                box.style.display = gstToggle.checked ? '' : 'none';
+            });
+            gstin.required = gstToggle.checked; // required only when GST is on
+        }
+
+        gstToggle.addEventListener('change', toggleGst);
+        toggleGst();
     })();
 </script>

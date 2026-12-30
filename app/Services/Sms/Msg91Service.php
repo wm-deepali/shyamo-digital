@@ -3,6 +3,7 @@
 namespace App\Services\Sms;
 
 use App\Models\SmsSetting;
+use App\Models\SmsTemplate;
 use Illuminate\Support\Facades\Log;
 
 class Msg91Service
@@ -39,12 +40,19 @@ class Msg91Service
         // Turn a literal "\n" (e.g. saved in the DB) into a real line break
         $message = str_replace('\n', "\n", $message);
 
+        // Route 1 for promotional templates, route 4 for all others
+        $isPromotional = $dltTemplateId && SmsTemplate::where('dlt_template_id', $dltTemplateId)
+            ->where('template_type', 'promotional')
+            ->exists();
+
+        $route = $isPromotional ? 1 : 4;
+
         $params = [
             'authkey' => $this->authKey,
             'mobiles' => $mobiles,
             'sender' => $this->senderId,
             'message' => $message,   // no urlencode()
-            'route' => $this->route,
+            'route' => $route,
             'country' => $this->country,
         ];
 
