@@ -36,11 +36,14 @@ class Msg91Service
         // API accepts comma-separated mobiles
         $mobiles = is_array($to) ? implode(',', $to) : $to;
 
+        // Turn a literal "\n" (e.g. saved in the DB) into a real line break
+        $message = str_replace('\n', "\n", $message);
+
         $params = [
             'authkey' => $this->authKey,
             'mobiles' => $mobiles,
             'sender' => $this->senderId,
-            'message' => urlencode($message),
+            'message' => $message,   // no urlencode()
             'route' => $this->route,
             'country' => $this->country,
         ];
@@ -56,6 +59,7 @@ class Msg91Service
         }
 
         $url = 'http://sms.webmingo.in/api/sendhttp.php?' . http_build_query($params);
+        // dd($url);
 
         try {
             $ch = curl_init();
@@ -70,11 +74,11 @@ class Msg91Service
             if ($curlErr) {
                 Log::error('MSG91 cURL error', ['error' => $curlErr, 'mobile' => $mobiles]);
                 return ['success' => false, 'response' => $curlErr];
-                }
-                
-                // The webmingo API returns a numeric message ID on success, or an error string
-                $isSuccess = $response !== false && trim($response) !== '';
-                
+            }
+
+            // The webmingo API returns a numeric message ID on success, or an error string
+            $isSuccess = $response !== false && trim($response) !== '';
+
             if (!$isSuccess) {
                 Log::warning('MSG91 SMS failed', ['response' => $response, 'mobile' => $mobiles]);
             }

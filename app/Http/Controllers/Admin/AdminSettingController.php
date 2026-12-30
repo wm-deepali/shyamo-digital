@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Storage;
 
 class AdminSettingController extends Controller
 {
-    // ðŸ”¹ Show form
+    // Show form
     public function index(Request $request)
     {
         $states = State::all();
@@ -54,6 +54,14 @@ class AdminSettingController extends Controller
     {
         $gst = $request->boolean('gst_enabled');
 
+        // PAN is characters 3 to 12 of the GSTIN, so fill it if left blank
+        if ($gst) {
+            $gstin = strtoupper(trim((string) $request->company_gstin));
+            $pan = strtoupper(trim((string) $request->company_pan)) ?: substr($gstin, 2, 10);
+
+            $request->merge(['company_gstin' => $gstin, 'company_pan' => $pan]);
+        }
+
         $rules = [
             // Company
             'company_name' => 'required|string|max:255',
@@ -66,7 +74,7 @@ class AdminSettingController extends Controller
             'company_email' => 'nullable|email|max:255',
             // Invoice
             'invoice_prefix' => 'required|string|max:20',
-            'invoice_serial' => 'required|integer|min:1',
+            'invoice_serial' => ['required', 'regex:/^\d{1,9}$/', 'not_regex:/^0+$/'],
             'invoice_year_format' => 'nullable|in:none,slash,year',
             'invoice_separator' => 'nullable|string|max:5',
             'invoice_date_format' => 'nullable|in:d/m/Y,d M Y,m-d-Y',
@@ -82,7 +90,13 @@ class AdminSettingController extends Controller
             $rules['company_pan'] = ['required', 'string', 'size:10', 'regex:/^[A-Z]{5}[0-9]{4}[A-Z]$/i'];
         }
 
-        $validated = $request->validate($rules);
+        $validated = $request->validate($rules, [
+            'invoice_serial.regex' => 'Serial number must contain digits only.',
+            'invoice_serial.not_regex' => 'Serial number must be 1 or more.',
+        ]);
+
+        // 0001 is saved as 1; the zeros are added back when shown
+        $validated['invoice_serial'] = (int) $validated['invoice_serial'];
 
         // GST switch (business_type is kept in sync for any older code that still reads it)
         $validated['gst_enabled'] = $gst;
@@ -93,10 +107,7 @@ class AdminSettingController extends Controller
         $validated['auto_generate_invoice'] = $request->has('auto_generate_invoice');
         $validated['email_invoice_customer'] = $request->has('email_invoice_customer');
 
-        if ($gst) {
-            $validated['company_gstin'] = strtoupper($validated['company_gstin']);
-            $validated['company_pan'] = strtoupper($validated['company_pan']);
-        } else {
+        if (!$gst) {
             $validated['company_gstin'] = null;
             $validated['company_pan'] = null;
         }
@@ -127,26 +138,19 @@ class AdminSettingController extends Controller
             $setting = InvoiceSetting::lockForUpdate()->first();
 
             if (!$setting) {
-                return 'INV/00001';
+                return 'INV/0001';
             }
 
             $serial = $setting->invoice_serial;
-            $year = now()->year;
-            $nextYear = substr($year + 1, -2);
 
-            $yearPart = '';
-            switch ($setting->invoice_year_format) {
-                case 'slash':
-                    $yearPart = $year . '-' . $nextYear;
-                    break;
-                case 'year':
-                    $yearPart = $year;
-                    break;
-                case 'none':
-                default:
-                    $yearPart = '';
-                    break;
-            }
+            // Indian financial year starts in April
+            $fy = now()->month >= 4 ? now()->year : now()->year - 1;
+
+            $yearPart = match ($setting->invoice_year_format) {
+                'slash' => $fy . '-' . substr($fy + 1, -2),
+                'year' => now()->year,
+                default => '',
+            };
 
             $parts = [];
             if (!empty($setting->invoice_prefix)) {
@@ -155,7 +159,7 @@ class AdminSettingController extends Controller
             if (!empty($yearPart)) {
                 $parts[] = $yearPart;
             }
-            $parts[] = str_pad($serial, 5, '0', STR_PAD_LEFT);
+            $parts[] = str_pad($serial, 4, '0', STR_PAD_LEFT);
 
             $invoiceNumber = implode(
                 $setting->invoice_separator ?: '/',

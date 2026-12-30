@@ -3,6 +3,63 @@
 
 @push('styles')
   <link rel="stylesheet" href="{{ asset('assets/sass/payment/payment.css') }}">
+  <style>
+    .pay-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 999999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(0, 0, 0, .65);
+      cursor: wait;
+    }
+
+    .pay-loader[hidden] {
+      display: none;
+    }
+
+    .pl-box {
+      background: #fff;
+      border-radius: 12px;
+      padding: 30px;
+      max-width: 360px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .pl-box strong {
+      display: block;
+      font-size: 18px;
+      margin-bottom: 6px;
+    }
+
+    .pl-spin {
+      display: block;
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 16px;
+      border: 4px solid #ddd;
+      border-top-color: #000;
+      border-radius: 50%;
+      animation: plSpin .8s linear infinite;
+    }
+
+    .pay-loader.is-error {
+      cursor: default;
+    }
+
+    .is-error .pl-spin {
+      display: none;
+    }
+
+    @keyframes plSpin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
 @endpush
 
 @section('content')
@@ -297,6 +354,15 @@
       </div>
     </div>
   </section>
+
+  <div id="payLoader" class="pay-loader" role="alertdialog" aria-live="assertive" tabindex="-1" hidden>
+    <div class="pl-box">
+      <span class="pl-spin" aria-hidden="true"></span>
+      <strong class="pl-title"></strong>
+      <p class="pl-text"></p>
+      <a href="{{ url('/') }}" class="pl-home" hidden>Go to home</a>
+    </div>
+  </div>
 @endsection
 
 @push('scripts')
@@ -311,6 +377,36 @@
       var token = "{{ csrf_token() }}";
       var busy = false;
 
+      var $loader = $("#payLoader").appendTo("body");
+
+      function showLoader(title, text) {
+        $loader.find(".pl-title").text(title);
+        $loader.find(".pl-text").text(text);
+        $loader.prop("hidden", false);
+        $("body").children().not($loader).prop("inert", true); // blocks clicks and keyboard
+        $loader.trigger("focus");
+      }
+
+      function hideLoader() {
+        $loader.prop("hidden", true);
+        $("body").children().not($loader).prop("inert", false);
+      }
+
+      function blockLeave(e) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+
+      // money may already be deducted, so don't let the customer pay again
+      function confirmFailed(x) {
+        window.removeEventListener("beforeunload", blockLeave);
+        $loader.addClass("is-error");
+        $loader.find(".pl-title").text("We couldn't confirm your order");
+        $loader.find(".pl-text").text((x.responseJSON && x.responseJSON.message ||
+          "If money was deducted, please contact support.") + " Please do not pay again.");
+        $loader.find(".pl-home").prop("hidden", false);
+      }
+
       function post(url, data) {
         data._token = token;
         return $.ajax({ url: url, method: "POST", data: data, headers: { Accept: "application/json" } });
@@ -323,6 +419,7 @@
       }
 
       function error(x) {
+        hideLoader();
         var r = x.responseJSON || x;
         var msg = r.errors ? Object.values(r.errors)[0][0] : (r.message || "Please try again.");
         showToast("Oops", msg, "error");
@@ -341,7 +438,10 @@
         if (busy) return;
         busy = true;
 
-        post("{{ route('checkout.place-order') }}", orderData()).done(function (res) {
+        var data = orderData();
+        showLoader("Please wait", data.payment_method === "cod" ? "Placing your order..." : "Opening secure payment...");
+
+        post("{{ route('checkout.place-order') }}", data).done(function (res) {
           if (!res.success) {
             error(res);
             if (res.changed) setTimeout(function () { location.reload(); }, 2000);
@@ -349,9 +449,11 @@
           }
 
           if (res.type === "cod") {
-            location.href = res.redirect_url;
+            location.replace(res.redirect_url); // loader stays until the page changes
             return;
           }
+
+          hideLoader(); // the Razorpay popup must be clickable
 
           new Razorpay({
             key: res.key,
@@ -360,10 +462,16 @@
             order_id: res.razorpay_order_id,
             prefill: { name: res.customer_name, email: res.customer_email, contact: res.customer_phone },
             handler: function (pay) {
+              showLoader("Payment done", "Confirming your order. Please don't refresh or close this page.");
+              window.addEventListener("beforeunload", blockLeave);
+
               pay.order_id = res.order_id;
               post("{{ route('checkout.razorpay.success') }}", pay)
-                .done(function (r) { location.href = r.redirect_url; })
-                .fail(error);
+                .done(function (r) {
+                  window.removeEventListener("beforeunload", blockLeave);
+                  location.replace(r.redirect_url);
+                })
+                .fail(confirmFailed);
             },
             modal: {
               ondismiss: function () {

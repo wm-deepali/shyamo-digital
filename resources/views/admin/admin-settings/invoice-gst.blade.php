@@ -38,24 +38,24 @@
                     <div class="field-group col-full">
                         <label class="field-label">Company Logo</label>
                         <div class="upload-area">
-                            <input type="file" id="imageInput" name="company_logo" accept="image/*">
+                            <input type="file" id="invLogoInput" name="company_logo" accept=".jpg,.jpeg,.png,.webp">
                             <div class="upload-icon"><i class="fa fa-cloud-upload"></i></div>
                             <div class="upload-label">Upload Invoice Logo</div>
-                            <div class="upload-sub">PNG, JPG · recommended 300×80px, will appear on PDF invoices</div>
+                            <div class="upload-sub">PNG, JPG, WEBP (max 2MB) · recommended 300×80px, will appear on PDF invoices</div>
                         </div>
 
                         @if(!empty($invoice_setting->company_logo))
-                            <div style="margin-top:15px;text-align:center">
+                            <div id="invLogoCurrent" style="margin-top:15px;text-align:center">
                                 <img src="{{ asset('storage/' . $invoice_setting->company_logo) }}" alt="Company Logo"
                                     style="max-width:100%;max-height:120px;border-radius:8px;border:1px solid #ddd;padding:5px;">
                             </div>
                         @endif
 
-                        <div id="imagePreview" style="display:none;margin-top:15px;text-align:center">
-                            <img id="previewImg" src="" alt="Preview"
-                                style="width:120px;border-radius:8px;border:1px solid #ddd;">
+                        <div id="invLogoPreview" style="display:none;margin-top:15px;text-align:center">
+                            <img id="invLogoImg" alt="Preview"
+                                style="max-width:100%;max-height:120px;border-radius:8px;border:1px solid #ddd;">
                             <div style="margin-top:8px">
-                                <button type="button" onclick="clearImage()"
+                                <button type="button" id="invLogoRemove"
                                     style="font-size:12px;color:#b22222;background:none;border:none;cursor:pointer;padding:0;">
                                     <i class="fa fa-times"></i> Remove
                                 </button>
@@ -110,10 +110,10 @@
                         <span class="field-hint">15-character GST Identification Number.</span>
                     </div>
                     <div class="field-group gst-field">
-                        <label class="field-label">PAN Number <span class="req">*</span></label>
+                        <label class="field-label">PAN Number</label>
                         <input type="text" name="company_pan" class="field-input monospace" placeholder="AAAAA0000A"
                             maxlength="10" value="{{ old('company_pan', $invoice_setting->company_pan ?? '') }}">
-                        <span class="field-hint">10-character Permanent Account Number.</span>
+                        <span class="field-hint">10-character PAN. If left blank, it is taken from the GSTIN.</span>
                     </div>
                     <div class="field-group">
                         <label class="field-label">Contact Phone</label>
@@ -205,28 +205,29 @@
                     <div class="field-group">
                         <label class="field-label">Invoice Prefix <span class="req">*</span></label>
                         <input type="text" name="invoice_prefix" class="field-input monospace" id="invPrefix"
-                            placeholder="e.g. INV, OC, GST" oninput="updatePreview()"
+                            placeholder="e.g. INV, OC, GST"
                             value="{{ old('invoice_prefix', $invoice_setting->invoice_prefix ?? 'INV') }}" required>
                         <span class="field-hint">Short code prefixed to every invoice number.</span>
                     </div>
                     <div class="field-group">
                         <label class="field-label">Starting Serial Number <span class="req">*</span></label>
-                        <input name="invoice_serial" type="number" class="field-input monospace" id="invSerial"
-                            value="{{ old('invoice_serial', $invoice_setting->invoice_serial ?? 1) }}" min="1"
-                            oninput="updatePreview()" required>
+                        <input type="text" name="invoice_serial" class="field-input monospace" id="invSerial"
+                            inputmode="numeric" maxlength="9"
+                            value="{{ old('invoice_serial', str_pad($invoice_setting->invoice_serial ?? 1, 4, '0', STR_PAD_LEFT)) }}"
+                            required>
                         <span class="field-hint">Next invoice will use this number.</span>
                     </div>
                     <div class="field-group">
                         <label class="field-label">Year in Invoice No.</label>
-                        <select class="field-select" id="invYear" name="invoice_year_format" onchange="updatePreview()">
+                        <select class="field-select" id="invYear" name="invoice_year_format">
                             <option value="none" {{ old('invoice_year_format', $invoice_setting->invoice_year_format ?? '') == 'none' ? 'selected' : '' }}>None</option>
-                            <option value="slash" {{ old('invoice_year_format', $invoice_setting->invoice_year_format ?? 'slash') == 'slash' ? 'selected' : '' }}>FY Slash (2025-26)</option>
-                            <option value="year" {{ old('invoice_year_format', $invoice_setting->invoice_year_format ?? '') == 'year' ? 'selected' : '' }}>Year Only (2025)</option>
+                            <option value="slash" {{ old('invoice_year_format', $invoice_setting->invoice_year_format ?? 'slash') == 'slash' ? 'selected' : '' }}>FY Slash (2026-27)</option>
+                            <option value="year" {{ old('invoice_year_format', $invoice_setting->invoice_year_format ?? '') == 'year' ? 'selected' : '' }}>Year Only (2026)</option>
                         </select>
                     </div>
                     <div class="field-group">
                         <label class="field-label">Separator</label>
-                        <select class="field-select" id="invSep" name="invoice_separator" onchange="updatePreview()">
+                        <select class="field-select" id="invSep" name="invoice_separator">
                             @foreach(['/', '-', '#'] as $sep)
                                 <option value="{{ $sep }}" {{ old('invoice_separator', $invoice_setting->invoice_separator ?? '/') == $sep ? 'selected' : '' }}>{{ $sep }}</option>
                             @endforeach
@@ -236,7 +237,7 @@
                         <label class="field-label">Preview</label>
                         <div class="serial-preview">
                             <span class="serial-preview-label">Next invoice:</span>
-                            <span class="serial-preview-value" id="serialPreview">OC-2025-26-1001</span>
+                            <span class="serial-preview-value" id="serialPreview"></span>
                         </div>
                     </div>
                     <div class="field-group">
@@ -280,3 +281,48 @@
         </button>
     </div>
 </form>
+
+<script>
+    (function () {
+        const el = id => document.getElementById(id);
+        const input = el('invLogoInput');
+        const box = el('invLogoPreview');
+        const current = el('invLogoCurrent'); // null when no logo is saved yet
+
+        function showLogo(file) {
+            box.style.display = file ? 'block' : 'none';
+            if (current) current.style.display = file ? 'none' : 'block';
+            if (file) el('invLogoImg').src = URL.createObjectURL(file);
+        }
+
+        input.addEventListener('change', function () {
+            showLogo(this.files[0]);
+        });
+
+        el('invLogoRemove').addEventListener('click', function () {
+            input.value = '';
+            showLogo(null);
+        });
+
+        function preview() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const fy = now.getMonth() >= 3 ? y : y - 1; // financial year starts in April
+            const format = el('invYear').value;
+            const year = format === 'slash'
+                ? fy + '-' + String(fy + 1).slice(-2)
+                : (format === 'year' ? y : '');
+            const serial = String(parseInt(el('invSerial').value, 10) || 1).padStart(4, '0');
+
+            el('serialPreview').textContent =
+                [el('invPrefix').value, year, serial].filter(Boolean).join(el('invSep').value);
+        }
+
+        ['invPrefix', 'invSerial', 'invYear', 'invSep'].forEach(function (id) {
+            el(id).addEventListener('input', preview);
+            el(id).addEventListener('change', preview);
+        });
+
+        preview();
+    })();
+</script>
